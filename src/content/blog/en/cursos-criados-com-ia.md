@@ -42,7 +42,7 @@ I use Claude Code with Opus 5.5 and a skill I wrote, `criar-curso` ("create cour
 4. Put it all together, check that facts match across modules and link each term to the glossary.
 5. Verify with scripts, no broken links, no unlinked terms and answer keys without bias (the right answer can't always be the longest one, which is a habit of AI-generated text).
 
-I run this with Claude Code's `/workflow`, which launches several subagents (other Claude instances, each with its own task) and collects what they return. I wrote more about it in the [post about the Claude Code harness](/en/blog/claude-code-harness-made-my-workflow-obsolete/). The AWS course alone used around 483 agents, spread across several workflows.
+I run this with Claude Code's `/workflow`, which launches several subagents (other Claude instances, each with its own task) and collects what they return. I wrote more about it in the [post about the Claude Code harness](/blog/claude-code-harness-made-my-workflow-obsolete/). The AWS course alone used around 483 agents, spread across several workflows.
 
 A course takes 2 to 3 hours to finish, depending on its size, and it's basically one shot. The workflows themselves research, write and review, so the AI handles the back and forth on its own without me touching anything. I'm on the Ultra plan, and each course eats about 1 to 2% of my weekly usage.
 
@@ -56,7 +56,7 @@ Every day I open the course on any of my devices, and my progress is already sav
 
 About two days later I go back to the questions I got wrong. And I do spaced repetition pretty much every day, with cards for the glossary terms of the lessons I've already read and for the questions I missed, and each card comes back on the day I'd be close to forgetting it.
 
-When I don't understand something, I ask the AI assistant built into the courses platform. You add your own Anthropic, OpenAI or Google key, and it reads the lesson you have open and answers based on it, you can even select a passage and ask only about that. It's amazing. And when I find a mistake in the course, I fix it and update the course on the site. I showed everything else the platform does in the [post about the study platform](/en/blog/free-study-platform-spaced-repetition-practice-exams-ai/).
+When I don't understand something, I ask the AI assistant built into the courses platform. You add your own Anthropic, OpenAI or Google key, and it reads the lesson you have open and answers based on it, you can even select a passage and ask only about that. It's amazing. And when I find a mistake in the course, I fix it and update the course on the site. I showed everything else the platform does in the [post about the study platform](/blog/free-study-platform-spaced-repetition-practice-exams-ai/).
 
 AWS is the one I'm studying the most. I study one or two hours a day and I plan to take the exam in the next few months, maybe weeks.
 
@@ -70,7 +70,7 @@ Now, to anyone who says AI teaches wrong things so it's useless for learning, I'
 
 ## How to build your own course
 
-The skill is open on the [How I make the courses](/en/courses/how-i-make-them/) page (the skill files are in Portuguese, but you can ask for the course in any language). To use it:
+The skill is open on the [How I make the courses](/courses/how-i-make-them/) page (the skill files are in Portuguese, but you can ask for the course in any language). To use it:
 
 1. Download the skill .zip.
 2. In Claude Code, unzip it and copy the `criar-curso` folder to `~/.claude/skills/`. On claude.ai or the app, upload the .zip in Settings, Capabilities, Skills. In another AI, paste the content of `SKILL.md` and `guia-de-escrita.md` as instructions.
@@ -80,4 +80,4 @@ The skill is open on the [How I make the courses](/en/courses/how-i-make-them/) 
 Learning photography, I want to be able to shoot a wedding on my own. Write the course in English.
 ```
 
-It shows you the curriculum to approve, writes the modules and checks everything at the end. The courses I've made this way are open in the [courses section of my site](/cursos/) (in Portuguese), and if you make one, send it to me at joao@joaopster.com and I'll read it and, if it's good, publish it there with credit to you.
+It shows you the curriculum to approve, writes the modules and checks everything at the end. The courses I've made this way are open in the [courses section of my site](/pt/cursos/) (in Portuguese), and if you make one, send it to me at joao@joaopster.com and I'll read it and, if it's good, publish it there with credit to you.

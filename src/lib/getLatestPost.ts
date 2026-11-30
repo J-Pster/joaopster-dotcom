@@ -1,5 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { languages, type Lang } from '../i18n/ui';
+import { langPrefix, languages, type Lang } from '../i18n/ui';
 
 const fallbackLang: Lang = 'pt';
 
@@ -14,8 +14,7 @@ export const keyOf = (post: CollectionEntry<'blog'>) => post.id.slice(post.id.in
 // The address segment of the post in its own language: the frontmatter slug, or the key.
 export const slugOf = (post: CollectionEntry<'blog'>) => post.data.slug ?? keyOf(post);
 
-const prefixOf = (lang: Lang) => (lang === 'pt' ? '' : `/${lang}`);
-export const blogPostPath = (lang: Lang, post: CollectionEntry<'blog'>) => `${prefixOf(lang)}/blog/${slugOf(post)}/`;
+export const blogPostPath = (lang: Lang, post: CollectionEntry<'blog'>) => `${langPrefix(lang)}/blog/${slugOf(post)}/`;
 
 // The page of a post in every language, for hreflang and the language switcher. A language without
 // its own translation shows the Portuguese post (see getPostsForLang), so it points there.

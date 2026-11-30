@@ -1,3 +1,3 @@
 import { blogFeed } from './_blogFeed';
 
-export const GET = (context) => blogFeed('pt', context);
+export const GET = (context) => blogFeed('en', context);

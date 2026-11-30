@@ -1,8 +1,8 @@
 // What a course is (the metadata the vault itself does not say) and where the courses live on the
 // site. The courses themselves are listed in course-catalog/courses.ts, read only by the publisher
 // (scripts/courses/publish.ts); the site reads the published catalog from R2 (lib/courses/store.ts).
-// A course is written in one language and is listed only in that language's section (/cursos/,
-// /en/courses/, /es/cursos/).
+// A course is written in one language and is listed only in that language's section (/courses/,
+// /pt/cursos/, /es/cursos/).
 import { languages, type Lang } from '../../i18n/ui';
 import type { CourseLook } from './look';
 
@@ -85,8 +85,8 @@ interface SectionSegments {
 }
 
 const SECTION: Record<Lang, SectionSegments> = {
-  pt: { root: '/cursos', howTo: 'como-criar', glossary: 'glossario', files: 'arquivos', mistakes: 'erros', review: 'revisao' },
-  en: { root: '/en/courses', howTo: 'how-i-make-them', glossary: 'glossary', files: 'files', mistakes: 'mistakes', review: 'review' },
+  pt: { root: '/pt/cursos', howTo: 'como-criar', glossary: 'glossario', files: 'arquivos', mistakes: 'erros', review: 'revisao' },
+  en: { root: '/courses', howTo: 'how-i-make-them', glossary: 'glossary', files: 'files', mistakes: 'mistakes', review: 'review' },
   es: { root: '/es/cursos', howTo: 'como-los-creo', glossary: 'glosario', files: 'archivos', mistakes: 'errores', review: 'repaso' },
 };
 
@@ -116,7 +116,7 @@ export const sectionAlternates = (page: (lang: Lang) => string): Record<Lang, st
 
 // The course-making skill is written in Portuguese and served once, from the Portuguese section.
 export const SKILL_DOWNLOADS = {
-  zip: '/cursos/skill-criar-curso.zip',
-  skillMd: '/cursos/skill/SKILL.md',
-  guideMd: '/cursos/skill/guia-de-escrita.md',
+  zip: '/pt/cursos/skill-criar-curso.zip',
+  skillMd: '/pt/cursos/skill/SKILL.md',
+  guideMd: '/pt/cursos/skill/guia-de-escrita.md',
 } as const;

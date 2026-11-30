@@ -22,7 +22,7 @@ export const SITE = 'https://joaopster.com';
 export const LANGS = ['pt', 'en', 'es'] as const;
 export type Lang = (typeof LANGS)[number];
 
-const URL_PREFIX: Record<Lang, string> = { pt: '', en: '/en', es: '/es' };
+const URL_PREFIX: Record<Lang, string> = { pt: '/pt', en: '', es: '/es' };
 
 export interface PostVersion {
   readonly lang: Lang;

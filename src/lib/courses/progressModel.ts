@@ -142,9 +142,22 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+// English became the site's default language on 2026-11-30: the Portuguese courses moved from /cursos/ to
+// /pt/cursos/ and the English ones from /en/courses/ to /courses/. Progress saved before (this device or the
+// synced copy) is keyed by the old URLs, so they are rewritten here, where every record is read.
+const MOVED_COURSE_BASES: readonly (readonly [string, string])[] = [
+  ['/cursos/', '/pt/cursos/'],
+  ['/en/courses/', '/courses/'],
+];
+
+function currentUrl(url: string): string {
+  const moved = MOVED_COURSE_BASES.find(([old]) => url.startsWith(old));
+  return moved ? moved[1] + url.slice(moved[0].length) : url;
+}
+
 function parseUrl(value: string): string {
   if (!value.startsWith('/') || value.length > LIMITS.urlLength) fail(`bad note URL: ${value.slice(0, 60)}`);
-  return value;
+  return currentUrl(value);
 }
 
 /** A time from another clock: never later than this clock's now, so a fast clock cannot pin a value. */
@@ -163,7 +176,13 @@ function parseMap<T>(raw: unknown, now: number, parseValue: (v: unknown) => T): 
   const entries = Object.entries(raw);
   if (entries.length > LIMITS.entriesPerMap) fail('too many entries');
   const map: Record<string, Stamped<T>> = {};
-  for (const [url, value] of entries) map[parseUrl(url)] = parseStamped(value, now, parseValue);
+  for (const [url, value] of entries) {
+    const key = parseUrl(url);
+    const stamped = parseStamped(value, now, parseValue);
+    // An old and a new URL of the same note: the newer value wins, as on merge.
+    const kept = map[key];
+    if (!kept || stamped.t > kept.t) map[key] = stamped;
+  }
   return map;
 }
 

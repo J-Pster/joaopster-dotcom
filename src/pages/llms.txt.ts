@@ -16,8 +16,8 @@ const abs = (path: string) => new URL(path, SITE).href;
 const LANGUAGE_NAMES: Readonly<Record<Lang, string>> = { pt: 'Portuguese', en: 'English', es: 'Spanish' };
 
 const BLOG_SECTIONS: readonly { lang: Lang; heading: string; rss: string }[] = [
-  { lang: 'en', heading: 'Blog (English)', rss: '/en/rss.xml' },
-  { lang: 'pt', heading: 'Blog (Português)', rss: '/rss.xml' },
+  { lang: 'en', heading: 'Blog (English)', rss: '/rss.xml' },
+  { lang: 'pt', heading: 'Blog (Português)', rss: '/pt/rss.xml' },
   { lang: 'es', heading: 'Blog (Español)', rss: '/es/rss.xml' },
 ];
 

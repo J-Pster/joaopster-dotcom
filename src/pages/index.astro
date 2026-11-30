@@ -10,13 +10,13 @@ import WorkflowSection from '../components/sections/WorkflowSection.astro';
 import RecentPosts from '../components/RecentPosts.astro';
 import NewsletterSignup from '../components/NewsletterSignup.astro';
 import CTASection from '../components/sections/CTASection.astro';
-import { DATE_LOCALES, useTranslations, defaultLang, type Lang } from '../i18n/ui';
+import { DATE_LOCALES, useTranslations, defaultLang, langPrefix, type Lang } from '../i18n/ui';
 import { getRecentPosts } from '../lib/getLatestPost';
 import { getWakatimeData, buildAddendum } from '../lib/getWakatimeData';
 
 const lang = (Astro.currentLocale ?? defaultLang) as Lang;
 const t = useTranslations(lang);
-const prefix = lang === 'pt' ? '' : `/${lang}`;
+const prefix = langPrefix(lang);
 
 const [latestPost, ...morePosts] = await getRecentPosts(lang, 4);
 const writeCard = latestPost && {
@@ -28,9 +28,8 @@ const writeCard = latestPost && {
   readMore: t('blog.readPost'),
   readTimeText: `${latestPost.readTime} ${t('blog.minRead')}`,
 };
-
 const wakatimeData = await getWakatimeData();
-const addendum = buildAddendum(t('workflow.opensource.addendum'), wakatimeData, 'pt-BR');
+const addendum = buildAddendum(t('workflow.opensource.addendum'), wakatimeData, 'en-US');
 ---
 <!doctype html>
 <html lang={lang}>
@@ -48,7 +47,6 @@ const addendum = buildAddendum(t('workflow.opensource.addendum'), wakatimeData, 
         variant="write"
         label={t('workflow.write.label')}
         heading={t('workflow.write.heading')}
-        citation="- Provérbios 9:9"
         body={t('workflow.write.body')}
         cta={{ text: t('workflow.write.cta'), href: `${prefix}/blog` }}
         flip={true}
@@ -64,9 +62,8 @@ const addendum = buildAddendum(t('workflow.opensource.addendum'), wakatimeData, 
         body={t('workflow.opensource.body')}
         addendum={addendum}
         addendumBase={t('workflow.opensource.addendum')}
-        locale="pt-BR"
-        cta={{ text: t('workflow.opensource.cta'), href: 'https://wakatime.com/@JoaoPster' }}
-        wakatimeData={wakatimeData}
+        locale="en-US"
+        cta={{ text: t('workflow.opensource.cta'), href: 'https://github.com/J-Pster' }}
       />
       <CTASection />
     </main>

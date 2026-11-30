@@ -6,7 +6,16 @@ export const languages = {
 
 export type Lang = keyof typeof languages;
 
-export const defaultLang: Lang = 'pt';
+export const defaultLang: Lang = 'en';
+
+/** The path prefix of a language: none for the default (English), `/pt` and `/es` for the others. */
+export const langPrefix = (lang: Lang): string => (lang === defaultLang ? '' : `/${lang}`);
+
+/** The home page of a language. */
+export const homePath = (lang: Lang): string => langPrefix(lang) || '/';
+
+/** The blog feed of a language (src/pages/rss.xml.js, pt/rss.xml.js, es/rss.xml.js). */
+export const feedPath = (lang: Lang): string => `${langPrefix(lang)}/rss.xml`;
 
 /** Locale for dates and numbers shown in each language. */
 export const DATE_LOCALES: Record<Lang, string> = { pt: 'pt-BR', en: 'en-US', es: 'es' };
@@ -786,6 +795,5 @@ export function getLocalePath(currentPath: string, targetLang: Lang): string {
       break;
     }
   }
-  if (targetLang === defaultLang) return stripped;
-  return `/${targetLang}${stripped}`;
+  return `${langPrefix(targetLang)}${stripped}`;
 }

@@ -6,9 +6,9 @@ pubDate: '2026-11-27T15:31:08-03:00'
 tags: ['courses', 'ai']
 ---
 
-Hice cuatro cursos con IA y al principio estudiaba todo en Obsidian, que es genial para leer, pero no lleva el progreso, no corrige cuestionarios y no te recuerda lo que estás olvidando. Yo quería una herramienta así para mí, y entonces pensé, ¿por qué no la dejo abierta para todo el mundo, gratis? Así la [sección de cursos](/cursos/) de mi sitio se convirtió en una plataforma de estudio.
+Hice cuatro cursos con IA y al principio estudiaba todo en Obsidian, que es genial para leer, pero no lleva el progreso, no corrige cuestionarios y no te recuerda lo que estás olvidando. Yo quería una herramienta así para mí, y entonces pensé, ¿por qué no la dejo abierta para todo el mundo, gratis? Así la [sección de cursos](/pt/cursos/) de mi sitio se convirtió en una plataforma de estudio.
 
-Para mostrar todo lo que hace usé el [curso de AWS Solutions Architect Associate](/cursos/aws-saa-c03/), que es el que estoy estudiando ahora, ya terminé 4 de los 27 módulos y me está yendo muy bien. Los cursos están en portugués, así que las capturas también, y salen de un servidor local con datos de ejemplo, así que los aciertos que aparecen no son los míos.
+Para mostrar todo lo que hace usé el [curso de AWS Solutions Architect Associate](/pt/cursos/aws-saa-c03/), que es el que estoy estudiando ahora, ya terminé 4 de los 27 módulos y me está yendo muy bien. Los cursos están en portugués, así que las capturas también, y salen de un servidor local con datos de ejemplo, así que los aciertos que aparecen no son los míos.
 
 Cómo la IA arma los cursos ya lo conté en el [post sobre crear cursos con IA](/es/blog/como-uso-la-ia-para-crear-cursos/), este es solo sobre lo que haces con el curso una vez que existe.
 
@@ -90,4 +90,4 @@ También hay ajuste de tamaño de letra y un modo de concentración que esconde 
 
 Considerando que es gratis, creo que la plataforma da mucho más que Udemy, Coursera y similares, y con una interfaz mucho más bonita. Muchas plataformas de pago fallan en lo básico de quien estudia para un examen, que es ver dónde fallaste, repasar en el momento justo y practicar en el formato del examen. La gran diferencia es que aquí no hay video, es todo texto (el porqué está en el otro post).
 
-Los cuatro cursos están abiertos en [/cursos](/cursos/). Si estás estudiando para el SAA-C03 y lees portugués, empieza por el de AWS, crea un código de sincronización el primer día y cuéntame en los comentarios qué faltó.
+Los cuatro cursos están abiertos en [/cursos](/pt/cursos/). Si estás estudiando para el SAA-C03 y lees portugués, empieza por el de AWS, crea un código de sincronización el primer día y cuéntame en los comentarios qué faltó.

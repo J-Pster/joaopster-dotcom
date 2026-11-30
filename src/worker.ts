@@ -1,8 +1,8 @@
 // The site Worker (wrangler.jsonc "main"). Astro (@astrojs/cloudflare) answers each request; this adds
 // what Astro alone does not:
 // - the security headers of the static pages (public/_headers) on every response rendered here;
-// - a "not found" in the visitor's language: Astro always answers with the root (Portuguese) 404 page,
-//   the English and Spanish ones are prerendered at <lang>/404.html (astro.config.mjs).
+// - a "not found" in the visitor's language: Astro always answers with the root (English) 404 page,
+//   the Portuguese and Spanish ones are prerendered at <lang>/404.html (astro.config.mjs).
 import { handle } from '@astrojs/cloudflare/handler';
 import { defaultLang, getLangFromUrl, type Lang } from './i18n/ui';
 import { SITE_HEADERS } from './lib/security/siteHeaders';

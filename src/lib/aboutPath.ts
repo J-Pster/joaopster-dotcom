@@ -2,8 +2,8 @@
 import type { Lang } from '../i18n/ui';
 
 export const ABOUT_PATHS: Readonly<Record<Lang, string>> = {
-  pt: '/sobre/',
-  en: '/en/about/',
+  pt: '/pt/sobre/',
+  en: '/about/',
   es: '/es/sobre/',
 };
 

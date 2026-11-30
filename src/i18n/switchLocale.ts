@@ -3,7 +3,7 @@
 // 2. A fallback the page names on <html data-lang-xx>, for pages that exist in one language only
 //    (a course note goes to the courses landing of the language picked).
 // 3. Otherwise, the same path under the other language prefix.
-import type { Lang } from './ui';
+import { langPrefix, type Lang } from './ui';
 import { rememberLanguage } from './languagePreference';
 
 const HREFLANG: Record<Lang, string> = { pt: 'pt-BR', en: 'en', es: 'es' };
@@ -11,7 +11,7 @@ const FALLBACK_KEY: Record<Lang, string> = { pt: 'langPt', en: 'langEn', es: 'la
 
 function prefixedPath(path: string, lang: Lang): string {
   let stripped = path;
-  for (const locale of ['en', 'es']) {
+  for (const locale of ['pt', 'es']) {
     if (path.startsWith(`/${locale}/`)) {
       stripped = path.slice(locale.length + 1);
       break;
@@ -21,7 +21,7 @@ function prefixedPath(path: string, lang: Lang): string {
       break;
     }
   }
-  return lang === 'pt' ? stripped : `/${lang}${stripped}`;
+  return `${langPrefix(lang)}${stripped}`;
 }
 
 export function localeSwitchTarget(lang: Lang): string {

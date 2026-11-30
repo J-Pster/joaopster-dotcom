@@ -5,11 +5,11 @@ pubDate: '2026-11-27T15:31:08-03:00'
 tags: ['courses', 'ai']
 ---
 
-Eu fiz quatro cursos com IA e no começo estudava tudo no Obsidian, que é ótimo pra ler, só que ele não tem rastreador de progresso, não corrige questionário e não te lembra do que você tá esquecendo. Eu queria uma ferramenta assim pra mim, e aí pensei, pô, por que eu não deixo isso aberto pra todo mundo, de graça? Foi assim que a [área de cursos](/cursos/) do site virou uma plataforma de estudos.
+Eu fiz quatro cursos com IA e no começo estudava tudo no Obsidian, que é ótimo pra ler, só que ele não tem rastreador de progresso, não corrige questionário e não te lembra do que você tá esquecendo. Eu queria uma ferramenta assim pra mim, e aí pensei, pô, por que eu não deixo isso aberto pra todo mundo, de graça? Foi assim que a [área de cursos](/pt/cursos/) do site virou uma plataforma de estudos.
 
-Pra mostrar cada coisa que ela faz eu usei o [curso de AWS Solutions Architect Associate](/cursos/aws-saa-c03/), que é o que eu tô estudando agora, já terminei 4 dos 27 módulos e tô indo muito bem. Os prints são de um servidor local com dados de exemplo, então os números de acerto que aparecem não são os meus.
+Pra mostrar cada coisa que ela faz eu usei o [curso de AWS Solutions Architect Associate](/pt/cursos/aws-saa-c03/), que é o que eu tô estudando agora, já terminei 4 dos 27 módulos e tô indo muito bem. Os prints são de um servidor local com dados de exemplo, então os números de acerto que aparecem não são os meus.
 
-Como a IA monta os cursos eu já contei no [post sobre criar cursos com IA](/blog/cursos-criados-com-ia/), aqui é só sobre o que você faz com o curso depois que ele existe.
+Como a IA monta os cursos eu já contei no [post sobre criar cursos com IA](/pt/blog/cursos-criados-com-ia/), aqui é só sobre o que você faz com o curso depois que ele existe.
 
 ## Sincronização sem login, só com um código
 
@@ -89,4 +89,4 @@ Tem também ajuste de fonte e modo foco, que esconde os menus. Esse eu quase nã
 
 Considerando que é de graça, eu acho que a plataforma entrega muito mais do que Udemy, Coursera e afins entregam, e com uma interface bem mais bonita. Muita plataforma paga falha no básico de quem estuda pra uma prova, que é ver onde errou, revisar no tempo certo e treinar no formato da prova. A diferença grande é que aqui não tem vídeo, é tudo texto (o porquê disso tá no outro post).
 
-Os quatro cursos tão abertos em [/cursos](/cursos/). Se você tá estudando pra SAA-C03, começa pelo de AWS, cria um código de sincronização no primeiro dia e me conta nos comentários o que faltou.
+Os quatro cursos tão abertos em [/cursos](/pt/cursos/). Se você tá estudando pra SAA-C03, começa pelo de AWS, cria um código de sincronização no primeiro dia e me conta nos comentários o que faltou.

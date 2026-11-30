@@ -84,7 +84,7 @@ To me the developer career isn't over. What changed is what you need to study. W
 
 ## What I'd study if I were starting today
 
-First, learn how to learn. It sounds silly, but you need to know how you learn, and Fabio Akita, a well-known Brazilian developer, has [a 2020 video about it](https://www.youtube.com/watch?v=oUPaJxk6TZ0) (in Portuguese) that I recommend, where he sums up learning how to learn as truly figuring things out on your own. I use AI to build the courses I study with, and I show the whole process on the page about [how I make my courses](/en/courses/how-i-make-them/).
+First, learn how to learn. It sounds silly, but you need to know how you learn, and Fabio Akita, a well-known Brazilian developer, has [a 2020 video about it](https://www.youtube.com/watch?v=oUPaJxk6TZ0) (in Portuguese) that I recommend, where he sums up learning how to learn as truly figuring things out on your own. I use AI to build the courses I study with, and I show the whole process on the page about [how I make my courses](/courses/how-i-make-them/).
 
 Then the foundation. The concepts, how the internet works, what happens between the browser and the server. And writing code, lots of code. Juniors have to write code, because writing it is how you understand what the AI is handing you.
 

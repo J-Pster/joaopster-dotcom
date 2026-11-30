@@ -1,5 +1,5 @@
 // What each on-demand course route answers, shared by the per-language route files (src/pages/cursos,
-// src/pages/en/courses, src/pages/es/cursos). Each route file only says which language it serves.
+// src/pages/pt/cursos, src/pages/es/cursos). Each route file only says which language it serves.
 // Everything comes from the published courses in R2 (lib/courses/store.ts).
 import type { Lang } from '../../i18n/ui';
 import { courseFilesUrl, courseUrl, hasStudyPages, type ExamRules } from './catalog';
