@@ -10,10 +10,10 @@ Pesquisas feitas com o Claude Code neste repositório, guardadas para consulta e
 | `planos-claude-e-limites.md` | Preços e limites de Pro, Max, Ultra, Team Standard e Premium e Enterprise |
 | `distribuicao-de-posts.md` | Onde publicar os posts do blog (first, second e third class), API do Dev.to e do TabNews, LinkedIn, X, Threads e as decisões do João |
 | `blog-site-e-pendencias.md` | Como o blog funciona, deploy, SEO que o site já faz, posts publicados e o que falta fazer |
-| `padroes-ia-achados-brutos.md` | Os 160 padrões de texto de IA da pesquisa, com exemplos e fontes. A versão consolidada está em `.claude/skills/escrever-post-blog/references/padroes-ia.md` |
+| `padroes-ia-achados-brutos.md` | Os 160 padrões de texto de IA da pesquisa, com exemplos e fontes. A versão consolidada está no plugin `blog-writing` (https://github.com/J-Pster/pster-plugins/tree/main/plugins/blog-writing), em `skills/writing-rules/references/research.md`, e as regras que saem dela em `writing-rules/RULES.md` |
 
-Pesquisas que viraram parte da skill `escrever-post-blog` (`.claude/skills/escrever-post-blog/`):
+Pesquisas que viraram parte da skill `write-blog-post` do plugin `blog-writing` (https://github.com/J-Pster/pster-plugins/tree/main/plugins/blog-writing/skills/write-blog-post):
 
-- Estrutura de post, a partir do plugin Online Writing (Sebastian Heitmann, https://github.com/DonHeidi/online-writing-skills) e do livro de Nicolas Cole, em `references/estrutura.md`.
+- Estrutura de post, a partir do plugin Online Writing (Sebastian Heitmann, https://github.com/DonHeidi/online-writing-skills) e do livro de Nicolas Cole, em `references/structure.md`.
 - SEO, a partir da documentação do Google Search Central, em `references/seo.md`.
-- Padrões de texto de IA, em `references/padroes-ia.md`.
+- Padrões de texto de IA, que viraram a skill `writing-rules` do mesmo plugin (`RULES.md`, com a evidência em `references/research.md`).
