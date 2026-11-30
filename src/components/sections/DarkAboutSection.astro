@@ -82,7 +82,7 @@ const specialties = [
     scrollbar-width: thin;
     scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
     /* Fades the bottom edge so a half-visible card reads as "there is more below". */
-    mask-image: linear-gradient(to bottom, #000 calc(100% - 64px), transparent);
+    mask-image: linear-gradient(to bottom, var(--color-primary) calc(100% - 64px), transparent);
   }
   .da-spec-scroll:focus-visible { outline: 2px solid var(--color-on-dark); outline-offset: 4px; border-radius: var(--radius-lg); }
   .da-spec-card { flex-shrink: 0; background: var(--color-surface-dark-elevated); border: 1px solid rgba(255,255,255,0.07); border-radius: var(--radius-lg); padding: var(--space-lg); }
