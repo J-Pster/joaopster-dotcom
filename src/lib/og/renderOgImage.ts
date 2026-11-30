@@ -10,6 +10,15 @@ import { COURSE_GLYPHS, type CourseGlyph, type CourseLook } from '../courses/loo
 export const OG_WIDTH = 1200;
 export const OG_HEIGHT = 630;
 
+export interface OgSize {
+	readonly width: number;
+	readonly height: number;
+}
+/** Open Graph, the default. */
+export const OG_SIZE: OgSize = { width: OG_WIDTH, height: OG_HEIGHT };
+/** The cover of an X Article, which X asks for at 5:2. */
+export const X_ARTICLE_SIZE: OgSize = { width: 1500, height: 600 };
+
 export interface OgStat {
 	readonly value: string;
 	readonly label: string;
@@ -221,27 +230,27 @@ function footerNode(footer: OgFooter): OgNode {
 	}
 }
 
-async function cardNode({ section, body, footer }: OgCard): Promise<OgNode> {
+async function cardNode({ section, body, footer }: OgCard, { width, height }: OgSize): Promise<OgNode> {
 	const wash = body.kind === 'course' ? body.look.wash : color.skyLight;
 	return div(
 		{
 			display: 'flex',
-			width: OG_WIDTH,
-			height: OG_HEIGHT,
+			width,
+			height,
 			fontFamily: 'Inter',
 			backgroundColor: color.canvas,
 			backgroundImage: `radial-gradient(circle at 85% 0%, ${wash} 0%, ${color.canvas} 70%)`,
 		},
 		// Satori adds root padding to its width, so the safe area is an inner box with margins.
 		div(
-			{ display: 'flex', flexDirection: 'column', gap: 24, width: OG_WIDTH - 144, height: OG_HEIGHT - 128, margin: '64px 72px' },
+			{ display: 'flex', flexDirection: 'column', gap: 24, width: width - 144, height: height - 128, margin: '64px 72px' },
 			[brandRow(section), await bodyNode(body), footerNode(footer)],
 		),
 	);
 }
 
-export async function renderOgImage(card: OgCard): Promise<Buffer> {
-	const [node, fonts] = await Promise.all([cardNode(card), loadFonts()]);
-	const svg = await satori(node, { width: OG_WIDTH, height: OG_HEIGHT, fonts });
+export async function renderOgImage(card: OgCard, size: OgSize = OG_SIZE): Promise<Buffer> {
+	const [node, fonts] = await Promise.all([cardNode(card, size), loadFonts()]);
+	const svg = await satori(node, { ...size, fonts });
 	return sharp(Buffer.from(svg)).png().toBuffer();
 }

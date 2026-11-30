@@ -35,16 +35,22 @@ function jobsFor(post: Post, texts: Syndication, dryRun: boolean): Job[] {
     if (text !== undefined) jobs.push({ platform: `Bluesky ${lang.toUpperCase()}`, run: () => publishBluesky(post, lang, text, dryRun) });
   }
   // X ranks a post only in its first 48h and discounts a second post by the same author in that window,
-  // so each X piece gets its own 48h slot: PT link post, PT thread, EN link post, EN thread.
+  // so each X piece gets its own 48h slot, in this order: link post, thread, then the other language.
   const now = Date.now();
-  const slot = (hours: number): Date => new Date(now + 10 * MINUTE_MS + hours * HOUR_MS);
+  const slot = (index: number): Date => new Date(now + 10 * MINUTE_MS + index * X_GAP_MS);
   const { x, linkedin } = texts;
-  const xSlots = { pt: { post: 0, thread: 48 }, en: { post: 96, thread: 144 } } as const;
-  for (const lang of ['pt', 'en'] as const) {
+  let xIndex = 0;
+  for (const lang of ['en', 'pt'] as const) {
     const { post: xPost, thread } = x[lang] ?? {};
     const name = lang.toUpperCase();
-    if (xPost !== undefined) jobs.push({ platform: `X ${name}`, run: () => scheduleXPost(post, lang, xPost, slot(xSlots[lang].post), dryRun) });
-    if (thread !== undefined) jobs.push({ platform: `X Fio ${name}`, run: () => scheduleXThread(post, lang, thread, slot(xSlots[lang].thread), dryRun) });
+    if (xPost !== undefined) {
+      const due = slot(xIndex++);
+      jobs.push({ platform: `X ${name}`, run: () => scheduleXPost(post, lang, xPost, due, dryRun) });
+    }
+    if (thread !== undefined) {
+      const due = slot(xIndex++);
+      jobs.push({ platform: `X Fio ${name}`, run: () => scheduleXThread(post, lang, thread, due, dryRun) });
+    }
   }
   if (linkedin) jobs.push({ platform: 'LinkedIn', run: () => scheduleLinkedin(post, linkedin, slot(0), dryRun) });
   return jobs;
@@ -52,6 +58,7 @@ function jobsFor(post: Post, texts: Syndication, dryRun: boolean): Job[] {
 
 const MINUTE_MS = 60 * 1000;
 const HOUR_MS = 60 * MINUTE_MS;
+const X_GAP_MS = 48 * HOUR_MS;
 
 const describe = (o: Outcome): string =>
   o.kind === 'published' ? `published ${o.url}` : o.kind === 'already' ? `already there ${o.url}` : `dry run, ${o.preview}`;
@@ -95,7 +102,7 @@ async function syndicate(key: string, dryRun: boolean, named: boolean): Promise<
     }
   }
   // The notice goes out once everything worked, so it lists every platform's URL.
-  if (ok && !dryRun) console.log(`  ${await notify(post, published)}`);
+  if (ok && !dryRun) console.log(`  ${await notify(post, published, texts.x.en?.post !== undefined)}`);
   return ok;
 }
 

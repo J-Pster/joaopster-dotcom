@@ -3,11 +3,13 @@
 // Each post is scheduled with createPost (mode customScheduled, dueAt). Before scheduling, the channel's
 // posts since the blog post's pubDate are read, and a post with the same text is not scheduled again.
 import { env, request, type Outcome } from './outcome.ts';
-import { SITE, withUtm, type Post } from './post.ts';
+import { SITE, withUtm, type LinkedinTexts, type Post } from './post.ts';
 
 const API = 'https://api.buffer.com';
 const X_MAX = 280;
 const X_URL_LENGTH = 23;
+const LINKEDIN_MAX = 3000;
+const LINKEDIN_COMMENT_MAX = 1250;
 
 type Service = 'twitter' | 'linkedin';
 
@@ -97,13 +99,11 @@ export function xThreadTexts(post: Post, lang: 'pt' | 'en', posts: readonly stri
   return withLink;
 }
 
-export function linkedinFirstComment(post: Post): string {
-  const { pt, en, es } = post.versions;
-  return [
-    `Full post on my blog: ${withUtm(en.url, 'linkedin')}`,
-    `In Portuguese: ${withUtm(pt.url, 'linkedin')}`,
-    `In Spanish: ${withUtm(es.url, 'linkedin')}`,
-  ].join('\n');
+/** The LinkedIn post: João's text, then the EN URL alone on the last line (his decision of 2026-11-29). */
+export function linkedinText(post: Post, text: string): string {
+  const full = `${text}\n\n${withUtm(post.versions.en.url, 'linkedin')}`;
+  if (full.length > LINKEDIN_MAX) throw new Error(`${post.key}: LinkedIn post has ${full.length} characters, the limit is ${LINKEDIN_MAX}`);
+  return full;
 }
 
 export const carouselUrl = (post: Post): string => `${SITE}/syndication/${post.key}/carousel-en.pdf`;
@@ -184,20 +184,23 @@ export function scheduleXThread(post: Post, lang: 'pt' | 'en', posts: readonly s
 
 export async function scheduleLinkedin(
   post: Post,
-  linkedin: { readonly text: string; readonly documentTitle?: string },
+  linkedin: LinkedinTexts,
   dueAt: Date,
   dryRun: boolean,
 ): Promise<Outcome> {
-  const { documentTitle } = linkedin;
+  const { documentTitle, comment: firstComment } = linkedin;
+  const text = linkedinText(post, linkedin.text);
+  if (firstComment.length > LINKEDIN_COMMENT_MAX) {
+    throw new Error(`${post.key}: LinkedIn first comment has ${firstComment.length} characters, the limit is ${LINKEDIN_COMMENT_MAX}`);
+  }
   if (documentTitle !== undefined) {
     // Buffer fetches the PDF at publish time, so it must already be public on the site.
     const { status } = await fetch(carouselUrl(post), { method: 'HEAD' });
     if (status !== 200) throw new Error(`${post.key}: ${carouselUrl(post)} -> ${status}. Put the PDF in public/syndication/${post.key}/ and deploy.`);
   }
-  const firstComment = linkedinFirstComment(post);
   const item: Scheduled = {
     service: 'linkedin',
-    text: linkedin.text,
+    text,
     dueAt,
     metadata: { linkedin: { firstComment } },
     assets:
@@ -207,7 +210,7 @@ export async function scheduleLinkedin(
   };
   if (dryRun) {
     const doc = documentTitle === undefined ? 'no document' : `document "${documentTitle}" ${carouselUrl(post)}`;
-    return { kind: 'dry-run', preview: `due ${dueAt.toISOString()}, ${linkedin.text.length} chars, ${doc}\nfirst comment:\n${firstComment}` };
+    return { kind: 'dry-run', preview: `due ${dueAt.toISOString()}, ${text.length} chars, ${doc}\n${text}\nfirst comment:\n${firstComment}` };
   }
   return schedule(post, item, false);
 }
