@@ -25,6 +25,8 @@ pnpm-debug.log*
 
 # claude local settings (may contain secrets)
 .claude/settings.local.json
+# project Claude Code settings: permissions and MCP servers for this machine, kept out of the public repo
+.claude/settings.json
 
 # agent state & cache (machine/session-specific)
 .omc/
