@@ -41,27 +41,6 @@ export async function fetchWakatimeData(accessToken: string): Promise<WakatimeDa
   };
 }
 
-// Build-time snapshot baked into the static HTML; the page refreshes it live
-// from /api/wakatime (src/pages/api/wakatime.ts) once loaded.
-export function getWakatimeData(): Promise<WakatimeData | undefined> {
-  // Every page's header and the three home pages render in parallel, so they share one API round trip per build.
-  buildTimeData ??= loadBuildTimeData();
-  return buildTimeData;
-}
-
-let buildTimeData: Promise<WakatimeData | undefined> | undefined;
-
-async function loadBuildTimeData(): Promise<WakatimeData | undefined> {
-  const accessToken = import.meta.env.WAKATIME_ACCESS_TOKEN as string | undefined;
-  if (!accessToken) return undefined;
-  try {
-    return await fetchWakatimeData(accessToken);
-  } catch (err) {
-    console.warn('[wakatime] build-time fetch failed, rendering placeholders:', err);
-    return undefined;
-  }
-}
-
 const FIXED_HOURS = 12480;
 
 export function buildAddendum(base: string, data: WakatimeData | undefined, locale: string): string {
