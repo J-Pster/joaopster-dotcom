@@ -10,8 +10,11 @@
 //   ## Bluesky EN          the same in English.
 //   ## X PT / ## X EN      the X link post, without the link. The script adds the URL as the last line.
 //   ## X Fio PT / EN       the X thread, one block per post. The script adds the URL to the last post.
-//   ## LinkedIn            the EN post text, no link. The script writes the first comment with the links.
+//   ## LinkedIn            the EN post text, without the link. The script adds the EN URL as the last line.
+//   ## LinkedIn comentário the first comment, exactly as it goes out (an extra fact plus the PT and ES links).
 //   ## LinkedIn documento  the title of the carousel PDF, which must be at public/syndication/<key>/carousel-en.pdf.
+//
+// `npm run syndicate:build -- <key>` writes this file from the texts João approved in republish/<key>/.
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -41,7 +44,13 @@ export interface Syndication {
   readonly tabnews?: { readonly body: string };
   readonly bluesky: Partial<Readonly<Record<'pt' | 'en', string>>>;
   readonly x: Partial<Readonly<Record<'pt' | 'en', XTexts>>>;
-  readonly linkedin?: { readonly text: string; readonly documentTitle?: string };
+  readonly linkedin?: LinkedinTexts;
+}
+
+export interface LinkedinTexts {
+  readonly text: string;
+  readonly comment: string;
+  readonly documentTitle?: string;
 }
 
 export interface XTexts {
@@ -93,7 +102,7 @@ export async function readPost(key: string): Promise<Post> {
   return { key, pubDate: pt.pubDate, versions: { pt, en, es } };
 }
 
-const SINGLE = ['Dev.to', 'TabNews', 'Bluesky PT', 'Bluesky EN', 'X PT', 'X EN', 'LinkedIn', 'LinkedIn documento'] as const;
+const SINGLE = ['Dev.to', 'TabNews', 'Bluesky PT', 'Bluesky EN', 'X PT', 'X EN', 'LinkedIn', 'LinkedIn comentário', 'LinkedIn documento'] as const;
 const THREADS = ['X Fio PT', 'X Fio EN'] as const;
 const SECTIONS: readonly string[] = [...SINGLE, ...THREADS];
 type Section = (typeof SINGLE)[number] | (typeof THREADS)[number];
@@ -161,8 +170,12 @@ export async function readSyndication(key: string): Promise<Syndication | undefi
   const tags = one('Dev.to');
   const tabnews = one('TabNews');
   const linkedin = one('LinkedIn');
+  const comment = one('LinkedIn comentário');
   const documentTitle = one('LinkedIn documento');
-  if (documentTitle !== undefined && linkedin === undefined) throw new Error(`${file}: "LinkedIn documento" needs a "LinkedIn" text`);
+  if (linkedin !== undefined && comment === undefined) throw new Error(`${file}: "LinkedIn" needs a "LinkedIn comentário"`);
+  if (linkedin === undefined && (comment !== undefined || documentTitle !== undefined)) {
+    throw new Error(`${file}: "LinkedIn comentário" and "LinkedIn documento" need a "LinkedIn" text`);
+  }
   return {
     devto: tags === undefined ? undefined : { tags: parseTags(tags, file) },
     tabnews: tabnews === undefined ? undefined : { body: tabnews },
@@ -171,7 +184,7 @@ export async function readSyndication(key: string): Promise<Syndication | undefi
       pt: { post: one('X PT'), thread: thread('X Fio PT') },
       en: { post: one('X EN'), thread: thread('X Fio EN') },
     },
-    linkedin: linkedin === undefined ? undefined : { text: linkedin, documentTitle },
+    linkedin: linkedin === undefined || comment === undefined ? undefined : { text: linkedin, comment, documentTitle },
   };
 }
 

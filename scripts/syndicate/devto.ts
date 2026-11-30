@@ -1,7 +1,7 @@
 // Dev.to gets the full EN post with canonical_url pointing to the blog, so Google credits the blog.
 // Docs: https://developers.forem.com/api/v1
 import { env, request, type Outcome } from './outcome.ts';
-import { SITE, type Post } from './post.ts';
+import { SITE, withUtm, type Post } from './post.ts';
 
 const API = 'https://dev.to/api';
 
@@ -20,8 +20,11 @@ async function liveImages(pageUrl: string): Promise<Map<string, string>> {
   return images;
 }
 
-/** The EN post body with every relative link and image turned into an absolute URL, plus the footer. */
-export async function devtoBody(post: Post): Promise<string> {
+/**
+ * The EN post body with every relative link and image turned into an absolute URL, plus the footer
+ * whose links carry `?utm_source=<source>`. Dev.to and the X article both use it.
+ */
+export async function englishBody(post: Post, source: string): Promise<string> {
   const { en, pt, es } = post.versions;
   const images = await liveImages(en.url);
   // Fenced code blocks (the odd segments of the split) stay as written: a `](/x)` there is code, not a link.
@@ -32,7 +35,7 @@ export async function devtoBody(post: Post): Promise<string> {
   return [
     body,
     '---',
-    `Originally published on [joaopster.com](${en.url}). The post is also in [Portuguese](${pt.url}) and [Spanish](${es.url}).`,
+    `Originally published on [joaopster.com](${withUtm(en.url, source)}). The post is also in [Portuguese](${withUtm(pt.url, source)}) and [Spanish](${withUtm(es.url, source)}).`,
   ].join('\n\n');
 }
 
@@ -57,7 +60,7 @@ const headers = () => ({
 
 export async function publishDevto(post: Post, tags: readonly string[], dryRun: boolean): Promise<Outcome> {
   const { en } = post.versions;
-  const body = await devtoBody(post);
+  const body = await englishBody(post, 'devto');
   if (dryRun) return { kind: 'dry-run', preview: `"${en.title}" [${tags.join(', ')}], ${body.length} chars, canonical ${en.url}` };
 
   const mine = (await (await request('Dev.to', `${API}/articles/me/all?per_page=1000`, { headers: headers() })).json()) as {

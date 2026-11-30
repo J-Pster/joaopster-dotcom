@@ -15,7 +15,9 @@
     "courses:sync": "node scripts/sync-courses.mjs",
     "deploy": "astro build && wrangler deploy",
     "courses:publish": "tsx scripts/courses/publish.ts",
-    "carousel": "tsx scripts/carousel/render.ts"
+    "carousel": "tsx scripts/carousel/render.ts",
+    "syndicate:build": "node scripts/syndicate/build.ts",
+    "syndicate:x-article": "tsx scripts/syndicate/x-article.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

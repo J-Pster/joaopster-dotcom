@@ -2,7 +2,7 @@
 // session_id cookie of João's logged-in browser (TABNEWS_SESSION_ID). When it expires, TabNews answers 401
 // and the run fails loud until the secret is replaced.
 import { env, request, type Outcome } from './outcome.ts';
-import type { Post } from './post.ts';
+import { withUtm, type Post } from './post.ts';
 
 const API = 'https://www.tabnews.com.br/api/v1';
 const MAX_BODY = 20_000;
@@ -12,7 +12,7 @@ export function tabnewsBody(post: Post, summary: string): string {
   const footer = [
     '---',
     'Essa é uma versão resumida. O post completo, com todas as fontes, está no meu blog, em três idiomas:',
-    `- Português: ${pt.url}\n- English: ${en.url}\n- Español: ${es.url}`,
+    `- Português: ${withUtm(pt.url, 'tabnews')}\n- English: ${withUtm(en.url, 'tabnews')}\n- Español: ${withUtm(es.url, 'tabnews')}`,
   ].join('\n\n');
   const body = `${summary}\n\n${footer}`;
   if (body.length > MAX_BODY) throw new Error(`${post.key}: TabNews body has ${body.length} chars, the limit is ${MAX_BODY}`);

@@ -10,11 +10,18 @@ export function hackerNewsLink(post: Post): string {
 
 const issueTitle = (post: Post): string => `[syndication] ${post.key}`;
 
-function issueBody(post: Post, published: readonly string[]): string {
+const X_ARTICLE_DELAY_MS = 48 * 60 * 60 * 1000;
+
+function issueBody(post: Post, published: readonly string[], xArticle: boolean): string {
+  // The X Article goes out 48h after the X link post, which Buffer publishes minutes after this run.
+  const articleDay = new Date(Date.now() + X_ARTICLE_DELAY_MS).toISOString().slice(0, 16).replace('T', ' ');
   return [
     `**${post.versions.en.title}** is live. What went out or is scheduled:`,
     published.map((line) => `- ${line}`).join('\n'),
     `**Hacker News** (one click, then "submit"): ${hackerNewsLink(post)}`,
+    ...(xArticle
+      ? [`**X Article**, by hand, from ${articleDay} UTC: \`republish/${post.key}/x-article.md\`, \`x-article-cover.png\` and \`x-article-caption.md\`.`]
+      : []),
     'Close this issue when you are done.',
   ].join('\n\n');
 }
@@ -40,7 +47,8 @@ export async function doneIssue(post: Post): Promise<string | undefined> {
   return issues.find((i) => i.title === issueTitle(post))?.html_url;
 }
 
-export async function notify(post: Post, published: readonly string[]): Promise<string> {
+/** `xArticle`: the post has an X link post, so the X Article follows it 48h later. */
+export async function notify(post: Post, published: readonly string[], xArticle: boolean): Promise<string> {
   if (!process.env.GITHUB_ACTIONS) return `Hacker News: ${hackerNewsLink(post)}`;
   const api = issuesApi();
   const headers = githubHeaders();
@@ -50,7 +58,7 @@ export async function notify(post: Post, published: readonly string[]): Promise<
     await request('GitHub', api, {
       method: 'POST',
       headers,
-      body: JSON.stringify({ title: issueTitle(post), body: issueBody(post, published) }),
+      body: JSON.stringify({ title: issueTitle(post), body: issueBody(post, published, xArticle) }),
     })
   ).json()) as { html_url: string };
   return `issue: ${created.html_url}`;
