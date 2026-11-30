@@ -32,6 +32,23 @@
   --color-accent-preview: #8145b5;
   --color-semantic-success: #16a34a;
   --color-semantic-error: #eb8e90;
+  --color-accent-link-bright: #47c2ff;
+  --color-gradient-sky-pale: #daeeff;
+  --color-star: #e3b341;
+  /* Terminal and window mockups (hero, blog panel, views info). */
+  --color-terminal-bg: #0d0d0d;
+  --color-terminal-text: #e0e0e0;
+  --color-terminal-text-muted: #8a8a8a;
+  --color-terminal-text-subtle: #777777;
+  --color-terminal-text-faint: #555555;
+  --color-terminal-gutter: #4a4a4a;
+  --color-terminal-window-close: #ff5f57;
+  --color-terminal-window-minimize: #ffbd2e;
+  --color-terminal-green: #28c840;
+  /* Courses: failed offline status, danger callout stripe, print rules. */
+  --color-offline-failed: #b42318;
+  --color-callout-danger: #c2413b;
+  --color-print-rule: #999999;
   /* Text variants of the accents above: the fills fall short of 4.5:1 as text on white and light tints. */
   --color-text-link-on-tint: #0b5cad;
   --color-text-success: #166534;

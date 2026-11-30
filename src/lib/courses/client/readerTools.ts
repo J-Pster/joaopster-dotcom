@@ -70,7 +70,7 @@ export function initReaderTools(): void {
     panel.hidden = !shown;
     open.setAttribute('aria-expanded', String(shown));
   };
-  open.addEventListener('click', () => setPanel(panel.hidden));
+  open.addEventListener('click', () => setPanel(panel.hidden !== false));
   document.addEventListener('click', (event) => {
     if (!panel.hidden && event.target instanceof Node && !tools.contains(event.target)) setPanel(false);
   });

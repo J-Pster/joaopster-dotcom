@@ -127,9 +127,9 @@ const lifeLog = [
       transform: ["translateY(20px)", "translateY(0px)"],
     },
     {
-      delay: stagger(0.1, { start: 0.05 }),
+      delay: stagger(0.1, { startDelay: 0.05 }),
       duration: 0.55,
-      easing: "cubic-bezier(0.25, 0.46, 0.45, 0.94)",
+      ease: [0.25, 0.46, 0.45, 0.94],
     }
   );
 
@@ -143,7 +143,7 @@ const lifeLog = [
     {
       delay: 0.45,
       duration: 0.65,
-      easing: "cubic-bezier(0.25, 0.46, 0.45, 0.94)",
+      ease: [0.25, 0.46, 0.45, 0.94],
     }
   );
 
@@ -152,9 +152,9 @@ const lifeLog = [
     ".mockup-body .ml",
     { opacity: [0, 1] },
     {
-      delay: stagger(0.09, { start: 0.8 }),
+      delay: stagger(0.09, { startDelay: 0.8 }),
       duration: 0.22,
-      easing: "ease-out",
+      ease: "easeOut",
     }
   );
 
@@ -162,22 +162,22 @@ const lifeLog = [
   animate(
     ".hero-blob-1",
     { transform: ["translate(0, 0)", "translate(70px, -50px)", "translate(-35px, 28px)", "translate(0, 0)"] },
-    { duration: 14, repeat: Infinity, easing: "ease-in-out" }
+    { duration: 14, repeat: Infinity, ease: "easeInOut" }
   );
   animate(
     ".hero-blob-2",
     { transform: ["translate(0, 0)", "translate(-60px, 38px)", "translate(30px, -65px)", "translate(0, 0)"] },
-    { duration: 18, repeat: Infinity, easing: "ease-in-out" }
+    { duration: 18, repeat: Infinity, ease: "easeInOut" }
   );
   animate(
     ".hero-blob-3",
     { transform: ["translate(0, 0)", "translate(45px, -35px)", "translate(-55px, 50px)", "translate(0, 0)"] },
-    { duration: 22, repeat: Infinity, easing: "ease-in-out" }
+    { duration: 22, repeat: Infinity, ease: "easeInOut" }
   );
   animate(
     ".hero-blob-4",
     { transform: ["translate(0, 0)", "translate(40px, -20px)", "translate(-40px, -10px)", "translate(0, 0)"] },
-    { duration: 26, repeat: Infinity, easing: "ease-in-out" }
+    { duration: 26, repeat: Infinity, ease: "easeInOut" }
   );
 </script>
 
@@ -222,35 +222,35 @@ const lifeLog = [
   }
   .hero-blob-1 {
     width: 520px; height: 520px;
-    background: radial-gradient(circle, #cfe7ff 0%, transparent 70%);
+    background: radial-gradient(circle, var(--color-gradient-sky-light) 0%, transparent 70%);
     top: -100px; left: -120px;
     animation: blob-pulse-1 7s ease-in-out infinite;
   }
   .hero-blob-2 {
     width: 440px; height: 440px;
-    background: radial-gradient(circle, #a8c8e8 0%, transparent 70%);
+    background: radial-gradient(circle, var(--color-gradient-sky-mid) 0%, transparent 70%);
     top: -30px; right: -100px;
     animation: blob-pulse-2 9s ease-in-out infinite;
     animation-delay: -3s;
   }
   .hero-blob-3 {
     width: 380px; height: 380px;
-    background: radial-gradient(circle, #cfe7ff 0%, transparent 70%);
+    background: radial-gradient(circle, var(--color-gradient-sky-light) 0%, transparent 70%);
     top: 60px; left: 36%;
     animation: blob-pulse-3 11s ease-in-out infinite;
     animation-delay: -5s;
   }
   .hero-blob-4 {
     width: 600px; height: 600px;
-    background: radial-gradient(circle, #daeeff 0%, transparent 70%);
+    background: radial-gradient(circle, var(--color-gradient-sky-pale) 0%, transparent 70%);
     bottom: -120px; left: calc(50% - 300px);
     animation: blob-pulse-4 13s ease-in-out infinite;
     animation-delay: -7s;
   }
   .hero {
     background:
-      radial-gradient(ellipse 110% var(--sky-h) at 50% var(--sky-top), #cfe7ff 0%, #daeeff 20%, transparent 58%),
-      #ffffff;
+      radial-gradient(ellipse 110% var(--sky-h) at 50% var(--sky-top), var(--color-gradient-sky-light) 0%, var(--color-gradient-sky-pale) 20%, transparent 58%),
+      var(--color-canvas);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -354,7 +354,7 @@ const lifeLog = [
     z-index: 1;
   }
   .mockup-window {
-    background: #0d0d0d;
+    background: var(--color-terminal-bg);
     border-radius: 12px 12px 0 0;
     overflow: hidden;
     box-shadow: 0 -8px 40px rgba(0,0,0,0.12);
@@ -362,7 +362,7 @@ const lifeLog = [
     border-bottom: none;
   }
   .mockup-bar {
-    background: #1a1a1a;
+    background: var(--color-surface-dark-elevated);
     padding: 12px 16px;
     display: flex;
     align-items: center;
@@ -370,13 +370,13 @@ const lifeLog = [
   }
   .mockup-dots { display: flex; gap: 6px; }
   .dot-r, .dot-y, .dot-g { width: 12px; height: 12px; border-radius: 50%; display: block; }
-  .dot-r { background: #ff5f57; }
-  .dot-y { background: #ffbd2e; }
-  .dot-g { background: #28c840; }
+  .dot-r { background: var(--color-terminal-window-close); }
+  .dot-y { background: var(--color-terminal-window-minimize); }
+  .dot-g { background: var(--color-terminal-green); }
   .mockup-title {
     font-family: 'JetBrains Mono', monospace;
     font-size: 12px;
-    color: #555;
+    color: var(--color-terminal-text-faint);
     margin: 0 auto;
   }
   .mockup-body {
@@ -385,18 +385,18 @@ const lifeLog = [
     font-size: 13px;
     line-height: 1.75;
   }
-  .ml { display: block; color: #e0e0e0; }
-  .mo { color: #777; padding-left: 16px; }
+  .ml { display: block; color: var(--color-terminal-text); }
+  .mo { color: var(--color-terminal-text-subtle); padding-left: 16px; }
   .mt8 { margin-top: 8px; }
-  .mp { color: #47c2ff; margin-right: 8px; }
-  .mc { color: #e0e0e0; }
-  .mc-cursor { color: #47c2ff; animation: blink 1s step-end infinite; }
-  .mhi { color: #cfe7ff; }
-  .mg { color: #28c840; }
-  .mb { color: #47c2ff; }
-  .myear { color: #777; }
+  .mp { color: var(--color-accent-link-bright); margin-right: 8px; }
+  .mc { color: var(--color-terminal-text); }
+  .mc-cursor { color: var(--color-accent-link-bright); animation: blink 1s step-end infinite; }
+  .mhi { color: var(--color-gradient-sky-light); }
+  .mg { color: var(--color-terminal-green); }
+  .mb { color: var(--color-accent-link-bright); }
+  .myear { color: var(--color-terminal-text-subtle); }
   /* Personal milestones sit in the same log but read quieter than the career entries. */
-  .mlife { color: #8a8a8a; }
+  .mlife { color: var(--color-terminal-text-muted); }
   @keyframes blink {
     0%, 100% { opacity: 1; }
     50% { opacity: 0; }

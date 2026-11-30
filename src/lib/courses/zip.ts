@@ -24,13 +24,14 @@ function addFolder(zip: Zippable, absDir: string, zipDir: string): void {
 const ZIP_ENTRY_DATE = new Date(1980, 0, 1);
 
 /** The folder as a zip whose single top-level folder is rootName. */
-export function zipFolder(absDir: string, rootName: string): Uint8Array {
+export function zipFolder(absDir: string, rootName: string): Uint8Array<ArrayBuffer> {
   const zip: Zippable = {};
   addFolder(zip, absDir, rootName);
   // A fixed date on every entry (fflate stamps the current time otherwise): the same folder always gives
   // the same bytes, so a course's version (a content hash) changes only when the course does.
-  return zipSync(zip, { level: 9, mtime: ZIP_ENTRY_DATE });
+  // fflate allocates the output on a fresh ArrayBuffer; its types predate the typed-array buffer generic.
+  return zipSync(zip, { level: 9, mtime: ZIP_ENTRY_DATE }) as Uint8Array<ArrayBuffer>;
 }
 
-export const zipResponse = (bytes: Uint8Array) =>
+export const zipResponse = (bytes: Uint8Array<ArrayBuffer>) =>
   new Response(bytes, { headers: { 'Content-Type': 'application/zip' } });
