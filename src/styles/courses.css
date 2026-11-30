@@ -370,7 +370,7 @@ details.callout[open] > summary.callout-title::after { transform: rotate(45deg);
 .callout--abstract, .callout--summary, .callout--question { --callout-color: var(--color-accent-preview); }
 .callout--tip, .callout--hint, .callout--success { --callout-color: var(--color-semantic-success); --callout-text: var(--color-text-success); }
 .callout--warning, .callout--caution { --callout-color: var(--color-accent-warning); --callout-text: var(--color-text-warning); }
-.callout--danger, .callout--failure, .callout--bug { --callout-color: #c2413b; --callout-text: var(--color-text-error); }
+.callout--danger, .callout--failure, .callout--bug { --callout-color: var(--color-callout-danger); --callout-text: var(--color-text-error); }
 .callout--example, .callout--quote { --callout-color: var(--color-ink); }
 
 /* ---------- Reader layout ---------- */

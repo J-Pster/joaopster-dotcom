@@ -30,7 +30,7 @@
 }
 .offline-status { min-height: 21px; margin: var(--space-xs) 0 0; font-size: 14px; line-height: 1.5; color: var(--color-ink); }
 .offline-detail { min-height: 21px; margin: 0 0 var(--space-base); font-size: 13px; line-height: 1.6; color: var(--color-muted); }
-.offline-card[data-state='failed'] .offline-status { color: #b42318; }
+.offline-card[data-state='failed'] .offline-status { color: var(--color-offline-failed); }
 
 .offline-actions { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
 .offline-btn {
