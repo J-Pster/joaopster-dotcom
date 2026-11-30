@@ -1,0 +1,34 @@
+name: Syndicate posts
+
+on:
+  schedule:
+    # Every hour. A post is republished once it is live in every language and has syndication/<key>.md.
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+# One run at a time, so two overlapping runs never post the same thing twice.
+concurrency:
+  group: syndicate
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  syndicate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/syndicate/index.ts
+        env:
+          DEV_TO_TOKEN: ${{ secrets.DEV_TO_TOKEN }}
+          TABNEWS_SESSION_ID: ${{ secrets.TABNEWS_SESSION_ID }}
+          BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
+          BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

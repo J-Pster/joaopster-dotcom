@@ -11,6 +11,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "newsletter:digest": "node --env-file-if-exists=.env scripts/newsletter-digest.mjs",
+    "syndicate": "node --env-file-if-exists=.env scripts/syndicate/index.ts",
     "courses:sync": "node scripts/sync-courses.mjs",
     "deploy": "astro build && wrangler deploy",
     "courses:publish": "tsx scripts/courses/publish.ts",
