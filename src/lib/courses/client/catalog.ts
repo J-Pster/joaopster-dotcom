@@ -310,7 +310,7 @@ function startCatalog(list: HTMLElement): void {
     apply();
     search.focus();
   });
-  for (const card of cards) card.toggle.addEventListener('click', () => setSyllabus(card, card.syllabus.hidden));
+  for (const card of cards) card.toggle.addEventListener('click', () => setSyllabus(card, card.syllabus.hidden !== false));
 
   // "/" jumps to the search from anywhere on the page; Escape inside it clears the query.
   document.addEventListener('keydown', (event) => {

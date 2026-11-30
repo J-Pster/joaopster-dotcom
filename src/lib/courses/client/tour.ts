@@ -90,7 +90,7 @@ function startTour(config: TourConfig): void {
     nextBtnText: config.next,
     prevBtnText: config.back,
     doneBtnText: config.finish,
-    overlayColor: '#171717',
+    overlayColor: 'var(--color-surface-dark)',
     overlayOpacity: 0.55,
     stagePadding: 6,
     stageRadius: 12,
@@ -128,7 +128,9 @@ export function initTour(): void {
 
   if (alreadySeen()) return;
   // After the page has laid out (the toolbar folds buttons into "more" on narrow screens).
-  const startWhenReady = (): void => requestAnimationFrame(() => requestAnimationFrame(() => startTour(config)));
+  const startWhenReady = (): void => {
+    requestAnimationFrame(() => requestAnimationFrame(() => startTour(config)));
+  };
   if (document.readyState === 'complete') startWhenReady();
   else window.addEventListener('load', startWhenReady, { once: true });
 }
