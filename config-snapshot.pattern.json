@@ -1,0 +1,27 @@
+{
+  "adapter": "pattern",
+  "counts": {},
+  "sets": {
+    "kit.excludeContains": {
+      "coverage": true,
+      "dist": true,
+      "node_modules": true,
+      "vendor": true
+    },
+    "kit.extensions": {
+      "*": true
+    },
+    "kit.roots": {
+      ".": true
+    },
+    "rules": {
+      "css/no-css-in-js": "1c1d709920e8f6d042275703e8374634703ffb2eabedf2061115997d72e399e1",
+      "design/no-inline-hex-color": "619a88a2a368b3a5611646dc296a91e0cd92366ea20dc238e1fa8f075e84b84e",
+      "secret/no-literal-key": "3a76a4469c5919960bdfe8495d272487aaf4605b157190a4e3a1b58e5e4217cd",
+      "text/no-em-dash": "acba736c4f65d800fb53f13fa1ef0b0f7f6f3f84aac2fbd505ea2853cd620134"
+    }
+  },
+  "values": {
+    "adapter": "pattern"
+  }
+}

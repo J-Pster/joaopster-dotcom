@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "design/no-inline-hex-color",
+      "summary": "A hex color literal in src/ outside the token file src/styles/global.css.",
+      "reason": "DESIGN.md asks for tokens everywhere, never inline hex, so a color changes in one place. Exempt: the satori OG renderer (no CSS variables), topics.ts (accent data), LanguageFlag.astro (flags). Not detected: rgb(), hsl(), named colors, a hex right after a letter, digit, & or /.",
+      "level": "L2"
+    },
+    {
+      "id": "css/no-css-in-js",
+      "summary": "An inline style object (style={{ ... }}) in a component.",
+      "reason": "CLAUDE.md conventions: styles live in the scoped <style> block or in global.css, never CSS-in-JS.",
+      "level": "L2"
+    },
+    {
+      "id": "secret/no-literal-key",
+      "summary": "A literal API key (Anthropic, AWS, GitHub) or a private key block in a tracked file.",
+      "reason": "The repo is public; secrets live in .env, .dev.vars or astro:env secrets. A committed key must be rotated. Covers five key shapes (Anthropic, AWS access key id, GitHub classic and fine-grained tokens, PEM private keys); other providers are not detected.",
+      "level": "L2"
+    }
+  ]
+}

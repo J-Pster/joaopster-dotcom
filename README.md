@@ -19,7 +19,7 @@ Software engineer and startup co-founder, building production systems since 2019
 - MDX for blog posts with content collections
 - Astro i18n routing with EN as the default locale
 - Giscus for comments (GitHub Discussions-backed)
-- Atkinson Hyperlegible font (self-hosted)
+- Inter and JetBrains Mono fonts (self-hosted via Fontsource)
 - Runs as a Cloudflare Worker (`@astrojs/cloudflare`): pages are prerendered, course pages and API endpoints render on demand
 - Courses live in R2, published apart from the site build (see below)
 

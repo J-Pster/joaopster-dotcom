@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "enabledRules": [
+    "css/no-css-in-js",
+    "design/no-inline-hex-color",
+    "secret/no-literal-key",
+    "text/no-em-dash"
+  ],
+  "violations": {
+    ".claude/pesquisas/anthropic-ipo-e-uso-de-dados.md": { "text/no-em-dash": 1 },
+    ".claude/pesquisas/padroes-ia-achados-brutos.md": { "text/no-em-dash": 8 },
+    "src/components/BaseHead.astro": { "design/no-inline-hex-color": 1 },
+    "src/content/blog/en/anthropic-evil-corp.md": { "text/no-em-dash": 1 },
+    "src/content/blog/es/anthropic-evil-corp.md": { "text/no-em-dash": 1 },
+    "src/content/blog/pt/anthropic-evil-corp.md": { "text/no-em-dash": 1 }
+  }
+}

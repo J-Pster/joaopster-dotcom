@@ -1,0 +1,52 @@
+{
+  "root": "I:/Repos/joaopster-dotcom/.claude/worktrees/edit-ai-courses-post-3d27c9",
+  "multiRepo": false,
+  "repos": [
+    {
+      "path": ".",
+      "languages": [
+        "typescript"
+      ],
+      "packageManager": "npm",
+      "packageManagers": [
+        "npm"
+      ],
+      "linters": [],
+      "boundaryTools": [],
+      "tests": [],
+      "migrations": [],
+      "ci": [
+        "github-actions"
+      ],
+      "hooks": {
+        "mechanism": "none",
+        "present": [],
+        "wired": false,
+        "hooksPath": null
+      },
+      "claude": {
+        "settingsFiles": [
+          ".claude/settings.json"
+        ],
+        "hookEvents": []
+      },
+      "trustPyramid": {
+        "present": true,
+        "files": [
+          ".trust-pyramid/detect-stack.json"
+        ]
+      },
+      "recommendedAdapters": [
+        "sarif",
+        "pattern"
+      ],
+      "adapterNotes": {
+        "sarif": "no first-class adapter for this stack: wrap an existing tool that emits SARIF or JSON",
+        "pattern": "text and regex rules in any file type"
+      },
+      "recommendedHookMechanism": "husky",
+      "warnings": [],
+      "isGitRepo": true
+    }
+  ]
+}
