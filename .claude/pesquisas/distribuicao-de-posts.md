@@ -9,7 +9,8 @@ Pesquisa de 26/11/2026. Classes combinadas com o João: first class é API ofici
 - Canais em uso: blog (joaopster.com), Dev.to (versão EN, pela API), TabNews (versão PT), LinkedIn (post curto no feed e artigo completo), Reddit (r/brdev), X e Threads.
 - Bluesky, Mastodon, Medium, Hashnode e Hacker News ficaram de fora por enquanto.
 - LinkedIn: o Typefully foi descartado por preço (cerca de US$ 100/ano, valor dito pelo João). Por enquanto é manual. Alternativa grátis com connector no Claude: Buffer (plano grátis com 3 canais e 10 posts agendados por canal, segundo fontes de terceiros).
-- Formato de entrega dos textos está na skill `escrever-post-blog` (seção "Versões para outras plataformas").
+- Republicação (29/11/2026): virou a skill `republicar-post-blog`, separada da `escrever-post-blog`. Ela entrega o carrossel do LinkedIn (PDF em inglês) e do Instagram (PNGs em português), gerados por `npm run carousel`, o texto do LinkedIn sem link no corpo (link no primeiro comentário), o TabNews resumido e o Dev.to completo com `canonical_url` (os dois publicados pela API), e os curtos de X/Bluesky/Threads e Discord. Reddit, Hacker News e o artigo do LinkedIn com capa saíram da entrega. Regras e fontes em `.claude/skills/republicar-post-blog/references/`.
+- Dev.to (29/11/2026): a chave da API fica na variável de ambiente `DEVTO_API_KEY` na máquina local (antes era network secret do ambiente na nuvem).
 
 ## First class (API oficial)
 

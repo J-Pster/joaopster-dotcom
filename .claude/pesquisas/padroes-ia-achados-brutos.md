@@ -1,6 +1,6 @@
 # Padrões de texto de IA: achados brutos da pesquisa
 
-Pesquisa de 26/11/2026 (workflow ai-writing-tells-research, 8 agentes, 160 padrões). A versão consolidada e revisada está em `.claude/skills/escrever-post-blog/references/padroes-ia.md`. Este arquivo guarda os achados brutos de cada linha de pesquisa, com exemplos e fontes, para consulta.
+Pesquisa de 26/11/2026 (workflow ai-writing-tells-research, 8 agentes, 160 padrões). A versão consolidada e revisada está no plugin `blog-writing` (https://github.com/J-Pster/pster-plugins/tree/main/plugins/blog-writing), em `skills/writing-rules/references/research.md`, e as regras em `skills/writing-rules/RULES.md`. Este arquivo guarda os achados brutos de cada linha de pesquisa, com exemplos e fontes, para consulta.
 
 ## Linha de pesquisa: academic-stylometry
 
