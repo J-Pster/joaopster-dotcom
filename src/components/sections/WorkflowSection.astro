@@ -534,8 +534,9 @@ const activityGrid = wakatimeData && locale ? buildActivityGrid(wakatimeData.act
 </style>
 
 <script>
-  import { buildAddendum, type WakatimeData } from '../../lib/getWakatimeData';
+  import { buildAddendum } from '../../lib/getWakatimeData';
   import { activityCellTitle, buildActivityGrid, type ActivityDay } from '../../lib/wakatimeActivity';
+  import { liveWakatime } from '../../lib/wakatimeLive';
 
   // Mirrors the Astro markup for the activity grid, so live data redraws it in place.
   function renderActivity(body: HTMLElement, activity: readonly ActivityDay[], locale: string): void {
@@ -562,9 +563,7 @@ const activityGrid = wakatimeData && locale ? buildActivityGrid(wakatimeData.act
 
   // The HTML ships a build-time snapshot; replace it with live numbers.
   async function refreshWakatime(): Promise<void> {
-    const res = await fetch('/api/wakatime');
-    if (!res.ok) throw new Error(`/api/wakatime responded ${res.status}`);
-    const data = (await res.json()) as WakatimeData;
+    const data = await liveWakatime();
 
     document.querySelectorAll('[data-waka="total"]').forEach(el => { el.textContent = data.totalText; });
     document.querySelectorAll('[data-waka="daily"]').forEach(el => { el.textContent = data.dailyAvgText; });

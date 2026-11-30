@@ -3,8 +3,8 @@
 import { WAKATIME_ACCESS_TOKEN } from 'astro:env/server';
 import { fetchWakatimeData, type WakatimeData } from './getWakatimeData';
 
-// Snapshot baked into the HTML; the page refreshes it live from /api/wakatime (src/pages/api/wakatime.ts)
-// once loaded. Prerendered pages fetch it once per build. On-demand pages (courses) fetch it on the first
+// Snapshot baked into the HTML; every page swaps in the live number from /api/wakatime once loaded
+// (src/lib/wakatimeLive.ts). Prerendered pages fetch it once per build. On-demand pages (courses) fetch it on the first
 // request of each Worker isolate and keep that result, a failure included, while the isolate lives.
 export function getWakatimeData(): Promise<WakatimeData | undefined> {
   // Every page's header and the three home pages render in parallel, so they share one API round trip.
