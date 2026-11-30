@@ -1,0 +1,55 @@
+{
+  "root": "I:/Repos/joaopster-dotcom/.claude/worktrees/edit-ai-courses-post-3d27c9",
+  "gate": null,
+  "levels": {
+    "L1": [],
+    "L2": [
+      {
+        "kind": "baseline",
+        "file": ".claude/prose-lint-baseline.json",
+        "line": 1,
+        "detail": "baseline file"
+      },
+      {
+        "kind": "ci-workflow",
+        "file": ".github/workflows/newsletter-digest.yml",
+        "line": 1,
+        "detail": "jobs: digest; runs: no lint or test; triggers: "
+      },
+      {
+        "kind": "ci-workflow",
+        "file": ".github/workflows/syndicate.yml",
+        "line": 1,
+        "detail": "jobs: syndicate; runs: no lint or test; triggers: "
+      }
+    ],
+    "L3": [],
+    "state": [
+      {
+        "kind": "trust-pyramid-state",
+        "file": ".trust-pyramid/detect-stack.json",
+        "line": 1,
+        "detail": "detect-stack.json"
+      },
+      {
+        "kind": "trust-pyramid-state",
+        "file": ".trust-pyramid/verify-build.log",
+        "line": 1,
+        "detail": "verify-build.log"
+      },
+      {
+        "kind": "vendored-kit",
+        "file": "tools/trust-kit",
+        "line": 1,
+        "detail": "no vendored kit (VERSION.json missing)"
+      }
+    ]
+  },
+  "warnings": [],
+  "summary": {
+    "L1": 0,
+    "L2": 3,
+    "L3": 0,
+    "state": 3
+  }
+}

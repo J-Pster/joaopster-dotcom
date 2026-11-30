@@ -1,0 +1,8 @@
+{
+  "kitDir": "tools/trust-kit",
+  "languages": [
+    "typescript"
+  ],
+  "baseRef": "origin/master",
+  "verifyCommand": "npm run verify"
+}

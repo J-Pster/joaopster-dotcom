@@ -1,0 +1,87 @@
+{
+  "root": "I:/Repos/joaopster-dotcom/.claude/worktrees/edit-ai-courses-post-3d27c9",
+  "truncated": false,
+  "sourceCount": 2,
+  "candidates": [
+    {
+      "id": "R001",
+      "file": "CLAUDE.md",
+      "line": 3,
+      "text": "# TOOLKIT: Ferramentas Disponíveis (use sempre)",
+      "markers": [
+        "sempre"
+      ],
+      "area": "root"
+    },
+    {
+      "id": "R002",
+      "file": "CLAUDE.md",
+      "line": 5,
+      "text": "Nunca resolva por intuição o que uma ferramenta responde com certeza. Use as ferramentas abaixo para contextualizar antes de agir.",
+      "markers": [
+        "nunca"
+      ],
+      "area": "root"
+    },
+    {
+      "id": "R003",
+      "file": "CLAUDE.md",
+      "line": 7,
+      "text": "**1. Contexto (sempre antes de qualquer tarefa)**",
+      "markers": [
+        "sempre"
+      ],
+      "area": "root"
+    },
+    {
+      "id": "R004",
+      "file": "CLAUDE.md",
+      "line": 11,
+      "text": "**Serena (obrigatório para TS/JS):** Read/Edit **PROIBIDOS** em `.ts`/`.tsx`/`.js` — use `find_symbol`, `replace_symbol_body`, `get_symbols_overview`, `find_referencing_symbols`, `get_diagnostics_for_file`, `rename_symbol`, `safe_delete_symbol`, `insert_before/after_symbol`. Início de sessão: `check_onboarding_performed` → `initial_instructions`.",
+      "markers": [
+        "obrigatório"
+      ],
+      "area": "root"
+    },
+    {
+      "id": "R005",
+      "file": "CLAUDE.md",
+      "line": 28,
+      "text": "`src/content/blog/*.md` — posts (frontmatter obrigatório: `title`, `description`, `pubDate`)",
+      "markers": [
+        "obrigatório"
+      ],
+      "area": "root"
+    },
+    {
+      "id": "R006",
+      "file": "CLAUDE.md",
+      "line": 42,
+      "text": "Imagens: `src/assets/` e importar no componente — nunca `public/` para imagens otimizadas",
+      "markers": [
+        "nunca"
+      ],
+      "area": "root"
+    },
+    {
+      "id": "R007",
+      "file": "CLAUDE.md",
+      "line": 49,
+      "text": "# Design System (obrigatório antes de qualquer UI)",
+      "markers": [
+        "obrigatório"
+      ],
+      "area": "root"
+    },
+    {
+      "id": "R008",
+      "file": "CLAUDE.md",
+      "line": 55,
+      "text": "# Padrões de Qualidade de Código (obrigatório a cada sessão)",
+      "markers": [
+        "obrigatório"
+      ],
+      "area": "root"
+    }
+  ]
+}

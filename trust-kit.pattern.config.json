@@ -1,0 +1,111 @@
+{
+  "adapter": "pattern",
+  "roots": [
+    "."
+  ],
+  "excludeContains": [
+    "node_modules",
+    "dist",
+    "coverage",
+    "vendor"
+  ],
+  "baseline": "trust-baseline.pattern.json",
+  "baseRef": "origin/master",
+  "updateCommand": "node tools/trust-kit/ratchet.mjs --mode=update --config=trust-kit.pattern.config.json",
+  "protectedConfigGlobs": [
+    "^trust-kit.*\\.config\\.json$",
+    "^tools/trust-kit/VERSION\\.json$",
+    "^trust-rules\\.catalog\\.json$",
+    "^\\.githooks/",
+    "^scripts/lint/",
+    "^\\.github/workflows/(trust-lint|verify)\\.yml$",
+    "^scripts/checks/"
+  ],
+  "rules": [
+    {
+      "id": "text/no-em-dash",
+      "pattern": "\\u2014",
+      "flags": "u",
+      "include": [
+        "**/*.md",
+        "**/*.mdx",
+        "**/*.txt",
+        "**/*.ts",
+        "**/*.tsx",
+        "**/*.mts",
+        "**/*.cts",
+        "**/*.js",
+        "**/*.jsx",
+        "**/*.mjs",
+        "**/*.cjs",
+        "**/*.astro",
+        "**/*.css",
+        "**/*.html",
+        "**/*.svg",
+        "**/*.json",
+        "**/*.jsonc",
+        "**/*.webmanifest",
+        "**/*.yml",
+        "**/*.yaml",
+        "**/*.toml",
+        "**/*.sql",
+        "**/*.sh"
+      ],
+      "exclude": [
+        "**/trust-baseline*.json",
+        "**/config-snapshot*.json",
+        ".trust-pyramid/audit/**"
+      ],
+      "stripComments": "none",
+      "message": "Em dash found.",
+      "help": "Write a comma, colon, parentheses or a new sentence instead."
+    },
+    {
+      "id": "design/no-inline-hex-color",
+      "pattern": "(?<![\\w&/]|href=[\"'])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\\w-])",
+      "include": [
+        "src/**/*.astro",
+        "src/**/*.css",
+        "src/**/*.html",
+        "src/**/*.mdx",
+        "src/**/*.ts",
+        "src/**/*.tsx",
+        "src/**/*.js",
+        "src/**/*.jsx",
+        "src/**/*.mjs"
+      ],
+      "exclude": [
+        "src/styles/global.css",
+        "src/lib/og/renderOgImage.ts",
+        "src/lib/blog/topics.ts",
+        "src/components/LanguageFlag.astro",
+        "src/content/**"
+      ],
+      "stripComments": "auto",
+      "message": "Inline hex color outside the design tokens.",
+      "help": "Use a token from src/styles/global.css (var(--color-...)); add a new token there if none fits (DESIGN.md, Iteration Guide 4)."
+    },
+    {
+      "id": "css/no-css-in-js",
+      "pattern": "style\\s*=\\s*\\{\\s*\\{",
+      "include": [
+        "src/**/*.astro",
+        "src/**/*.tsx",
+        "src/**/*.jsx"
+      ],
+      "stripComments": "auto",
+      "message": "Inline style object (CSS-in-JS).",
+      "help": "Put the styles in the component <style> block or in src/styles/global.css."
+    },
+    {
+      "id": "secret/no-literal-key",
+      "pattern": "sk-ant-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,}|-----BEGIN [A-Z ]*PRIVATE KEY-----",
+      "include": [
+        "**/*"
+      ],
+      "stripComments": "none",
+      "message": "A literal secret key or private key.",
+      "help": "Read the value from .env, .dev.vars or an astro:env secret; never write it in a tracked file. Rotate the key if it was ever committed."
+    }
+  ]
+}
