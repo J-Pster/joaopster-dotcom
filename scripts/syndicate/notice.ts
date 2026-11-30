@@ -10,10 +10,12 @@ export function hackerNewsLink(post: Post): string {
 
 const issueTitle = (post: Post): string => `[syndication] ${post.key}`;
 
-const X_ARTICLE_DELAY_MS = 48 * 60 * 60 * 1000;
+// Link post on day 0, thread at +48h, article at +96h: each X piece gets its whole 48h ranking window
+// before the next one reaches the same followers.
+const X_ARTICLE_DELAY_MS = 96 * 60 * 60 * 1000;
 
 function issueBody(post: Post, published: readonly string[], xArticle: boolean): string {
-  // The X Article goes out 48h after the X link post, which Buffer publishes minutes after this run.
+  // The X link post goes out minutes after this run, so the article date counts from now.
   const articleDay = new Date(Date.now() + X_ARTICLE_DELAY_MS).toISOString().slice(0, 16).replace('T', ' ');
   return [
     `**${post.versions.en.title}** is live. What went out or is scheduled:`,
@@ -47,7 +49,7 @@ export async function doneIssue(post: Post): Promise<string | undefined> {
   return issues.find((i) => i.title === issueTitle(post))?.html_url;
 }
 
-/** `xArticle`: the post has an X link post, so the X Article follows it 48h later. */
+/** `xArticle`: the post has an X link post, so the X Article follows it 96h later. */
 export async function notify(post: Post, published: readonly string[], xArticle: boolean): Promise<string> {
   if (!process.env.GITHUB_ACTIONS) return `Hacker News: ${hackerNewsLink(post)}`;
   const api = issuesApi();

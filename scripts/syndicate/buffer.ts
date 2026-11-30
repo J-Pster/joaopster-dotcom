@@ -91,7 +91,7 @@ export function xPostText(post: Post, lang: 'pt' | 'en', text: string): string {
 
 /** The X thread: only the last post carries the URL, because the first one is the only one most people see. */
 export function xThreadTexts(post: Post, lang: 'pt' | 'en', posts: readonly string[]): string[] {
-  const withLink = posts.map((p, i) => (i === posts.length - 1 ? `${p}\n${withUtm(post.versions[lang].url, 'x')}` : p));
+  const withLink = posts.map((p, i) => (i === posts.length - 1 ? `${p}\n${withUtm(post.versions[lang].url, 'x-thread')}` : p));
   withLink.forEach((p, i) => {
     if (i < posts.length - 1 && /https?:\/\//.test(p)) throw new Error(`${post.key}: X ${lang} thread post ${i + 1} has a link, only the last one may`);
     checkX(p, `${post.key}: X ${lang} thread post ${i + 1}`);
