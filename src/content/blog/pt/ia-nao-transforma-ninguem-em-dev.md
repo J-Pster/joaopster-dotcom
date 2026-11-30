@@ -83,7 +83,7 @@ Pra mim a carreira de dev não acabou. O que mudou é o que a pessoa precisa est
 
 ## O que eu estudaria se começasse hoje
 
-Primeiro, aprender a aprender. Parece bobo, mas você precisa saber como você aprende, e o Fabio Akita tem [um vídeo de 2020 sobre isso](https://www.youtube.com/watch?v=oUPaJxk6TZ0) que eu recomendo, em que ele resume aprender a aprender como "se virar, de verdade". Eu mesmo uso IA pra montar os cursos com que eu estudo, e mostro o processo inteiro na página de [como eu crio meus cursos](/cursos/como-criar/).
+Primeiro, aprender a aprender. Parece bobo, mas você precisa saber como você aprende, e o Fabio Akita tem [um vídeo de 2020 sobre isso](https://www.youtube.com/watch?v=oUPaJxk6TZ0) que eu recomendo, em que ele resume aprender a aprender como "se virar, de verdade". Eu mesmo uso IA pra montar os cursos com que eu estudo, e mostro o processo inteiro na página de [como eu crio meus cursos](/pt/cursos/como-criar/).
 
 Depois, a base. Os conceitos, como a internet funciona, o que acontece entre o navegador e o servidor. E escrever código, muito código. Júnior tem que escrever código, porque é escrevendo que você entende o que a IA tá te entregando.
 

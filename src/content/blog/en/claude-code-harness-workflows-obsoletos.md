@@ -6,7 +6,7 @@ pubDate: '2026-11-25T21:46:04-03:00'
 tags: ['ai', 'claude-code', 'opinion', 'setup']
 ---
 
-In March I shipped version 1.0 of [Pster's AI Workflow](https://github.com/J-Pster/Psters_AI_Workflow), a plugin I built to organize how AI works on my projects, with 20 commands, 45 agents, 17 skills, 4 hooks and 8 rules. In May, in the [post where I told the story of moving from Cursor to Claude Code](/en/blog/i-migrated-from-cursor-to-claude-code/), I even signed off with "long live OMC", the agent orchestrator I had installed on top of Claude Code.
+In March I shipped version 1.0 of [Pster's AI Workflow](https://github.com/J-Pster/Psters_AI_Workflow), a plugin I built to organize how AI works on my projects, with 20 commands, 45 agents, 17 skills, 4 hooks and 8 rules. In May, in the [post where I told the story of moving from Cursor to Claude Code](/blog/i-migrated-from-cursor-to-claude-code/), I even signed off with "long live OMC", the agent orchestrator I had installed on top of Claude Code.
 
 Today I use neither.
 

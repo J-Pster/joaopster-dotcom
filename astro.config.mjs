@@ -14,6 +14,8 @@ import { LANGS } from './src/lib/courses/catalog.ts';
 // src/pages/sitemap-courses.xml.ts lists the published ones.
 const NOT_FOUND_PAGE = /\/404\/?$/;
 const SITE = 'https://joaopster.com';
+// English at the root, Portuguese under /pt and Spanish under /es (src/i18n/ui.ts defaultLang).
+const DEFAULT_LOCALE = 'en';
 const isIndexablePage = (/** @type {string} */ page) => !NOT_FOUND_PAGE.test(page);
 
 // Sitemap lastmod for blog posts: updatedDate, or pubDate, the same dates the post shows. Other pages get
@@ -34,20 +36,20 @@ const POST_LASTMOD = new Map(
 				const date = new Date(frontmatterValue(block, 'updatedDate') ?? frontmatterValue(block, 'pubDate') ?? '');
 				if (Number.isNaN(date.getTime())) throw new Error(`Post ${lang}/${file} has no valid date`);
 				const slug = frontmatterValue(block, 'slug') ?? file.replace(/\.mdx?$/, '');
-				const prefix = lang === 'pt' ? '' : `/${lang}`;
+				const prefix = lang === DEFAULT_LOCALE ? '' : `/${lang}`;
 				return /** @type {const} */ ([`${SITE}${prefix}/blog/${slug}/`, date.toISOString()]);
 			}),
 	),
 );
 
-// Cloudflare Pages serves the nearest 404.html up the directory tree. Astro writes only the root page
-// as 404.html (the others as <lang>/404/index.html), so move the localized ones next to it.
+// Astro writes only the root (English) page as 404.html, the others as <lang>/404/index.html: move them to
+// <lang>/404.html, where the Worker (src/worker.ts) fetches them for a miss under that language.
 const localizedNotFoundFiles = () => ({
 	name: 'localized-404-files',
 	hooks: {
 		'astro:build:done': (/** @type {{ dir: URL }} */ { dir }) => {
 			const root = fileURLToPath(dir);
-			for (const lang of ['en', 'es']) {
+			for (const lang of ['pt', 'es']) {
 				const page = `${root}${lang}/404/index.html`;
 				if (!existsSync(page)) throw new Error(`Missing build output ${page}`);
 				cpSync(page, `${root}${lang}/404.html`);
@@ -80,7 +82,7 @@ export default defineConfig({
 	},
 	i18n: {
 		locales: ['pt', 'en', 'es'],
-		defaultLocale: 'pt',
+		defaultLocale: DEFAULT_LOCALE,
 		routing: {
 			prefixDefaultLocale: false,
 		},

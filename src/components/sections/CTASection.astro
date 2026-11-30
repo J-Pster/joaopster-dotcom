@@ -1,9 +1,9 @@
 ---
-import { useTranslations, defaultLang, type Lang } from '../../i18n/ui';
+import { useTranslations, defaultLang, langPrefix, type Lang } from '../../i18n/ui';
 
 const lang = (Astro.currentLocale ?? defaultLang) as Lang;
 const t = useTranslations(lang);
-const prefix = lang === 'pt' ? '' : `/${lang}`;
+const prefix = langPrefix(lang);
 ---
 <section class="cta-band">
   <div class="cta-inner">

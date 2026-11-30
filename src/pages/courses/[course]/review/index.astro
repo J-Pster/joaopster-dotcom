@@ -1,0 +1,12 @@
+---
+import ReviewDeck from '../../../../components/courses/ReviewDeck.astro';
+import { coursePage, notFound } from '../../../../lib/courses/requests';
+
+export const prerender = false;
+
+const lookup = await coursePage('en', Astro.params.course, Astro.url, 'study');
+if (lookup.kind === 'missing') return notFound();
+if (lookup.kind === 'redirect') return Astro.redirect(lookup.to, 301);
+---
+
+<ReviewDeck view={lookup.page} />

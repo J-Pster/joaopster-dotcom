@@ -6,11 +6,11 @@ pubDate: '2026-11-27T15:31:08-03:00'
 tags: ['courses', 'ai']
 ---
 
-I built four courses with AI and at first I studied everything in Obsidian, which is great for reading, but it doesn't track progress, doesn't grade quizzes and doesn't remind you of what you're forgetting. I wanted a tool like that for myself, and then I thought, why not open it up to everyone, for free? That's how the [courses section](/cursos/) of my site turned into a study platform.
+I built four courses with AI and at first I studied everything in Obsidian, which is great for reading, but it doesn't track progress, doesn't grade quizzes and doesn't remind you of what you're forgetting. I wanted a tool like that for myself, and then I thought, why not open it up to everyone, for free? That's how the [courses section](/pt/cursos/) of my site turned into a study platform.
 
-To show everything it does I used the [AWS Solutions Architect Associate course](/cursos/aws-saa-c03/), which is the one I'm studying right now. I've finished 4 of the 27 modules and I'm doing really well. The courses are in Portuguese, so the screenshots are too, and they come from a local server with sample data, so the scores you see aren't mine.
+To show everything it does I used the [AWS Solutions Architect Associate course](/pt/cursos/aws-saa-c03/), which is the one I'm studying right now. I've finished 4 of the 27 modules and I'm doing really well. The courses are in Portuguese, so the screenshots are too, and they come from a local server with sample data, so the scores you see aren't mine.
 
-I already wrote about how the AI builds the courses in the [post on building courses with AI](/en/blog/how-i-use-ai-to-build-courses/), this one is only about what you do with a course once it exists.
+I already wrote about how the AI builds the courses in the [post on building courses with AI](/blog/how-i-use-ai-to-build-courses/), this one is only about what you do with a course once it exists.
 
 ## Sync without an account, just a code
 
@@ -90,4 +90,4 @@ There's also font size control and a focus mode that hides the menus. I barely u
 
 Considering it's free, I think the platform delivers a lot more than Udemy, Coursera and the like, and with a much nicer interface. A lot of paid platforms fail at the basics of studying for an exam, which is seeing where you went wrong, reviewing at the right time and practicing in the exam format. The big difference is that there's no video here, it's all text (the why is in the other post).
 
-The four courses are open at [/cursos](/cursos/). If you're studying for the SAA-C03 and you read Portuguese, start with the AWS one, create a sync code on day one and tell me in the comments what's missing.
+The four courses are open at [/cursos](/pt/cursos/). If you're studying for the SAA-C03 and you read Portuguese, start with the AWS one, create a sync code on day one and tell me in the comments what's missing.

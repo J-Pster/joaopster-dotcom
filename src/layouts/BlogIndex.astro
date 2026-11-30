@@ -10,7 +10,7 @@ import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
 import NewsletterModal from '../components/NewsletterModal.astro';
 import NewsletterSignup from '../components/NewsletterSignup.astro';
-import { useTranslations, defaultLang, type Lang } from '../i18n/ui';
+import { useTranslations, defaultLang, langPrefix, type Lang } from '../i18n/ui';
 import CoursesCard from '../components/courses/CoursesCard.astro';
 import { siteOgImage } from '../lib/og/siteCards';
 import { blogPostPath, getPostsForLang, keyOf, readTime, slugOf } from '../lib/getLatestPost';
@@ -19,7 +19,7 @@ import TopicChip from '../components/TopicChip.astro';
 
 const lang = (Astro.currentLocale ?? defaultLang) as Lang;
 const t = useTranslations(lang);
-const localePrefix = lang === defaultLang ? '' : '/' + lang;
+const localePrefix = langPrefix(lang);
 
 const posts = await getPostsForLang(lang);
 const [featured] = posts;
@@ -43,7 +43,7 @@ const years = [...new Set(posts.map((p) => p.data.pubDate.getUTCFullYear()))].ma
   posts: posts.filter((p) => p.data.pubDate.getUTCFullYear() === year),
 }));
 
-// One feed per language (pages/rss.xml.js, pages/en/rss.xml.js, pages/es/rss.xml.js).
+// One feed per language (pages/rss.xml.js, pages/pt/rss.xml.js, pages/es/rss.xml.js).
 const feedHref = `${localePrefix}/rss.xml`;
 ---
 

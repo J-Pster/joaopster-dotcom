@@ -8,11 +8,12 @@ import { offlineText, type OfflineText } from '../offlineText';
 import type { StudyIndex } from '../studyModel';
 
 // Keep in step with PAGES_CACHE and ASSETS_CACHE in public/sw.js.
-const PAGES_CACHE = 'jp-courses-pages-v1';
-const ASSETS_CACHE = 'jp-courses-assets-v1';
+const PAGES_CACHE = 'jp-courses-pages-v2';
+const ASSETS_CACHE = 'jp-courses-assets-v2';
 // Same bases as SECTION in catalog.ts; the worker keeps everything under them in the pages cache.
-const COURSE_BASES = ['/cursos/', '/en/courses/', '/es/cursos/'];
-const MARKER_PREFIX = 'jp-courses:offline:';
+const COURSE_BASES = ['/pt/cursos/', '/courses/', '/es/cursos/'];
+// Versioned like the caches: a v1 marker says "saved" for pages the v2 worker has dropped.
+const MARKER_PREFIX = 'jp-courses:offline-v2:';
 const CONCURRENCY = 4;
 
 export async function registerOffline(): Promise<void> {

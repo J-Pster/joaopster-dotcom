@@ -90,7 +90,7 @@ export const pt: LegalLanguage = {
         blocks: [
           {
             kind: 'p',
-            html: 'As páginas de cursos (/cursos/, /en/courses/ e /es/cursos/) guardam no localStorage do seu navegador, em chaves que começam com jp-courses:, o seguinte: aulas marcadas como lidas, tarefas marcadas, dados de quiz e revisão, trechos que você destacou, a última aula aberta e preferências de leitura. Nada disso sai do seu aparelho, a menos que você ative a sincronização.',
+            html: 'As páginas de cursos (/pt/cursos/, /courses/ e /es/cursos/) guardam no localStorage do seu navegador, em chaves que começam com jp-courses:, o seguinte: aulas marcadas como lidas, tarefas marcadas, dados de quiz e revisão, trechos que você destacou, a última aula aberta e preferências de leitura. Nada disso sai do seu aparelho, a menos que você ative a sincronização.',
           },
           {
             kind: 'p',

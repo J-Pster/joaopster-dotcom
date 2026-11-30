@@ -1,12 +1,11 @@
 ---
-import { type CollectionEntry, getCollection, render } from 'astro:content';
+import { type CollectionEntry, render } from 'astro:content';
 import BlogPost from '../../layouts/BlogPost.astro';
-import { ogImagePathOf, slugOf } from '../../lib/getLatestPost';
+import { getPostsForLang, ogImagePathOf, slugOf } from '../../lib/getLatestPost';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('blog');
-  const ptPosts = posts.filter(p => p.id.startsWith('pt/'));
-  return ptPosts.map((post) => ({
+  const posts = await getPostsForLang('en');
+  return posts.map((post) => ({
     params: { slug: slugOf(post) },
     props: post,
   }));

@@ -41,7 +41,7 @@ Eu uso o Claude Code com o Opus 5.5 e uma skill que eu escrevi, a `criar-curso`.
 4. Juntar tudo, conferir se os fatos batem entre os módulos e ligar cada termo ao glossário.
 5. Verificar por script, sem link quebrado, sem termo sem link e com gabarito sem viés (a resposta certa não pode ser sempre a mais longa, que é um vício de texto gerado por IA).
 
-Eu rodo isso com o `/workflow` do Claude Code, que lança vários subagentes (outras instâncias do Claude, cada uma com a sua tarefa) e junta o que eles devolvem. Eu falei mais dele no [post sobre o harness do Claude Code](/blog/claude-code-harness-workflows-obsoletos/). Só o curso de AWS usou uns 483 agentes, espalhados em vários workflows.
+Eu rodo isso com o `/workflow` do Claude Code, que lança vários subagentes (outras instâncias do Claude, cada uma com a sua tarefa) e junta o que eles devolvem. Eu falei mais dele no [post sobre o harness do Claude Code](/pt/blog/claude-code-harness-workflows-obsoletos/). Só o curso de AWS usou uns 483 agentes, espalhados em vários workflows.
 
 Um curso leva de 2 a 3 horas pra ficar pronto, depende do tamanho, e é basicamente one shot. Os próprios workflows pesquisam, escrevem e revisam, então as idas e voltas a IA faz sozinha, sem eu encostar em nada. Eu uso o plano Ultra, e cada curso come uns 1 a 2% do meu uso semanal.
 
@@ -55,7 +55,7 @@ Todo dia eu abro o curso em qualquer um dos meus aparelhos, e o progresso já t�
 
 Uns dois dias depois eu volto nas questões que eu errei. E a revisão espaçada eu faço praticamente todo dia, com cartões dos termos do glossário das aulas que eu já li e das questões que eu errei, e cada cartão volta no dia em que eu estaria perto de esquecer.
 
-Quando eu não entendo alguma coisa, eu pergunto pro assistente de IA que tem dentro da plataforma de cursos. Você coloca a sua chave da Anthropic, da OpenAI ou do Google, e ele lê a aula que você tem aberta e responde com base nela, dá pra até selecionar um trecho e perguntar só sobre ele. Isso é sensacional. E quando eu acho um erro no curso, eu corrijo e atualizo o curso no site. O resto do que a plataforma faz eu mostrei no [post sobre a plataforma de estudo](/blog/plataforma-de-cursos-gratuita/).
+Quando eu não entendo alguma coisa, eu pergunto pro assistente de IA que tem dentro da plataforma de cursos. Você coloca a sua chave da Anthropic, da OpenAI ou do Google, e ele lê a aula que você tem aberta e responde com base nela, dá pra até selecionar um trecho e perguntar só sobre ele. Isso é sensacional. E quando eu acho um erro no curso, eu corrijo e atualizo o curso no site. O resto do que a plataforma faz eu mostrei no [post sobre a plataforma de estudo](/pt/blog/plataforma-de-cursos-gratuita/).
 
 O de AWS é o que eu mais tô estudando. Eu estudo uma ou duas horas por dia e pretendo fazer a prova nos próximos meses, talvez semanas.
 
@@ -69,7 +69,7 @@ Agora, pra quem fala que IA ensina errado e por isso não serve pra aprender, eu
 
 ## Como criar o seu curso
 
-A skill tá aberta na página [Como eu crio os cursos](/cursos/como-criar/). Pra usar:
+A skill tá aberta na página [Como eu crio os cursos](/pt/cursos/como-criar/). Pra usar:
 
 1. Baixe o .zip da skill.
 2. No Claude Code, descompacte e copie a pasta `criar-curso` pra `~/.claude/skills/`. No claude.ai ou no app, envie o .zip em Configurações, Capacidades, Skills. Em outra IA, cole o conteúdo do `SKILL.md` e do `guia-de-escrita.md` como instrução.
@@ -79,4 +79,4 @@ A skill tá aberta na página [Como eu crio os cursos](/cursos/como-criar/). Pra
 Aprendendo fotografia, quero chegar em fotografar um casamento sozinho.
 ```
 
-Ela te mostra o currículo pra aprovar, escreve os módulos e verifica tudo no fim. Os cursos que eu já fiz assim tão abertos na [área de cursos do site](/cursos/), e se você criar um, me manda no joao@joaopster.com que eu leio e, se estiver bom, publico lá com os créditos pra você.
+Ela te mostra o currículo pra aprovar, escreve os módulos e verifica tudo no fim. Os cursos que eu já fiz assim tão abertos na [área de cursos do site](/pt/cursos/), e se você criar um, me manda no joao@joaopster.com que eu leio e, se estiver bom, publico lá com os créditos pra você.

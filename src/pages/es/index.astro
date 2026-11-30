@@ -10,13 +10,13 @@ import WorkflowSection from '../../components/sections/WorkflowSection.astro';
 import RecentPosts from '../../components/RecentPosts.astro';
 import NewsletterSignup from '../../components/NewsletterSignup.astro';
 import CTASection from '../../components/sections/CTASection.astro';
-import { DATE_LOCALES, useTranslations, defaultLang, type Lang } from '../../i18n/ui';
+import { DATE_LOCALES, useTranslations, defaultLang, langPrefix, type Lang } from '../../i18n/ui';
 import { getRecentPosts } from '../../lib/getLatestPost';
 import { getWakatimeData, buildAddendum } from '../../lib/getWakatimeData';
 
 const lang = (Astro.currentLocale ?? defaultLang) as Lang;
 const t = useTranslations(lang);
-const prefix = lang === 'pt' ? '' : `/${lang}`;
+const prefix = langPrefix(lang);
 
 const [latestPost, ...morePosts] = await getRecentPosts(lang, 4);
 const wakatimeData = await getWakatimeData();

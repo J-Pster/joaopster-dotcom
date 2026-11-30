@@ -90,7 +90,7 @@ export const en: LegalLanguage = {
         blocks: [
           {
             kind: 'p',
-            html: 'Course pages (/cursos/, /en/courses/ and /es/cursos/) save the following in your browser\'s localStorage, under keys starting with jp-courses: lessons marked as read, ticked tasks, quiz and review data, passages you highlighted, the last lesson you opened and reading preferences. None of it leaves your device unless you turn on sync.',
+            html: 'Course pages (/courses/, /pt/cursos/ and /es/cursos/) save the following in your browser\'s localStorage, under keys starting with jp-courses: lessons marked as read, ticked tasks, quiz and review data, passages you highlighted, the last lesson you opened and reading preferences. None of it leaves your device unless you turn on sync.',
           },
           {
             kind: 'p',

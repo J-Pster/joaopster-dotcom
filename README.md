@@ -8,8 +8,8 @@ Software engineer and startup co-founder, building production systems since 2019
 
 - **Landing page** with hero, experience timeline, tech stack, open-source projects, and a workflow section
 - **Blog** with full-text search, tag filtering, and Giscus comments
-- **Multilingual** — Portuguese (default), English (`/en`), and Spanish (`/es`)
-- **RSS feed** at `/rss.xml`
+- **Multilingual**: English (default, at the root), Portuguese (`/pt`), and Spanish (`/es`)
+- **RSS feeds** at `/rss.xml` (English), `/pt/rss.xml` and `/es/rss.xml`
 - No tracking. No analytics. No nonsense.
 
 ## Tech
@@ -17,7 +17,7 @@ Software engineer and startup co-founder, building production systems since 2019
 - [Astro](https://astro.build) as the framework
 - TypeScript strict mode throughout
 - MDX for blog posts with content collections
-- Astro i18n routing with PT as the default locale
+- Astro i18n routing with EN as the default locale
 - Giscus for comments (GitHub Discussions-backed)
 - Atkinson Hyperlegible font (self-hosted)
 - Runs as a Cloudflare Worker (`@astrojs/cloudflare`): pages are prerendered, course pages and API endpoints render on demand
@@ -35,14 +35,14 @@ src/
     LanguageSelector.astro
   content/
     blog/
-      pt/           # Portuguese posts (default)
+      en/ pt/ es/   # posts, one folder per language
   i18n/
     ui.ts           # All UI strings for PT, EN, ES
   layouts/
     BlogPost.astro
   pages/
-    index.astro     # PT (default)
-    en/             # EN routes
+    index.astro     # EN (default)
+    pt/             # PT routes
     es/             # ES routes
     blog/
     rss.xml.js

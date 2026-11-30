@@ -3,13 +3,14 @@
 // server), and passes everything else through so the rest of the site behaves as it did before.
 // The cache names are also written by the page when a whole course is saved: keep them in step
 // with PAGES_CACHE and ASSETS_CACHE in lib/courses/client/offline.ts.
-const VERSION = 'v1';
+// v2: the course sections moved (English at /courses/, Portuguese at /pt/cursos/), 2026-11-30.
+const VERSION = 'v2';
 const PAGES_CACHE = `jp-courses-pages-${VERSION}`;
 const ASSETS_CACHE = `jp-courses-assets-${VERSION}`;
 const CACHE_PREFIX = 'jp-courses-';
 const OFFLINE_PAGE = '/offline.html';
 // Same bases as SECTION in lib/courses/catalog.ts (pt, en, es).
-const COURSE_BASES = ['/cursos/', '/en/courses/', '/es/cursos/'];
+const COURSE_BASES = ['/pt/cursos/', '/courses/', '/es/cursos/'];
 
 self.addEventListener('install', (event) => {
   // The offline page is cached up front: it is what a reader sees for a page never visited.

@@ -1,13 +1,13 @@
 ---
-import { useTranslations, defaultLang, type Lang } from '../i18n/ui';
+import { useTranslations, defaultLang, langPrefix, homePath as homePathOf, feedPath, type Lang } from '../i18n/ui';
 import { privacyUrl, termsUrl } from '../lib/legalUrls';
 import { aboutPath } from '../lib/aboutPath';
 import CookieConsent from './CookieConsent.astro';
 
 const lang = (Astro.currentLocale ?? defaultLang) as Lang;
 const t = useTranslations(lang);
-const prefix = lang === 'pt' ? '' : `/${lang}`;
-const homePath = lang === 'pt' ? '/' : `/${lang}`;
+const prefix = langPrefix(lang);
+const homePath = homePathOf(lang);
 const today = new Date();
 ---
 
@@ -37,7 +37,7 @@ const today = new Date();
         <h3 class="footer-col-heading">{t('footer.explore')}</h3>
         <ul class="footer-links">
           <li><a href={`${prefix}/blog`} class="footer-link">{t('nav.blog')}</a></li>
-          <li><a href={lang === 'pt' ? '/rss.xml' : `/${lang}/rss.xml`} class="footer-link">{t('footer.rss')}</a></li>
+          <li><a href={feedPath(lang)} class="footer-link">{t('footer.rss')}</a></li>
           <li><a href={privacyUrl(lang)} class="footer-link">{t('footer.privacy')}</a></li>
           <li><a href={termsUrl(lang)} class="footer-link">{t('footer.terms')}</a></li>
           <li><button type="button" class="footer-link footer-link-button" data-consent-open>{t('footer.cookies')}</button></li>

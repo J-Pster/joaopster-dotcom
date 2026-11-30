@@ -1,5 +1,5 @@
 // The RSS feed of the blog in one language. Not a route (the underscore keeps Astro from routing it):
-// src/pages/rss.xml.js, src/pages/en/rss.xml.js and src/pages/es/rss.xml.js only call it.
+// src/pages/rss.xml.js, src/pages/pt/rss.xml.js and src/pages/es/rss.xml.js only call it.
 import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
 import { useTranslations, type Lang } from '../i18n/ui';

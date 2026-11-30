@@ -1,7 +1,7 @@
 ---
-// The 404 page in one language; src/pages/{,en/,es/}404.astro only render this. The language comes
-// from the path: Cloudflare Pages serves the nearest 404.html up the tree, so /en/... misses land on
-// the English page. The page is out of search results and out of the sitemap.
+// The 404 page in one language; src/pages/{,pt/,es/}404.astro only render this. The language comes
+// from the path: the Worker (src/worker.ts) answers /pt/... and /es/... misses with that language's
+// page. The page is out of search results and out of the sitemap.
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
@@ -38,8 +38,8 @@ const COPY: Record<Lang, { title: string; heading: string; lead: string; home: s
   },
 };
 const PATHS: Record<Lang, { home: string; blog: string; courses: string }> = {
-  pt: { home: '/', blog: '/blog/', courses: '/cursos/' },
-  en: { home: '/en/', blog: '/en/blog/', courses: '/en/courses/' },
+  pt: { home: '/pt/', blog: '/pt/blog/', courses: '/pt/cursos/' },
+  en: { home: '/', blog: '/blog/', courses: '/courses/' },
   es: { home: '/es/', blog: '/es/blog/', courses: '/es/cursos/' },
 };
 

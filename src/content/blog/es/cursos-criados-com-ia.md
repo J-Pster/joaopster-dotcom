@@ -80,4 +80,4 @@ La skill está abierta en la página [Cómo creo los cursos](/es/cursos/como-los
 Aprendiendo fotografía, quiero llegar a fotografiar una boda yo solo. Escribe el curso en español.
 ```
 
-Te muestra el plan de estudios para que lo apruebes, escribe los módulos y verifica todo al final. Los cursos que ya hice así están abiertos en el [área de cursos del sitio](/cursos/) (en portugués), y si creas uno, mándamelo a joao@joaopster.com que lo leo y, si está bueno, lo publico ahí con los créditos para ti.
+Te muestra el plan de estudios para que lo apruebes, escribe los módulos y verifica todo al final. Los cursos que ya hice así están abiertos en el [área de cursos del sitio](/pt/cursos/) (en portugués), y si creas uno, mándamelo a joao@joaopster.com que lo leo y, si está bueno, lo publico ahí con los créditos para ti.
