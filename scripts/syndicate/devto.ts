@@ -1,0 +1,83 @@
+// Dev.to gets the full EN post with canonical_url pointing to the blog, so Google credits the blog.
+// Docs: https://developers.forem.com/api/v1
+import { env, request, type Outcome } from './outcome.ts';
+import { SITE, type Post } from './post.ts';
+
+const API = 'https://dev.to/api';
+
+const HTML_ENTITIES: Record<string, string> = { '&quot;': '"', '&amp;': '&', '&#39;': "'", '&lt;': '<', '&gt;': '>' };
+const decodeEntities = (s: string): string => s.replace(/&(?:quot|amp|#39|lt|gt);/g, (e) => HTML_ENTITIES[e]);
+
+/** alt text -> absolute image URL, read from the live page, where Astro has already processed the images. */
+async function liveImages(pageUrl: string): Promise<Map<string, string>> {
+  const html = await (await request('blog', pageUrl)).text();
+  const images = new Map<string, string>();
+  for (const tag of html.match(/<img\b[^>]*>/g) ?? []) {
+    const alt = tag.match(/\balt="([^"]*)"/)?.[1];
+    const src = tag.match(/\bsrc="([^"]*)"/)?.[1];
+    if (alt !== undefined && src !== undefined) images.set(decodeEntities(alt), new URL(src, SITE).href);
+  }
+  return images;
+}
+
+/** The EN post body with every relative link and image turned into an absolute URL, plus the footer. */
+export async function devtoBody(post: Post): Promise<string> {
+  const { en, pt, es } = post.versions;
+  const images = await liveImages(en.url);
+  // Fenced code blocks (the odd segments of the split) stay as written: a `](/x)` there is code, not a link.
+  const body = en.body
+    .split(/(^(?:```|~~~)[\s\S]*?^(?:```|~~~)[ \t]*$)/m)
+    .map((part, i) => (i % 2 === 1 ? part : absolutize(part, images, post.key, en.url)))
+    .join('');
+  return [
+    body,
+    '---',
+    `Originally published on [joaopster.com](${en.url}). The post is also in [Portuguese](${pt.url}) and [Spanish](${es.url}).`,
+  ].join('\n\n');
+}
+
+function absolutize(text: string, images: Map<string, string>, key: string, pageUrl: string): string {
+  const out = text
+    .replace(/!\[([^\]]*)\]\((?!https?:)[^)]+\)/g, (_, alt: string) => {
+      const src = images.get(alt);
+      if (!src) throw new Error(`${key}: image "${alt}" not found on ${pageUrl}`);
+      return `![${alt}](${src})`;
+    })
+    .replace(/\]\(\/([^)]*)\)/g, `](${SITE}/$1)`);
+  const leftover = out.match(/\]\((?!https?:|#)[^)]+\)/);
+  if (leftover) throw new Error(`${key}: relative link the script cannot convert: ${leftover[0]}`);
+  return out;
+}
+
+const headers = () => ({
+  'api-key': env('DEV_TO_TOKEN'),
+  Accept: 'application/vnd.forem.api-v1+json',
+  'Content-Type': 'application/json',
+});
+
+export async function publishDevto(post: Post, tags: readonly string[], dryRun: boolean): Promise<Outcome> {
+  const { en } = post.versions;
+  const body = await devtoBody(post);
+  if (dryRun) return { kind: 'dry-run', preview: `"${en.title}" [${tags.join(', ')}], ${body.length} chars, canonical ${en.url}` };
+
+  const mine = (await (await request('Dev.to', `${API}/articles/me/all?per_page=1000`, { headers: headers() })).json()) as {
+    canonical_url: string | null;
+    url: string;
+  }[];
+  const existing = mine.find((a) => a.canonical_url === en.url);
+  if (existing) return { kind: 'already', url: existing.url };
+
+  const article = {
+    title: en.title,
+    body_markdown: body,
+    published: true,
+    description: en.description,
+    tags,
+    canonical_url: en.url,
+    main_image: en.ogImage,
+  };
+  const created = (await (
+    await request('Dev.to', `${API}/articles`, { method: 'POST', headers: headers(), body: JSON.stringify({ article }) })
+  ).json()) as { url: string };
+  return { kind: 'published', url: created.url };
+}
