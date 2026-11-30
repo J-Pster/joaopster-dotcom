@@ -6,7 +6,7 @@ import sitemap from '@astrojs/sitemap';
 import { rehypeHeadingIds } from '@astrojs/markdown-remark';
 import { cpSync, existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'astro/config';
+import { defineConfig, envField } from 'astro/config';
 import { rehypePostLinks } from './src/lib/markdown/rehypePostLinks.ts';
 import { LANGS } from './src/lib/courses/catalog.ts';
 
@@ -65,6 +65,13 @@ export default defineConfig({
 	// Pages are prerendered; the routes that export prerender = false (courses, API endpoints) run in the
 	// Worker. Prerendering stays in Node: the share images use sharp and some pages read the file system.
 	adapter: cloudflare({ prerenderEnvironment: 'node' }),
+	// A secret is read when the code runs (from .env at build time, from the Worker secret on demand) and never
+	// written into the bundle, unlike import.meta.env, which Vite inlines into the deployed Worker code.
+	env: {
+		schema: {
+			WAKATIME_ACCESS_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true }),
+		},
+	},
 	integrations: [
 		mdx(),
 		sitemap({

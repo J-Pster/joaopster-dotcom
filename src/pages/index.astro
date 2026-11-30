@@ -12,7 +12,8 @@ import NewsletterSignup from '../components/NewsletterSignup.astro';
 import CTASection from '../components/sections/CTASection.astro';
 import { DATE_LOCALES, useTranslations, defaultLang, langPrefix, type Lang } from '../i18n/ui';
 import { getRecentPosts } from '../lib/getLatestPost';
-import { getWakatimeData, buildAddendum } from '../lib/getWakatimeData';
+import { buildAddendum } from '../lib/getWakatimeData';
+import { getWakatimeData } from '../lib/wakatimeSnapshot';
 
 const lang = (Astro.currentLocale ?? defaultLang) as Lang;
 const t = useTranslations(lang);
