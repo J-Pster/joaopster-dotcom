@@ -47,18 +47,18 @@ const section = isIn(blogPath) ? 'blog' : isIn(coursesPath) ? 'courses' : undefi
       <a href={about} class="nav-text-link">{t('nav.about')}</a>
       <a href={`${about}#experience`} class="nav-text-link">{t('nav.experience')}</a>
       <a href={`${about}#skills`} class="nav-text-link">{t('nav.skills')}</a>
-      {codingTime && (
-        <a href={`${homePath}#opensource`} class="coding-time-pill" title="Total coded">
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="10"/>
-            <polyline points="12 6 12 12 16 14"/>
-          </svg>
-          <span class="pill-text-wrap">
-            <span class="pill-time" data-waka="total">{codingTime}</span>
-            <span class="pill-label">total coded</span>
-          </span>
-        </a>
-      )}
+      {/* Always rendered: when the deploy had no number (WakaTime down at build time), it stays hidden
+          until the live one arrives. */}
+      <a href={`${homePath}#opensource`} class="coding-time-pill" title="Total coded" hidden={!codingTime}>
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/>
+          <polyline points="12 6 12 12 16 14"/>
+        </svg>
+        <span class="pill-text-wrap">
+          <span class="pill-time" data-waka="total">{codingTime ?? ''}</span>
+          <span class="pill-label">total coded</span>
+        </span>
+      </a>
     </div>
     <div class="nav-quick" data-section={section}>
       <a
@@ -265,6 +265,7 @@ const section = isIn(blogPath) ? 'blog' : isIn(coursesPath) ? 'courses' : undefi
     flex-shrink: 0;
     margin-left: var(--space-xs);
   }
+  .coding-time-pill[hidden] { display: none; }
   .coding-time-pill:hover { background: var(--color-hairline-strong); text-decoration: none; }
   .pill-text-wrap { display: flex; flex-direction: column; gap: 1px; }
   .pill-time { font-size: 12px; font-weight: 600; color: var(--color-ink); line-height: 1.2; }
@@ -487,11 +488,15 @@ const section = isIn(blogPath) ? 'blog' : isIn(coursesPath) ? 'courses' : undefi
   import { isLang, switchLanguage } from '../i18n/switchLocale';
   import { liveWakatime } from '../lib/wakatimeLive';
 
-  // The pill ships the number of the last deploy; every page swaps in the live one.
-  const codingTimePill = document.querySelector('.coding-time-pill [data-waka="total"]');
-  if (codingTimePill) {
+  // The pill ships the number of the last deploy (or hidden, without one); every page swaps in the live one.
+  const codingTimePill = document.querySelector<HTMLElement>('.coding-time-pill');
+  const codingTimeText = codingTimePill?.querySelector('[data-waka="total"]');
+  if (codingTimePill && codingTimeText) {
     liveWakatime()
-      .then((data) => { codingTimePill.textContent = data.totalText; })
+      .then((data) => {
+        codingTimeText.textContent = data.totalText;
+        codingTimePill.hidden = false;
+      })
       .catch((err) => console.warn('[wakatime] live refresh failed, keeping the deploy snapshot:', err));
   }
 
