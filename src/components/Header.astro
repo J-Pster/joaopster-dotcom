@@ -485,6 +485,15 @@ const section = isIn(blogPath) ? 'blog' : isIn(coursesPath) ? 'courses' : undefi
 
 <script>
   import { isLang, switchLanguage } from '../i18n/switchLocale';
+  import { liveWakatime } from '../lib/wakatimeLive';
+
+  // The pill ships the number of the last deploy; every page swaps in the live one.
+  const codingTimePill = document.querySelector('.coding-time-pill [data-waka="total"]');
+  if (codingTimePill) {
+    liveWakatime()
+      .then((data) => { codingTimePill.textContent = data.totalText; })
+      .catch((err) => console.warn('[wakatime] live refresh failed, keeping the deploy snapshot:', err));
+  }
 
   const header = document.getElementById('site-header');
   const toggle = document.getElementById('nav-toggle');
