@@ -58,13 +58,14 @@ const headers = () => ({
   'Content-Type': 'application/json',
 });
 
-/** What João already published on Dev.to: when, and the blog post it points to (canonical_url). */
-export async function devtoHistory(): Promise<{ at: Date; url: string | null }[]> {
+/** What João already published on Dev.to: when, the blog post it points to (canonical_url) and the article's own link. */
+export async function devtoHistory(): Promise<{ at: Date; url: string | null; link: string }[]> {
   const mine = (await (await request('Dev.to', `${API}/articles/me/published?per_page=1000`, { headers: headers() })).json()) as {
     canonical_url: string | null;
     published_at: string;
+    url: string;
   }[];
-  return mine.map((a) => ({ at: new Date(a.published_at), url: a.canonical_url }));
+  return mine.map((a) => ({ at: new Date(a.published_at), url: a.canonical_url, link: a.url }));
 }
 
 export async function publishDevto(post: Post, tags: readonly string[], dryRun: boolean): Promise<Outcome> {

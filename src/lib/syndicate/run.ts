@@ -26,6 +26,7 @@ import {
   xThreadTexts,
 } from './buffer.ts';
 import { devtoHistory, publishDevto } from './devto.ts';
+import type { CalendarEntry, PostCalendar } from './calendar.ts';
 import { announcedIssue, notify, type CalendarLine, type Notifier } from './notice.ts';
 import type { Outcome } from './outcome.ts';
 import { notLive, readPost, readSyndication, withoutLinks, type Post, type ShortLang, type ShortTexts, type Source, type Syndication } from './post.ts';
@@ -40,12 +41,20 @@ const WINDOW_MS = 30 * DAY_MS;
 // A post not live this long after its pubDate means a broken deploy or a wrong slug, so the run fails loud.
 const DEPLOY_GRACE_MS = 48 * HOUR_MS;
 
-type Dated = { readonly at: Date; readonly url: string | null };
-type Sent = { readonly text: string; readonly at: Date };
+/** An article of Dev.to or TabNews: when, the blog post it points to (to match it) and its own link. */
+type Dated = { readonly at: Date; readonly url: string | null; readonly link: string };
+/** A post of Bluesky or Buffer: its text (to match it), when, its link once the network has it, and whether it went out (a Buffer post may only be scheduled). */
+type Sent = { readonly text: string; readonly at: Date; readonly link: string | null; readonly published: boolean };
+/** A piece found on its platform: when it is there, whether it went out already, and its link. */
+interface Found {
+  readonly at: Date;
+  readonly published: boolean;
+  readonly link: string | null;
+}
 /**
  * What already went out, per platform. A platform is absent when its history could not be read (the run then
- * fails loud and leaves only that platform out, since planning it blind could post twice) and, for Buffer, when
- * no post needs it this run: then Buffer and the manual X Article are left out of the plan.
+ * fails loud and leaves only that platform out, since planning it blind could post twice). Every platform is read on
+ * every run, even when all posts are announced, because the public calendar (calendar.ts) shows them all.
  */
 interface History {
   readonly devto?: readonly Dated[];
@@ -60,7 +69,7 @@ interface History {
 export interface Job {
   readonly piece: Piece;
   readonly label: string;
-  readonly find: (history: History) => Date | undefined;
+  readonly find: (history: History) => Found | undefined;
   readonly run?: (at: Date) => Promise<Outcome>;
 }
 
@@ -68,11 +77,15 @@ export interface Job {
 // (Dev.to's canonical_url), so both spell the same post. Missing it republished a post on Dev.to on 2026-12-02.
 const LEGACY_EN = /^https:\/\/joaopster\.com\/en\//;
 const samePost = (url: string): string => url.replace(LEGACY_EN, 'https://joaopster.com/');
-const byUrl = (items: readonly Dated[] | undefined, url: string): Date | undefined =>
-  items?.find((i) => i.url !== null && samePost(i.url) === samePost(url))?.at;
+const byUrl = (items: readonly Dated[] | undefined, url: string): Found | undefined => {
+  const item = items?.find((i) => i.url !== null && samePost(i.url) === samePost(url));
+  return item && { at: item.at, published: true, link: item.link };
+};
 // Pieces are matched by their text without links (post.ts): no two pieces of a blog post on a channel start alike.
-const byText = (items: readonly { text: string; at: Date }[] | undefined, text: string): Date | undefined =>
-  items?.find((i) => withoutLinks(i.text) === withoutLinks(text))?.at;
+const byText = (items: readonly Sent[] | undefined, text: string): Found | undefined => {
+  const item = items?.find((i) => withoutLinks(i.text) === withoutLinks(text));
+  return item && { at: item.at, published: item.published, link: item.link };
+};
 
 /** Short post 1, thread 1, short post 2, thread 2...: the order the pieces of a channel and language go out. */
 function sequence(texts: ShortTexts): ({ kind: 'post'; text: string; n: number } | { kind: 'thread'; posts: readonly string[]; n: number })[] {
@@ -175,8 +188,6 @@ async function load(options: RunOptions, key: string, now: Date): Promise<Entry 
 
 /** Each platform's history; one that fails is reported, and left out without stopping the others. */
 async function readHistory(entries: readonly Entry[], now: Date, fail: (line: string) => void): Promise<History> {
-  const needs = (channels: readonly Channel[]): boolean =>
-    entries.some((e) => !e.announced && e.jobs.some((j) => channels.includes(j.piece.channel)));
   const since = new Date(now.getTime() - WINDOW_MS - DAY_MS);
   const read = async <T>(name: string, load: () => Promise<T>): Promise<T | undefined> => {
     try {
@@ -191,7 +202,7 @@ async function readHistory(entries: readonly Entry[], now: Date, fail: (line: st
   const flagStuck = (posts: Awaited<ReturnType<typeof bufferHistory>>): Sent[] => {
     const stuck = posts.filter((p) => p.status !== 'scheduled' && p.status !== 'sending' && p.status !== 'sent');
     for (const p of stuck) fail(`Buffer post ${p.status} (due ${p.at.toISOString()}): ${p.text.slice(0, 80)}`);
-    return posts;
+    return posts.map((p) => ({ text: p.text, at: p.at, link: p.link, published: p.status === 'sent' }));
   };
   const loadBuffer = async () => {
     const [x, linkedin] = await Promise.all([bufferHistory('twitter', since), bufferHistory('linkedin', since)]);
@@ -200,9 +211,9 @@ async function readHistory(entries: readonly Entry[], now: Date, fail: (line: st
   const [devto, tabnews, bluesky, buffer, instagram] = await Promise.all([
     read('Dev.to', devtoHistory),
     read('TabNews', tabnewsHistory),
-    read('Bluesky', blueskyHistory),
-    needs(['x', 'linkedin']) ? read('Buffer', loadBuffer) : undefined,
-    needs(['instagram']) ? read('Buffer Instagram', async () => flagStuck(await bufferHistory('instagram', since))) : undefined,
+    read('Bluesky', async () => (await blueskyHistory()).map((p): Sent => ({ ...p, published: true }))),
+    read('Buffer', loadBuffer),
+    read('Buffer Instagram', async () => flagStuck(await bufferHistory('instagram', since))),
   ]);
   return { devto, tabnews, bluesky, buffer, instagram };
 }
@@ -248,8 +259,27 @@ export interface RunOptions {
 
 const message = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
-/** Runs the publisher once. Returns every failure (empty when the run went well); each one is also logged. */
-export async function syndicate(options: RunOptions): Promise<string[]> {
+export interface RunResult {
+  /** Every failure (empty when the run went well); each one is also logged. */
+  readonly errors: string[];
+  /**
+   * Every post's calendar, for the public snapshot (calendar.ts). Undefined unless it is complete: a dry run, a run
+   * that could not read every platform's history or load every post would show wrong data.
+   */
+  readonly calendar: PostCalendar[] | undefined;
+}
+
+/** A published piece's link: Dev.to, TabNews and Bluesky answer with the piece's URL; Buffer's outcome is a description. */
+const entryOf = (job: Job, at: Date, outcome: Outcome | undefined): CalendarEntry => {
+  const { channel } = job.piece;
+  const published = outcome && outcome.kind !== 'dry-run' && delivery(job) === 'direct';
+  return published
+    ? { channel, at, state: 'done', link: outcome.url }
+    : { channel, at, state: 'upcoming', link: null };
+};
+
+/** Runs the publisher once. */
+export async function syndicate(options: RunOptions): Promise<RunResult> {
   const { source, dryRun, notifier, now } = options;
   const errors: string[] = [];
   const fail = (line: string): void => {
@@ -259,16 +289,18 @@ export async function syndicate(options: RunOptions): Promise<string[]> {
   const keys = options.keys ?? (await source.keys());
 
   const entries: Entry[] = [];
+  let loaded = true;
   for (const key of keys) {
     // A broken file or an unreadable post stops only that post, never the others.
     try {
       const entry = await load(options, key, now);
       if (entry) entries.push(entry);
     } catch (error) {
+      loaded = false;
       fail(`${key}: FAILED ${message(error)}`);
     }
   }
-  if (!entries.length) return errors;
+  if (!entries.length) return { errors, calendar: dryRun || !loaded ? undefined : [] };
   entries.sort((a, b) => a.post.pubDate.getTime() - b.post.pubDate.getTime() || a.post.key.localeCompare(b.post.key));
 
   let history: History = { devto: [], tabnews: [], bluesky: [], buffer: { x: [], linkedin: [] }, instagram: [] };
@@ -279,10 +311,11 @@ export async function syndicate(options: RunOptions): Promise<string[]> {
   }
 
   const jobs = entries.flatMap((e) => planned(e, history).map((job) => ({ entry: e, job })));
-  const done = new Map(jobs.flatMap(({ job }) => {
-    const at = job.find(history);
-    return at ? [[job.piece.id, at] as const] : [];
+  const found = new Map(jobs.flatMap(({ job }) => {
+    const piece = job.find(history);
+    return piece ? [[job.piece.id, piece] as const] : [];
   }));
+  const done = new Map([...found].map(([id, piece]) => [id, piece.at] as const));
   const taken: Record<Channel, Date[]> = {
     x: (history.buffer?.x ?? []).map((i) => i.at),
     'x-article': [],
@@ -294,12 +327,22 @@ export async function syndicate(options: RunOptions): Promise<string[]> {
   };
   const slots = plan({ pieces: jobs.map(({ job }) => job.piece), done, taken, now });
 
+  const calendars: PostCalendar[] = [];
   for (const entry of entries) {
     console.log(`${entry.post.key}:`);
     const calendar: CalendarLine[] = [];
+    const publicEntries: CalendarEntry[] = [];
+    const { versions, key } = entry.post;
+    calendars.push({
+      key,
+      titles: { pt: versions.pt.title, en: versions.en.title, es: versions.es.title },
+      paths: { pt: new URL(versions.pt.url).pathname, en: new URL(versions.en.url).pathname, es: new URL(versions.es.url).pathname },
+      entries: publicEntries,
+    });
     let bufferOk = true;
     for (const { job } of jobs.filter((j) => j.entry === entry)) {
-      const went = done.get(job.piece.id);
+      const was = found.get(job.piece.id);
+      const went = was?.at;
       const at = went ?? slots.get(job.piece.id);
       if (!at) throw new Error(`${job.piece.id}: neither done nor planned`);
       const when = formatBrt(at);
@@ -310,15 +353,18 @@ export async function syndicate(options: RunOptions): Promise<string[]> {
         const status = went ? 'done' : d === 'manual' ? 'by hand' : 'planned';
         console.log(`  ${when}  ${job.label}: ${status}`);
         calendar.push({ at, line: `${when} · ${job.label} · ${status}` });
+        publicEntries.push({ channel: job.piece.channel, at, state: was?.published ? 'done' : 'upcoming', link: was?.published ? was.link : null });
         continue;
       }
       try {
         const outcome = await job.run(at);
         console.log(`  ${when}  ${job.label}: ${describe(outcome)}`);
         calendar.push({ at, line: `${when} · ${job.label} · ${outcome.kind === 'dry-run' ? 'planned' : outcome.url}` });
+        publicEntries.push(entryOf(job, at, outcome));
       } catch (error) {
         if (d === 'buffer') bufferOk = false;
         fail(`  ${when}  ${entry.post.key} ${job.label}: FAILED ${message(error)}`);
+        publicEntries.push(entryOf(job, at, undefined));
       }
     }
     // The issue opens once every Buffer piece is scheduled, with the whole calendar, X Article included. A Buffer
@@ -331,5 +377,6 @@ export async function syndicate(options: RunOptions): Promise<string[]> {
       fail(`  ${entry.post.key} issue: FAILED ${message(error)}`);
     }
   }
-  return errors;
+  const complete = !dryRun && loaded && Object.values(history).every((platform) => platform !== undefined);
+  return { errors, calendar: complete ? calendars : undefined };
 }

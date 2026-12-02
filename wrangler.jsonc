@@ -36,6 +36,9 @@
       "migrations_dir": "migrations"
     }
   ],
+  // The public syndication calendar: the hourly cron (src/lib/syndicate/cron.ts) writes a JSON snapshot, the blog
+  // index reads it through src/pages/api/syndication-calendar.json.ts.
+  "kv_namespaces": [{ "binding": "SYNDICATION_KV", "id": "b575ec9d4fe24a1790419110880045e0" }],
   // Published courses (scripts/courses/publish.ts writes, src/lib/courses/store.ts reads).
   "r2_buckets": [
     {

@@ -4,8 +4,8 @@
 import { useTranslations, defaultLang, type Lang } from '../i18n/ui';
 
 interface Props {
-  /** "card": bordered card in the page flow. "modal": unframed, inside NewsletterModal's dialog. */
-  variant?: 'card' | 'modal';
+  /** "card": bordered card in the page flow. "compact": the card for a narrow sidebar. "modal": unframed, inside NewsletterModal's dialog. */
+  variant?: 'card' | 'compact' | 'modal';
 }
 
 const { variant = 'card' } = Astro.props;
@@ -121,6 +121,9 @@ const messages = {
   @media (max-width: 640px) {
     .newsletter-form { flex-direction: column; }
   }
+  .newsletter--compact { margin: 0; }
+  .newsletter--compact .newsletter-form { flex-direction: column; }
+  .newsletter--compact .newsletter-button { width: 100%; }
   .newsletter--modal { margin: 0; padding: 0; background: none; border: none; border-radius: 0; }
   .newsletter-eyebrow {
     margin: 0 0 var(--space-sm);

@@ -30,8 +30,15 @@ interface R2Bucket {
   get(key: string, options?: { readonly range?: R2Range }): Promise<R2ObjectBody | null>;
 }
 
+interface KVNamespace {
+  get(key: string): Promise<string | null>;
+  put(key: string, value: string): Promise<void>;
+}
+
 interface SiteEnv {
   readonly COURSES_DB: D1Database;
+  /** The public syndication calendar (src/lib/syndicate/calendar.ts): the cron writes it, the blog index reads it. */
+  readonly SYNDICATION_KV: KVNamespace;
   readonly COURSES_BUCKET: R2Bucket;
   readonly ASSETS: { fetch(request: Request | URL): Promise<Response> };
   /** Secret mixed into the visitor hash of the view counter, so it cannot be reversed by trying IPs. */

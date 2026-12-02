@@ -28,7 +28,7 @@ export default {
     const lang = getLangFromUrl(url);
     return withSiteHeaders(response.status === 404 && lang !== defaultLang ? await localizedNotFound(env, lang, url) : response);
   },
-  async scheduled(controller) {
-    await syndicateOnCron(new Date(controller.scheduledTime));
+  async scheduled(controller, env) {
+    await syndicateOnCron(new Date(controller.scheduledTime), env.SYNDICATION_KV);
   },
 } satisfies ExportedHandler<Env>;
