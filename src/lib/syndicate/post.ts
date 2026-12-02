@@ -1,22 +1,21 @@
 // Reads one blog post in its three languages and the texts João approved for each platform.
 //
-// The texts live in syndication/<key>.md (key = the post's file name), committed with the post.
-// Each platform has its own `## ` heading with one fenced block under it (a thread has one block per
-// post). A heading present means "publish there", a heading absent means "not on this platform":
+// The texts live in syndication/<key>.md (key = the post's file name), committed with the post. Each platform
+// has `## ` headings with fenced blocks under them. A heading present means "publish there", a heading absent
+// means "not on this platform". A heading can repeat: each occurrence is one piece, and the order of the
+// occurrences is the order of the sequence on the channel.
 //
 //   ## Dev.to              tags, comma separated (up to 4, lowercase letters and digits). The body is the EN post.
 //   ## TabNews             the PT summary in markdown, fenced with ~~~~ (it holds code blocks). The script adds the footer.
-//   ## Bluesky PT          the PT text, without the link. The script adds the PT URL as the last line.
-//   ## Bluesky EN          the same in English.
-//   ## X PT / ## X EN      the X link posts, one block each, without the link. The script adds the URL as the last line.
-//                          Each one goes out on its own day, so the post shows up in For You more than once.
-//   ## X Fio PT / EN       the X thread, one block per post. The script adds the URL to the last post.
-//   ## LinkedIn            the EN post text, without the link. The script adds the EN URL as the last line.
-//   ## LinkedIn comentário the first comment, exactly as it goes out (an extra fact plus the PT and ES links).
-//   ## LinkedIn documento  the title of the carousel PDF, which must be at public/syndication/<key>/carousel-en.pdf.
-//   ## Instagram           the PT caption, exactly as it goes out (Instagram has no links in captions: "link na bio").
-//   ## Instagram alt       the alt text of each slide, one block per slide, in order. The slides must be at
-//                          public/syndication/<key>/instagram/01.png, 02.png...
+//   ## X PT / ## X EN      the short X posts, one block each, without the link. The script adds the URL as the last line.
+//   ## X Fio PT / EN       an X thread (repeatable): one block per post, 2 or more. The script adds the URL to the last post.
+//   ## Bluesky PT / EN     the short Bluesky posts, one block each, without the link. The script adds the URL as the last line.
+//   ## Bluesky Fio PT / EN a Bluesky thread (repeatable): one block per post, 2 or more. The URL and the link card go on the last post.
+//   ## LinkedIn carrossel  (repeatable) 3 blocks: the EN text without the link, the first comment exactly as it goes out,
+//                          the document title. Carousel 1 is public/syndication/<key>/carousel-en.pdf, carousel N is carousel-en-N.pdf.
+//   ## LinkedIn texto      (repeatable) 1 or 2 blocks: the EN text without the link, the optional first comment. No document.
+//   ## Instagram           (repeatable) the PT caption exactly as it goes out (no links: "link na bio"), then one alt text
+//                          per slide (2 to 10). Carousel 1 is public/syndication/<key>/instagram/01.png..., carousel N is instagram-N/.
 //
 // `npm run syndicate:build -- <key>` writes this file from the texts João approved in republish/<key>/.
 
@@ -41,32 +40,46 @@ export interface Post {
   readonly versions: Readonly<Record<Lang, PostVersion>>;
 }
 
-export interface Syndication {
-  readonly devto?: { readonly tags: readonly string[] };
-  readonly tabnews?: { readonly body: string };
-  readonly bluesky: Partial<Readonly<Record<'pt' | 'en', string>>>;
-  readonly x: Partial<Readonly<Record<'pt' | 'en', XTexts>>>;
-  readonly linkedin?: LinkedinTexts;
-  readonly instagram?: InstagramTexts;
+export type ShortLang = 'pt' | 'en';
+
+/** The pieces of one channel and language. */
+export interface ShortTexts {
+  /** The short posts, in the order they go out. No two start with the same text (the publisher tells them apart by it). */
+  readonly posts: readonly string[];
+  /** The threads, in the order they go out, one block per post. */
+  readonly threads: readonly (readonly string[])[];
 }
 
 export interface InstagramTexts {
+  /** 1-based position among the carousels of the post. */
+  readonly n: number;
   readonly caption: string;
-  /** One per slide, in order: slide N is public/syndication/<key>/instagram/NN.png. */
+  /** One per slide, in order: slide k is instagramSlidePath(n, k). */
   readonly alts: readonly string[];
 }
 
-export interface LinkedinTexts {
-  readonly text: string;
-  readonly comment: string;
-  readonly documentTitle?: string;
+export type LinkedinPiece =
+  | { readonly kind: 'carousel'; readonly n: number; readonly text: string; readonly comment: string; readonly documentTitle: string }
+  | { readonly kind: 'text'; readonly n: number; readonly text: string; readonly comment?: string };
+
+export interface Syndication {
+  readonly devto?: { readonly tags: readonly string[] };
+  readonly tabnews?: { readonly body: string };
+  readonly bluesky: Readonly<Record<ShortLang, ShortTexts>>;
+  readonly x: Readonly<Record<ShortLang, ShortTexts>>;
+  /** In the order they appear in the file; `n` counts per kind. */
+  readonly linkedin: readonly LinkedinPiece[];
+  readonly instagram: readonly InstagramTexts[];
 }
 
-export interface XTexts {
-  /** The link posts, in the order they go out. Empty when the language has only a thread. */
-  readonly posts: readonly string[];
-  readonly thread?: readonly string[];
-}
+/** The file name, under public/syndication/<key>/, of LinkedIn carousel PDF number `n` (1-based). */
+export const carouselPdfName = (n: number): string => (n === 1 ? 'carousel-en.pdf' : `carousel-en-${n}.pdf`);
+
+/** The folder, under public/syndication/<key>/, of the slides of Instagram carousel `n` (1-based). */
+export const instagramDirName = (n: number): string => (n === 1 ? 'instagram' : `instagram-${n}`);
+
+/** The path, under public/syndication/<key>/, of slide `slide` (1-based) of Instagram carousel `n`. */
+export const instagramSlidePath = (n: number, slide: number): string => `${instagramDirName(n)}/${String(slide).padStart(2, '0')}.png`;
 
 /**
  * Where the publisher reads the files from: the disk for the CLI (scripts/syndicate/fileSource.ts), the files
@@ -122,26 +135,40 @@ export async function readPost(source: Source, key: string): Promise<Post> {
   return { key, pubDate: pt.pubDate, versions: { pt, en, es } };
 }
 
-const SINGLE = ['Dev.to', 'TabNews', 'Bluesky PT', 'Bluesky EN', 'LinkedIn', 'LinkedIn comentário', 'LinkedIn documento', 'Instagram'] as const;
-const THREADS = ['X PT', 'X EN', 'X Fio PT', 'X Fio EN', 'Instagram alt'] as const;
-const SECTIONS: readonly string[] = [...SINGLE, ...THREADS];
-type Section = (typeof SINGLE)[number] | (typeof THREADS)[number];
+const HEADINGS = [
+  'Dev.to',
+  'TabNews',
+  'X PT',
+  'X EN',
+  'X Fio PT',
+  'X Fio EN',
+  'Bluesky PT',
+  'Bluesky EN',
+  'Bluesky Fio PT',
+  'Bluesky Fio EN',
+  'LinkedIn carrossel',
+  'LinkedIn texto',
+  'Instagram',
+] as const;
+type Heading = (typeof HEADINGS)[number];
 
-/** Splits the file into its `## ` sections, each holding the contents of its fenced blocks. */
-function fencedSections(source: string, file: string): Map<Section, string[]> {
-  const sections = new Map<Section, string[]>();
-  let heading: Section | undefined;
+/** One occurrence of a `## ` heading and the contents of its fenced blocks. */
+export interface Section {
+  readonly heading: Heading;
+  readonly blocks: readonly string[];
+}
+
+/** Splits the file into its `## ` sections, one per occurrence, in file order. */
+export function fencedSections(source: string, file: string): Section[] {
+  const sections: { heading: Heading; blocks: string[] }[] = [];
   let fence: string | undefined;
   let block: string[] = [];
   for (const line of source.split(/\r?\n/)) {
     if (fence) {
       if (line.trim() === fence) {
-        if (!heading) throw new Error(`${file}: fenced block outside a known heading`);
-        const blocks = sections.get(heading) ?? [];
-        if (blocks.length && (SINGLE as readonly string[]).includes(heading)) {
-          throw new Error(`${file}: "${heading}" has more than one block`);
-        }
-        sections.set(heading, [...blocks, block.join('\n').trim()]);
+        const current = sections.at(-1);
+        if (!current) throw new Error(`${file}: fenced block outside a known heading`);
+        current.blocks.push(block.join('\n').trim());
         fence = undefined;
         block = [];
       } else {
@@ -151,10 +178,10 @@ function fencedSections(source: string, file: string): Map<Section, string[]> {
     }
     const title = line.match(/^## (.+)$/)?.[1].trim();
     if (title !== undefined) {
-      if (!SECTIONS.includes(title)) {
-        throw new Error(`${file}: unknown heading "## ${title}" (known: ${SECTIONS.join(', ')})`);
+      if (!(HEADINGS as readonly string[]).includes(title)) {
+        throw new Error(`${file}: unknown heading "## ${title}" (known: ${HEADINGS.join(', ')})`);
       }
-      heading = title as Section;
+      sections.push({ heading: title as Heading, blocks: [] });
       continue;
     }
     const opening = line.match(/^(`{3,}|~{3,})/)?.[1];
@@ -172,49 +199,68 @@ function parseTags(raw: string, file: string): readonly string[] {
   return tags;
 }
 
-/** The approved texts for the post, or undefined when the post has no syndication file (not opted in). */
-export async function readSyndication(source: Source, key: string): Promise<Syndication | undefined> {
-  const file = `syndication/${key}.md`;
-  const text = await source.syndication(key);
-  if (text === undefined) return undefined;
+/** The approved texts of an already split file. Pure, so tests feed it text without a Source. */
+export function parseSyndication(text: string, file: string): Syndication {
   const sections = fencedSections(text, file);
-  const one = (section: (typeof SINGLE)[number]): string | undefined => sections.get(section)?.[0];
-  const thread = (section: 'X Fio PT' | 'X Fio EN'): readonly string[] | undefined => {
-    const posts = sections.get(section);
-    if (posts && posts.length < 2) throw new Error(`${file}: "${section}" needs at least 2 posts, one block each`);
-    return posts;
+  const of = (heading: Heading): Section[] => sections.filter((s) => s.heading === heading);
+  const once = (heading: Heading): string | undefined => {
+    const found = of(heading);
+    if (found.length > 1) throw new Error(`${file}: "${heading}" appears ${found.length} times, it takes one block`);
+    if (found.length === 0) return undefined;
+    if (found[0].blocks.length !== 1) throw new Error(`${file}: "${heading}" needs one block, has ${found[0].blocks.length}`);
+    return found[0].blocks[0];
   };
-  // X refuses a post identical to a recent one, and Buffer matches what it already has by text.
-  const xPosts = (section: 'X PT' | 'X EN'): readonly string[] => {
-    const posts = sections.get(section) ?? [];
-    if (new Set(posts).size !== posts.length) throw new Error(`${file}: "${section}" has two identical posts`);
-    return posts;
+  const bounded = (section: Section, min: number, max: number): readonly string[] => {
+    if (section.blocks.length < min || section.blocks.length > max) {
+      const want = min === max ? String(min) : max === Infinity ? `at least ${min}` : `${min} to ${max}`;
+      throw new Error(`${file}: "${section.heading}" needs ${want} blocks, has ${section.blocks.length}`);
+    }
+    return section.blocks;
   };
-  const tags = one('Dev.to');
-  const tabnews = one('TabNews');
-  const linkedin = one('LinkedIn');
-  const comment = one('LinkedIn comentário');
-  const documentTitle = one('LinkedIn documento');
-  if (linkedin !== undefined && comment === undefined) throw new Error(`${file}: "LinkedIn" needs a "LinkedIn comentário"`);
-  if (linkedin === undefined && (comment !== undefined || documentTitle !== undefined)) {
-    throw new Error(`${file}: "LinkedIn comentário" and "LinkedIn documento" need a "LinkedIn" text`);
-  }
-  const caption = one('Instagram');
-  const alts = sections.get('Instagram alt');
-  if ((caption === undefined) !== (alts === undefined)) throw new Error(`${file}: "Instagram" and "Instagram alt" go together`);
-  // The Instagram API takes 2 to 10 items in a carousel (the app takes 20, the API does not).
-  if (alts && (alts.length < 2 || alts.length > 10)) throw new Error(`${file}: "Instagram alt" needs 2 to 10 slides, has ${alts.length}`);
+  // X refuses a post identical to a recent one, and the publisher matches what already went out by text, so no two
+  // pieces of a channel and language may start with the same text.
+  const short = (channel: 'X' | 'Bluesky', lang: 'PT' | 'EN'): ShortTexts => {
+    const posts = of(`${channel} ${lang}`).flatMap((s) => s.blocks);
+    const threads = of(`${channel} Fio ${lang}`).map((s) => bounded(s, 2, Infinity));
+    const heads = [...posts, ...threads.map((t) => t[0])];
+    if (new Set(heads).size !== heads.length) throw new Error(`${file}: "${channel} ${lang}" has two pieces that start with the same text`);
+    return { posts, threads };
+  };
+  const counts = { carousel: 0, text: 0 };
+  const linkedin = sections.flatMap((s): LinkedinPiece[] => {
+    if (s.heading === 'LinkedIn carrossel') {
+      const [text, comment, documentTitle] = bounded(s, 3, 3);
+      return [{ kind: 'carousel', n: ++counts.carousel, text, comment, documentTitle }];
+    }
+    if (s.heading === 'LinkedIn texto') {
+      const [text, comment] = bounded(s, 1, 2);
+      return [{ kind: 'text', n: ++counts.text, text, comment }];
+    }
+    return [];
+  });
+  if (new Set(linkedin.map((p) => p.text)).size !== linkedin.length) throw new Error(`${file}: two LinkedIn pieces have the same text`);
+  const instagram = of('Instagram').map((s, i): InstagramTexts => {
+    // The Instagram API takes 2 to 10 items in a carousel (the app takes 20, the API does not): the caption plus 2 to 10 alts.
+    const [caption, ...alts] = bounded(s, 3, 11);
+    return { n: i + 1, caption, alts };
+  });
+  if (new Set(instagram.map((i) => i.caption)).size !== instagram.length) throw new Error(`${file}: two Instagram carousels have the same caption`);
+  const tags = once('Dev.to');
+  const tabnews = once('TabNews');
   return {
     devto: tags === undefined ? undefined : { tags: parseTags(tags, file) },
     tabnews: tabnews === undefined ? undefined : { body: tabnews },
-    bluesky: { pt: one('Bluesky PT'), en: one('Bluesky EN') },
-    x: {
-      pt: { posts: xPosts('X PT'), thread: thread('X Fio PT') },
-      en: { posts: xPosts('X EN'), thread: thread('X Fio EN') },
-    },
-    linkedin: linkedin === undefined || comment === undefined ? undefined : { text: linkedin, comment, documentTitle },
-    instagram: caption === undefined || alts === undefined ? undefined : { caption, alts },
+    bluesky: { pt: short('Bluesky', 'PT'), en: short('Bluesky', 'EN') },
+    x: { pt: short('X', 'PT'), en: short('X', 'EN') },
+    linkedin,
+    instagram,
   };
+}
+
+/** The approved texts for the post, or undefined when the post has no syndication file (not opted in). */
+export async function readSyndication(source: Source, key: string): Promise<Syndication | undefined> {
+  const text = await source.syndication(key);
+  return text === undefined ? undefined : parseSyndication(text, `syndication/${key}.md`);
 }
 
 /** The URLs that do not answer 200 directly (empty when the post is live in every language). */
@@ -228,6 +274,12 @@ export async function notLive(post: Post): Promise<string[]> {
   );
   return checks.filter((c): c is string => c !== undefined);
 }
+
+/**
+ * The text without its links, whitespace collapsed. Once a post goes out, X (through Buffer) keeps its links as t.co
+ * links, and the same blog URL ends up in several posts, so what already went out is matched by the rest of the text.
+ */
+export const withoutLinks = (text: string): string => text.replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim();
 
 export function withUtm(url: string, source: string): string {
   return `${url}?utm_source=${source}`;

@@ -18,6 +18,11 @@ export interface ChannelPolicy {
   readonly slots: WeeklySlots;
   /** Minimum time between any two pieces on the channel, which also covers pieces that went out off-slot. */
   readonly minGapMs: number;
+  /**
+   * How long a piece of a blog post waits after the one before it in the same post on this channel. For the
+   * X Article, which is one piece, it is how long it waits after the post's first X piece.
+   */
+  readonly postGapMs: number;
 }
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -33,21 +38,24 @@ const weekdays = (times: readonly string[], weekend: { sat?: readonly string[]; 
   weekend.sat ?? [],
 ];
 
+/** The same times every day of the week. */
+const everyDay = (times: readonly string[]): WeeklySlots => weekdays(times, { sat: times, sun: times });
+
+// No weekly cap on any channel: the limits are the slots of each day and the minimum gap between pieces.
 export const POLICY: Readonly<Record<Channel, ChannelPolicy>> = {
   // X shows a post in For You for up to 48h, and the same author's second post in one reader's feed is
-  // discounted, so the link posts spread 4h apart over the weekday peaks (Sprout, US afternoon is BRT afternoon).
-  x: { delivery: 'buffer', slots: weekdays(['10:00', '14:00', '18:00']), minGapMs: 4 * HOUR_MS },
-  // João's cap: at most 2 X Articles a day.
-  'x-article': { delivery: 'manual', slots: weekdays(['11:00', '16:00']), minGapMs: 4 * HOUR_MS },
-  // One post a day, Tuesday to Friday afternoon (Buffer, 4.8M posts: Monday and Tuesday morning weakest).
-  linkedin: { delivery: 'buffer', slots: [[], [], ['16:00'], ['16:00'], ['16:00'], ['16:00'], []], minGapMs: 20 * HOUR_MS },
-  // One carousel a day, 4 a week, on the best slot of each weekday (Buffer, 9.6M posts).
-  instagram: { delivery: 'buffer', slots: [[], ['19:00'], ['19:00'], ['12:00'], ['09:00'], [], []], minGapMs: 20 * HOUR_MS },
-  // Weekday evenings, Saturday late afternoon, Sunday morning (Buffer, 3M posts).
-  bluesky: { delivery: 'direct', slots: weekdays(['19:00', '21:00'], { sat: ['17:00'], sun: ['10:00'] }), minGapMs: HOUR_MS },
-  devto: { delivery: 'direct', slots: weekdays(['09:00']), minGapMs: 20 * HOUR_MS },
-  // TabNews ranks only an author's latest post within 12h, so two closer than that compete with each other.
-  tabnews: { delivery: 'direct', slots: weekdays(['09:00']), minGapMs: 12 * HOUR_MS },
+  // discounted, so the pieces of one blog post go out a day apart, and 4h apart across posts.
+  x: { delivery: 'buffer', slots: weekdays(['11:00', '14:00'], { sat: ['11:00'], sun: ['11:00'] }), minGapMs: 4 * HOUR_MS, postGapMs: DAY_MS },
+  // The X Article (by hand) comes 96h after the post's first X piece.
+  'x-article': { delivery: 'manual', slots: weekdays(['11:00', '16:00'], { sat: ['16:00'], sun: ['16:00'] }), minGapMs: 4 * HOUR_MS, postGapMs: 96 * HOUR_MS },
+  linkedin: { delivery: 'buffer', slots: everyDay(['12:00']), minGapMs: 20 * HOUR_MS, postGapMs: 2 * DAY_MS },
+  // Sunday to Saturday: 19:00, 19:00, 12:00, 12:00, 08:30, 19:00, 19:00.
+  instagram: { delivery: 'buffer', slots: [['19:00'], ['19:00'], ['12:00'], ['12:00'], ['08:30'], ['19:00'], ['19:00']], minGapMs: 20 * HOUR_MS, postGapMs: 2 * DAY_MS },
+  bluesky: { delivery: 'direct', slots: weekdays(['09:30', '19:30'], { sat: ['19:30'], sun: ['19:30'] }), minGapMs: 4 * HOUR_MS, postGapMs: DAY_MS },
+  // Dev.to and TabNews take one piece per post, so their postGapMs is never used.
+  devto: { delivery: 'direct', slots: everyDay(['10:00']), minGapMs: 20 * HOUR_MS, postGapMs: DAY_MS },
+  // TabNews ranks only an author's latest post within 12h, so 20h keeps two of them from competing.
+  tabnews: { delivery: 'direct', slots: everyDay(['09:00']), minGapMs: 20 * HOUR_MS, postGapMs: DAY_MS },
 };
 
 /** One thing to post. Pieces of one blog post are chained: each waits `gapMs` after the one before it. */

@@ -8,24 +8,38 @@ post's calendar, the X Article slot and the Hacker News link.
 
 ## Calendar
 
-Every run plans all the posts of the last 30 days together (`scripts/syndicate/schedule.ts`, research in
-`plans/syndication-scheduler.md`), so a day never gets more than each channel's slots, however many posts go live
-at once. The slots are in America/Sao_Paulo:
+Every run plans all the posts of the last 30 days together (`src/lib/syndicate/schedule.ts`, `POLICY`), so a day
+never gets more than each channel's slots, however many posts go live at once. There is no weekly cap: only the slots
+of each day (all 7 days of the week) and the minimum gap between pieces on the channel. The slots are in
+America/Sao_Paulo.
 
-| Channel | Slots (one piece each) | How it goes out |
+Each blog post makes several pieces per channel:
+
+| Channel | Pieces of one post, in order | Gap between pieces of the same post |
 |---|---|---|
-| X (link posts and thread) | Mon to Fri 10:00, 14:00, 18:00 | Buffer, scheduled ahead on the first run |
-| X Article | Mon to Fri 11:00, 16:00 (at most 2 a day) | by hand, on the slot the issue gives |
-| LinkedIn | Tue to Fri 16:00 | Buffer, scheduled ahead on the first run |
-| Instagram (PT carousel) | Mon 19:00, Tue 19:00, Wed 12:00, Thu 09:00 | Buffer, scheduled ahead on the first run |
-| Bluesky | Mon to Fri 19:00, 21:00, Sat 17:00, Sun 10:00 | the hourly run that reaches the slot |
-| Dev.to, TabNews | Mon to Fri 09:00 | the hourly run that reaches the slot |
+| X (EN) | short, thread, short, thread | 24h |
+| X Article (by hand) | 1 | 96h after the post's first X piece |
+| Bluesky (EN) | short, thread, short, thread | 24h |
+| LinkedIn (EN) | carousel, text, carousel, text | 48h |
+| Instagram (PT) | carousel, carousel | 48h |
+| Dev.to, TabNews | 1 | none |
 
-Inside one post, its X pieces go out on different days (first link post, thread 24h later, then each other link post
-24h after the one before), so the post is in For You more than once. The X Article comes at least 96h after the
-first X post. When a day is full, the piece moves to the next free slot. Posts that did not come from the script
-(a tweet scheduled by hand in Buffer, an old Dev.to article) take their slot too. Once the issue exists, Buffer is
-done for the post: a piece João deletes in Buffer is never recreated.
+PT on X and Bluesky is accepted when the file has it, but the skill writes EN only.
+
+| Channel | Mon to Fri | Sat | Sun | Minimum gap on the channel | How it goes out |
+|---|---|---|---|---|---|
+| x | 11:00, 14:00 | 11:00 | 11:00 | 4h | Buffer, scheduled ahead on the first run |
+| x-article | 11:00, 16:00 | 16:00 | 16:00 | 4h | by hand, on the slot the issue gives |
+| bluesky | 09:30, 19:30 | 19:30 | 19:30 | 4h | the hourly run that reaches the slot |
+| linkedin | 12:00 | 12:00 | 12:00 | 20h | Buffer, scheduled ahead on the first run |
+| instagram | Mon 19:00, Tue 12:00, Wed 12:00, Thu 08:30, Fri 19:00 | 19:00 | 19:00 | 20h | Buffer, scheduled ahead on the first run |
+| devto | 10:00 | 10:00 | 10:00 | 20h | the hourly run that reaches the slot |
+| tabnews | 09:00 | 09:00 | 09:00 | 20h (the ranking only separates posts of the same author after 12h) | the hourly run that reaches the slot |
+
+When a day is full, the piece moves to the next free slot. Posts that did not come from the script (a tweet scheduled
+by hand in Buffer, an old Dev.to article) take their slot too. Once the issue exists, Buffer is done for the post: a
+piece João deletes in Buffer is never recreated. What already went out is matched by text without links (the same blog
+URL is in several posts), so no two pieces of a channel and language may start with the same text.
 
 ## Flow
 
@@ -33,7 +47,7 @@ done for the post: a piece João deletes in Buffer is never recreated.
 2. Run the `republish-blog-post` skill. It writes the texts and carousels to `republish/<key>/` (outside git).
 3. Review them there and ask for changes until they are right.
 4. `npm run syndicate:build -- <key>` writes this folder's file from the approved texts and copies the LinkedIn
-   carousel to `public/syndication/<key>/carousel-en.pdf`. Then `npm run syndicate -- --dry-run <key>` shows
+   carousel PDFs and the Instagram slides to `public/syndication/<key>/`. Then `npm run syndicate -- --dry-run <key>` shows
    exactly what goes out.
 5. Commit both and deploy: the Worker reads the syndication files bundled into the deploy, so the texts, the PDF
    and the slides always go live together. The next hourly run (at :17) publishes. A failed run comments on the
@@ -41,8 +55,10 @@ done for the post: a piece João deletes in Buffer is never recreated.
 
 ## Format
 
-Each platform is a `## ` heading with one fenced block. Leave a heading out to skip that platform. The build writes
-it, so editing it by hand is only for a last-minute fix.
+Each platform is a `## ` heading with fenced blocks. Leave a heading out to skip that platform. A heading can repeat:
+each occurrence is one piece, and the order of the occurrences is the order of the sequence on the channel (X and
+Bluesky go short, thread, short, thread; LinkedIn goes in the order they appear in the file). The build writes the
+file, so editing it by hand is only for a last-minute fix.
 
 ````md
 ## Dev.to
@@ -57,49 +73,75 @@ ai, career, programming
 The PT summary, in markdown. The script adds the footer with the three links.
 ~~~~~
 
-## Bluesky EN
-
-```
-The EN text, without the link. The script adds the link (300 graphemes in total).
-```
-
 ## X EN
 
 ```
-One X link post, without the link. The script adds the link with ?utm_source=x (280 characters, link counted as 23).
+One short X post, without the link. The script adds the link with ?utm_source=x (280 characters, link counted as 23).
 ```
 
 ```
-Another link post for the same blog post, different from the first (X refuses identical posts). Each one goes out
-on its own day.
+Another short post for the same blog post, different from the first (X refuses identical posts). One block per post,
+one per day.
 ```
 
 ## X Fio EN
 
 ```
-First post of the thread, no link.
+First post of a thread, no link.
 ```
 
 ```
-Last post. The script adds the link here, with ?utm_source=x-thread.
+Last post. The script adds the link here, with ?utm_source=x-thread. At least 2 blocks.
 ```
 
-## LinkedIn
+## X Fio EN
+
+```
+The heading repeats: this is the second thread.
+```
+
+```
+Its last post.
+```
+
+## Bluesky EN
+
+```
+One short Bluesky post (one block each), without the link. The script adds the link (300 graphemes in total).
+```
+
+## Bluesky Fio EN
+
+```
+First post of a Bluesky thread. Repeatable, at least 2 blocks, 300 graphemes each. The next posts are replies chained to it.
+```
+
+```
+Last post. The script adds the link here (?utm_source=bluesky) and the link card goes only on this one.
+```
+
+## LinkedIn carrossel
 
 ```
 The EN post text, without the link. The script adds the EN URL as the last line.
 ```
 
-## LinkedIn comentário
-
 ```
 The first comment, exactly as it goes out: one extra fact, then the PT and ES links.
 ```
 
-## LinkedIn documento
+```
+Title of the carousel PDF. Carousel 1 is public/syndication/<key>/carousel-en.pdf, carousel N is carousel-en-N.pdf
+```
+
+## LinkedIn texto
 
 ```
-Title of the carousel PDF, which goes in public/syndication/<key>/carousel-en.pdf
+The EN post text, text only (no document), without the link. The script adds the EN URL as the last line.
+```
+
+```
+Optional first comment, exactly as it goes out.
 ```
 
 ## Instagram
@@ -108,10 +150,8 @@ Title of the carousel PDF, which goes in public/syndication/<key>/carousel-en.pd
 The PT caption, exactly as it goes out. No link: Instagram does not make it clickable, so it says "link na bio".
 ```
 
-## Instagram alt
-
 ```
-Alt text of slide 01, public/syndication/<key>/instagram/01.png
+Alt text of slide 01. Carousel 1 is public/syndication/<key>/instagram/01.png, carousel N is instagram-N/01.png
 ```
 
 ```
@@ -119,15 +159,29 @@ Alt text of slide 02, and one block per slide after it (2 to 10 slides, 4:5)
 ```
 ````
 
-`## Bluesky PT`, `## X PT` and `## X Fio PT` exist too, but X and Bluesky go out in English only (João's decision of
-2026-11-30, the audience is American). X, LinkedIn and Instagram go through Buffer, on the slots of the calendar above. The Instagram API takes
-only 4:5 to 1.91:1 images and at most 10 per carousel, which `npm run syndicate:build` checks. The bio link stays
-manual: João points it at the post on the day the carousel goes out.
+`## Bluesky PT`, `## Bluesky Fio PT`, `## X PT` and `## X Fio PT` exist too, but X and Bluesky go out in English only
+(João's decision of 2026-11-30, the audience is American). X, LinkedIn and Instagram go through Buffer, on the slots
+of the calendar above. A Bluesky thread is published as its first post plus replies (`reply.root` is the first post,
+`reply.parent` the one before). A LinkedIn text post is text only, with the link on its last line and the optional
+first comment. The Instagram API takes only 4:5 to 1.91:1 images and at most 10 per carousel, which
+`npm run syndicate:build` checks. The bio link stays manual: João points it at the post on the day a carousel goes out.
+
+`republish/<key>/` holds what the skill generates and `npm run syndicate:build -- <key>` reads:
+
+- `x.md`: `## Post EN` (one block per short post, URL on the last line), `## Fio EN 1`, `## Fio EN 2`... (one block
+  per post of the thread, URL on the last line of the last post). PT is optional with the same names.
+- `short-posts.md`: `## Bluesky` (one block per short post, URL on the last line), `## Bluesky Fio 1`,
+  `## Bluesky Fio 2`... (same as the X threads).
+- `linkedin.md`: `## Carrossel N` with `### Post` (EN URL on the last line), `### Primeiro comentário`,
+  `### Título do documento`; `## Texto N` with `### Post` and an optional `### Primeiro comentário`.
+- `instagram.md`: `## Carrossel N` with `### Legenda` and `### Alt text` (lines "NN: text").
+- Files: `carousel-en.pdf`, `carousel-en-2.pdf` (LinkedIn); `carousel-pt/NN.png`, `carousel-pt-2/NN.png` (Instagram, 4:5).
+  The build copies them to `public/syndication/<key>/` as `carousel-en.pdf`, `carousel-en-2.pdf`, `instagram/`, `instagram-2/`.
 
 ## X Article (by hand, on the slot the issue gives)
 
 X shows a post in For You for up to 48h, so the article comes at least 96h after the first X post, on a
-weekday slot (at most 2 articles a day). Each X piece carries its own `utm_source` (`x`, `x-thread`,
+slot of the calendar (at most 2 articles a day on weekdays). Each X piece carries its own `utm_source` (`x`, `x-thread`,
 `x-article`), so the clicks can be told apart. Buffer cannot post an article, so João publishes it by hand.
 `npm run syndicate:x-article -- <key> [revised.md]` writes `republish/<key>/x-article.md` (paste the rendered preview
 into the X editor) and `x-article-cover.png` (5:2); the skill also writes `x-article-caption.md` (256 characters at
