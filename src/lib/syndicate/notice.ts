@@ -78,17 +78,23 @@ export async function notify(post: Post, calendar: readonly CalendarLine[], noti
   return `issue: ${created.html_url}`;
 }
 
+/** The failures of a run as one comparable value: two runs that failed the same way have the same signature. */
+export const failureSignature = (errors: readonly string[]): string => errors.join('\n');
+
 /**
- * Tells João a cron run failed: one comment per failed run on a single issue, reopened when he closed it, so
- * GitHub emails him. A Worker cron has no failure email of its own.
+ * Tells João a cron run failed, as a comment on a single issue (reopened when he closed it), so GitHub emails him.
+ * A Worker cron has no failure email of its own. The publisher runs every 15 minutes, so a failure that repeats
+ * (`previous` is the signature of the last one reported) is not commented again while the issue is open: only a
+ * new or changed failure is. A closed issue counts as João having dealt with it, so the same failure reopens it.
  */
-export async function reportFailure(at: Date, errors: readonly string[]): Promise<void> {
+export async function reportFailure(at: Date, errors: readonly string[], previous: string | null): Promise<void> {
   const body = [`Run of ${at.toISOString()} failed:`, '```', ...errors, '```'].join('\n');
   const issue = await findIssue(FAILURES_TITLE);
   if (!issue) {
     await request('GitHub', ISSUES_API, { method: 'POST', headers: githubHeaders(), body: JSON.stringify({ title: FAILURES_TITLE, body }) });
     return;
   }
+  if (issue.state === 'open' && previous === failureSignature(errors)) return;
   if (issue.state !== 'open') {
     await request('GitHub', `${ISSUES_API}/${issue.number}`, { method: 'PATCH', headers: githubHeaders(), body: JSON.stringify({ state: 'open' }) });
   }

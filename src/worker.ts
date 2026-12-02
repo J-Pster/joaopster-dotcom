@@ -3,7 +3,7 @@
 // - the security headers of the static pages (public/_headers) on every response rendered here;
 // - a "not found" in the visitor's language: Astro always answers with the root (English) 404 page,
 //   the Portuguese and Spanish ones are prerendered at <lang>/404.html (astro.config.mjs);
-// - the hourly cron trigger (wrangler.jsonc "triggers") that runs the syndication publisher.
+// - the cron trigger (every 15 minutes) (wrangler.jsonc "triggers") that runs the syndication publisher.
 import { handle } from '@astrojs/cloudflare/handler';
 import { defaultLang, getLangFromUrl, type Lang } from './i18n/ui';
 import { SITE_HEADERS } from './lib/security/siteHeaders';

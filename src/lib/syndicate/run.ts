@@ -1,7 +1,7 @@
 // Republishes live blog posts on Dev.to, TabNews and Bluesky, schedules X, LinkedIn and Instagram through Buffer,
 // and tells João what is left by hand (the X Article and the Hacker News link). Only posts with a
 // syndication/<key>.md file are touched, and only on the platforms that file names.
-// The site Worker's cron trigger runs it every hour (src/worker.ts, wrangler.jsonc "triggers"); the CLI
+// The site Worker's cron trigger runs it every 15 minutes (src/worker.ts, wrangler.jsonc "triggers"); the CLI
 // (scripts/syndicate/index.ts) runs the same code from João's machine.
 //
 // Every run plans all the posts of the last 30 days together (schedule.ts), so a day never gets more than each
@@ -16,6 +16,7 @@
 import { blueskyHistory, blueskyTexts, publishBluesky } from './bluesky.ts';
 import {
   bufferHistory,
+  type BufferItem,
   instagramCaption,
   linkedinText,
   scheduleInstagram,
@@ -200,23 +201,25 @@ async function readHistory(entries: readonly Entry[], now: Date, fail: (line: st
     }
   };
   // A post Buffer could not send, or one waiting for approval, never goes out by itself: João has to see it. It
-  // still counts as there, so the next run does not create it again every hour.
-  const flagStuck = (posts: Awaited<ReturnType<typeof bufferHistory>>): Sent[] => {
+  // still counts as there, so the next run does not create it again.
+  const flagStuck = (posts: readonly BufferItem[]): Sent[] => {
     const stuck = posts.filter((p) => p.status !== 'scheduled' && p.status !== 'sending' && p.status !== 'sent');
     for (const p of stuck) fail(`Buffer post ${p.status} (due ${p.at.toISOString()}): ${p.text.slice(0, 80)}`);
     return posts.map((p) => ({ text: p.text, at: p.at, link: p.link, published: p.status === 'sent' }));
   };
+  // X, LinkedIn and Instagram come from one Buffer request, so they are read (or missing) together.
   const loadBuffer = async () => {
-    const [x, linkedin] = await Promise.all([bufferHistory('twitter', since), bufferHistory('linkedin', since)]);
-    return { x: flagStuck(x), linkedin: flagStuck(linkedin) };
+    const { twitter, linkedin, instagram } = await bufferHistory(since);
+    return { x: flagStuck(twitter), linkedin: flagStuck(linkedin), instagram: flagStuck(instagram) };
   };
-  const [devto, tabnews, bluesky, buffer, instagram] = await Promise.all([
+  const [devto, tabnews, bluesky, fromBuffer] = await Promise.all([
     read('Dev.to', devtoHistory),
     read('TabNews', tabnewsHistory),
     read('Bluesky', async () => (await blueskyHistory()).map((p): Sent => ({ ...p, published: true }))),
     read('Buffer', loadBuffer),
-    read('Buffer Instagram', async () => flagStuck(await bufferHistory('instagram', since))),
   ]);
+  const buffer = fromBuffer && { x: fromBuffer.x, linkedin: fromBuffer.linkedin };
+  const instagram = fromBuffer?.instagram;
   return { devto, tabnews, bluesky, buffer, instagram };
 }
 
@@ -250,9 +253,9 @@ const describe = (o: Outcome): string =>
   o.kind === 'published' ? `published ${o.url}` : o.kind === 'already' ? `already there ${o.url}` : `dry run, ${o.preview}`;
 
 /**
- * 'publish': the hourly run, posts what is due. 'dry-run': builds and checks every text and prints the calendar,
+ * 'publish': the cron run, posts what is due. 'dry-run': builds and checks every text and prints the calendar,
  * posts nothing and reads no platform. 'calendar': reads every platform like a publishing run but posts nothing,
- * only to compute the public calendar now (the CLI writes it to KV) instead of waiting for the next hourly run.
+ * only to compute the public calendar now (the CLI writes it to KV) instead of waiting for the next cron run.
  */
 export type RunMode = 'publish' | 'dry-run' | 'calendar';
 

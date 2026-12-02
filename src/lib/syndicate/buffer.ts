@@ -1,7 +1,7 @@
 // X, LinkedIn and Instagram go out through Buffer, which publishes for us at a set time.
 // Docs: https://developers.buffer.com (GraphQL at https://api.buffer.com, personal API key as a Bearer token).
 // Each post is scheduled with createPost (mode customScheduled, dueAt) at the slot schedule.ts gives it. What the
-// channel already has comes from bufferHistory, which index.ts matches by text so nothing is scheduled twice.
+// channel already has comes from bufferHistory, which run.ts matches by text so nothing is scheduled twice.
 import { env, request, type Outcome } from './outcome.ts';
 import { carouselPdfName, instagramSlidePath, SITE, withUtm, type InstagramTexts, type LinkedinPiece, type Post } from './post.ts';
 
@@ -27,32 +27,45 @@ async function gql<T>(query: string, variables: Record<string, unknown> = {}): P
   return body.data;
 }
 
-interface Account {
-  readonly organizationId: string;
-  readonly channels: readonly { id: string; service: string; name: string; linkShortening: { isEnabled: boolean } }[];
-}
-
-let account: Promise<Account> | undefined;
-function bufferAccount(): Promise<Account> {
-  account ??= (async () => {
+let organization: Promise<{ organizationId: string }> | undefined;
+function bufferOrganization(): Promise<{ organizationId: string }> {
+  organization ??= (async () => {
     const { account: me } = await gql<{ account: { organizations: { id: string; name: string }[] } }>(
       'query { account { organizations { id name } } }',
     );
     if (me.organizations.length !== 1) {
       throw new Error(`Buffer: expected one organization, found ${me.organizations.map((o) => o.name).join(', ') || 'none'}`);
     }
-    const organizationId = me.organizations[0].id;
-    const { channels } = await gql<{ channels: Account['channels'] }>(
+    return { organizationId: me.organizations[0].id };
+  })().catch((error: unknown) => {
+    // A failed read (a 429, say) is not kept: the Worker isolate lives on, and the next run must try again.
+    organization = undefined;
+    throw error;
+  });
+  return organization;
+}
+
+type Channels = readonly { id: string; service: string; name: string; linkShortening: { isEnabled: boolean } }[];
+
+/** The channels, read only when a post is scheduled, so a run with nothing to schedule spends no request on them. */
+let channels: Promise<Channels> | undefined;
+function bufferChannels(): Promise<Channels> {
+  channels ??= (async () => {
+    const { organizationId } = await bufferOrganization();
+    const found = await gql<{ channels: Channels }>(
       'query ($organizationId: OrganizationId!) { channels(input: { organizationId: $organizationId }) { id service name linkShortening { isEnabled } } }',
       { organizationId },
     );
-    return { organizationId, channels };
-  })();
-  return account;
+    return found.channels;
+  })().catch((error: unknown) => {
+    channels = undefined;
+    throw error;
+  });
+  return channels;
 }
 
 async function channelId(service: Service): Promise<string> {
-  const matches = (await bufferAccount()).channels.filter((c) => c.service === service);
+  const matches = (await bufferChannels()).filter((c) => c.service === service);
   if (matches.length !== 1) throw new Error(`Buffer: expected one ${service} channel, found ${matches.length}`);
   const [channel] = matches;
   // A shortened link changes the saved text, so the duplicate check below would never match.
@@ -132,44 +145,62 @@ export function instagramCaption(post: Post, caption: string): string {
   return caption;
 }
 
+export interface BufferItem {
+  readonly text: string;
+  readonly at: Date;
+  readonly status: string;
+  /** The post on the network once it went out (Post.externalLink); null while it is still scheduled. */
+  readonly link: string | null;
+}
+
+const SERVICES: readonly Service[] = ['twitter', 'linkedin', 'instagram'];
+// One alias per group: on 2026-12-01 a filter mixing scheduled/sending/sent with error or needs_approval came back
+// empty, with no error, which would have scheduled everything twice.
+const STATUS_GROUPS = { live: ['scheduled', 'sending', 'sent'], failed: ['error'], waiting: ['needs_approval'] } as const;
+type Group = keyof typeof STATUS_GROUPS;
+const GROUPS = Object.keys(STATUS_GROUPS) as Group[];
+
+type Page = {
+  edges: { node: { text: string | null; dueAt: string | null; status: string; externalLink: string | null; channelService: string } }[] | null;
+  pageInfo: { hasNextPage: boolean; endCursor: string | null };
+};
+
+const inputOf = (organizationId: string, group: Group, since: Date) => ({
+  organizationId,
+  filter: { status: STATUS_GROUPS[group], dueAt: { start: since.toISOString() } },
+  sort: [{ field: 'dueAt', direction: 'asc' }],
+});
+const POST_FIELDS = 'edges { node { text dueAt status externalLink channelService } } pageInfo { hasNextPage endCursor }';
+const HISTORY_QUERY = `query (${GROUPS.map((g) => `$${g}: PostsInput!`).join(', ')}) { ${GROUPS.map((g) => `${g}: posts(first: 100, input: $${g}) { ${POST_FIELDS} }`).join(' ')} }`;
+const NEXT_PAGE_QUERY = `query ($input: PostsInput!, $after: String) { posts(first: 100, after: $after, input: $input) { ${POST_FIELDS} } }`;
+
 /**
- * What the channel has from `since` on (sent, scheduled, failed or waiting for approval): text, time, status and,
- * once the network has the post, its link there (Post.externalLink; null while it is still scheduled).
+ * What X, LinkedIn and Instagram have in Buffer from `since` on (sent, scheduled, failed or waiting for approval).
+ * Every status group of every channel comes in one request, plus one for the organization: the publisher runs every
+ * 15 minutes and Buffer caps an Essentials key at 9,000 requests per 30 days (developers.buffer.com/guides/api-limits).
+ * A group with more than 100 posts takes one more request per page.
  */
-export async function bufferHistory(service: Service, since: Date): Promise<{ text: string; at: Date; status: string; link: string | null }[]> {
-  const { organizationId } = await bufferAccount();
-  const channel = await channelId(service);
-  type Page = {
-    posts: {
-      edges: { node: { text: string | null; dueAt: string | null; status: string; externalLink: string | null } }[] | null;
-      pageInfo: { hasNextPage: boolean; endCursor: string | null };
-    };
+export async function bufferHistory(since: Date): Promise<Record<Service, BufferItem[]>> {
+  const { organizationId } = await bufferOrganization();
+  const found: Record<Service, BufferItem[]> = { twitter: [], linkedin: [], instagram: [] };
+  const take = (page: Page): void => {
+    for (const { node } of page.edges ?? []) {
+      const service = SERVICES.find((s) => s === node.channelService);
+      if (!service) continue; // another Buffer channel (Threads, say) is none of the publisher's business
+      if (node.dueAt === null) throw new Error(`Buffer: a ${service} post listed as ${node.status} has no dueAt`);
+      found[service].push({ text: (node.text ?? '').trim(), at: new Date(node.dueAt), status: node.status, link: node.externalLink || null });
+    }
   };
-  const found: { text: string; at: Date; status: string; link: string | null }[] = [];
-  // One query per group: on 2026-12-01 a filter mixing scheduled/sending/sent with error or needs_approval
-  // came back empty, with no error, which would have scheduled everything twice.
-  for (const status of [['scheduled', 'sending', 'sent'], ['error'], ['needs_approval']]) {
-    let after: string | null = null;
-    do {
-      const { posts }: Page = await gql<Page>(
-        `query ($input: PostsInput!, $after: String) {
-          posts(first: 100, after: $after, input: $input) { edges { node { text dueAt status externalLink } } pageInfo { hasNextPage endCursor } }
-        }`,
-        {
-          input: {
-            organizationId,
-            filter: { channelIds: [channel], status, dueAt: { start: since.toISOString() } },
-            sort: [{ field: 'dueAt', direction: 'asc' }],
-          },
-          after,
-        },
-      );
-      for (const { node } of posts.edges ?? []) {
-        if (node.dueAt === null) throw new Error(`Buffer: a ${service} post listed as scheduled or sent has no dueAt`);
-        found.push({ text: (node.text ?? '').trim(), at: new Date(node.dueAt), status: node.status, link: node.externalLink || null });
-      }
-      after = posts.pageInfo.hasNextPage ? posts.pageInfo.endCursor : null;
-    } while (after);
+
+  const variables = Object.fromEntries(GROUPS.map((g) => [g, inputOf(organizationId, g, since)]));
+  const first = await gql<Record<Group, Page>>(HISTORY_QUERY, variables);
+  for (const group of GROUPS) {
+    let page = first[group];
+    take(page);
+    while (page.pageInfo.hasNextPage) {
+      ({ posts: page } = await gql<{ posts: Page }>(NEXT_PAGE_QUERY, { input: variables[group], after: page.pageInfo.endCursor }));
+      take(page);
+    }
   }
   return found;
 }

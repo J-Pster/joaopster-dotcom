@@ -83,7 +83,7 @@ export const instagramSlidePath = (n: number, slide: number): string => `${insta
 
 /**
  * Where the publisher reads the files from: the disk for the CLI (scripts/syndicate/fileSource.ts), the files
- * bundled into the Worker at build time for the hourly cron (bundledSource.ts).
+ * bundled into the Worker at build time for the cron (bundledSource.ts).
  */
 export interface Source {
   /** The keys of every syndication/<key>.md, README.md excluded. */

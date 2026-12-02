@@ -5,7 +5,7 @@
 export type Channel = 'x' | 'x-article' | 'linkedin' | 'instagram' | 'bluesky' | 'devto' | 'tabnews';
 
 /**
- * How a piece goes out. buffer: scheduled ahead in Buffer at its slot. direct: published by the hourly run
+ * How a piece goes out. buffer: scheduled ahead in Buffer at its slot. direct: published by the cron run
  * once its slot arrives. manual: João posts it by hand, so it only appears in the calendar of the issue.
  */
 export type Delivery = 'buffer' | 'direct' | 'manual';
@@ -80,7 +80,7 @@ export interface PlanInput {
 const BRT_OFFSET_MS = -3 * HOUR_MS;
 /** A Buffer post needs a dueAt in the future, so its slot keeps this margin from the run. */
 const BUFFER_LEAD_MS = 10 * 60 * 1000;
-/** The run is hourly, so a direct slot that started within the last hour is still due now. */
+/** The run is every 15 minutes; a direct slot that started within the last hour is still due, so a failed or skipped run is caught up. */
 const DIRECT_GRACE_MS = HOUR_MS;
 const HORIZON_DAYS = 120;
 

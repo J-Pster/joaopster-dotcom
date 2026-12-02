@@ -21,10 +21,10 @@
   "observability": {
     "enabled": true
   },
-  // Every hour at :17 the Worker runs the syndication publisher (src/lib/syndicate/cron.ts). It replaced a GitHub
+  // Every 15 minutes the Worker runs the syndication publisher (src/lib/syndicate/cron.ts). It replaced a GitHub
   // Action whose schedule skipped most hours (2 runs in 30 hours on 2026-12-02).
   "triggers": {
-    "crons": ["17 * * * *"]
+    "crons": ["*/15 * * * *"]
   },
   // Course progress synced between a reader's devices (src/pages/api/progress.ts) and blog post views
   // (src/pages/api/views.ts).
@@ -36,7 +36,7 @@
       "migrations_dir": "migrations"
     }
   ],
-  // The public syndication calendar: the hourly cron (src/lib/syndicate/cron.ts) writes a JSON snapshot, the blog
+  // The public syndication calendar: the cron (src/lib/syndicate/cron.ts) writes a JSON snapshot, the blog
   // index reads it through src/pages/api/syndication-calendar.json.ts.
   "kv_namespaces": [{ "binding": "SYNDICATION_KV", "id": "b575ec9d4fe24a1790419110880045e0" }],
   // Published courses (scripts/courses/publish.ts writes, src/lib/courses/store.ts reads).
