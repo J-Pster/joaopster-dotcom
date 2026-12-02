@@ -1,5 +1,6 @@
 // The run of the publisher every 15 minutes, from the site Worker's cron trigger (src/worker.ts, wrangler.jsonc "triggers").
 import { bundledSource } from './bundledSource.ts';
+import { kvBuffer } from './bufferSource.ts';
 import { buildSnapshot, CALENDAR_KEY } from './calendar.ts';
 import { failureSignature, reportFailure } from './notice.ts';
 import { syndicate } from './run.ts';
@@ -17,7 +18,7 @@ const message = (error: unknown): string => (error instanceof Error ? error.mess
 export async function syndicateOnCron(now: Date, kv: KVNamespace): Promise<void> {
   // syndicate() collects per-post and per-platform failures; anything it throws (reading the keys, planning) is a
   // failed run as well, and must reach the issue just the same.
-  const { errors, calendar } = await syndicate({ source: bundledSource, mode: 'publish', notifier: 'issue', now }).catch(
+  const { errors, calendar } = await syndicate({ source: bundledSource, mode: 'publish', notifier: 'issue', buffer: kvBuffer(kv), now }).catch(
     (error: unknown) => ({ errors: [`run: FAILED ${message(error)}`], calendar: undefined }),
   );
   // Only a complete calendar is written: with a platform's history missing it would show wrong data, and the
