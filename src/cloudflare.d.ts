@@ -38,6 +38,8 @@ interface SiteEnv {
   readonly VIEWS_SALT: string;
   readonly BUTTONDOWN_API_KEY: string;
   readonly WAKATIME_ACCESS_TOKEN: string;
+  /** Fine-grained GitHub token, Actions read and write on this repository only, for the syndication cron. */
+  readonly GITHUB_DISPATCH_TOKEN: string;
 }
 
 // What @astrojs/cloudflare/handler's types refer to (src/worker.ts).
@@ -46,8 +48,13 @@ interface ExecutionContext {
   waitUntil(promise: Promise<unknown>): void;
   passThroughOnException(): void;
 }
+interface ScheduledController {
+  readonly scheduledTime: number;
+  readonly cron: string;
+}
 interface ExportedHandler<E> {
   fetch?(request: Request, env: E, ctx: ExecutionContext): Response | Promise<Response>;
+  scheduled?(controller: ScheduledController, env: E, ctx: ExecutionContext): void | Promise<void>;
 }
 
 declare module 'cloudflare:workers' {
