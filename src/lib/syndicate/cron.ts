@@ -14,7 +14,7 @@ const message = (error: unknown): string => (error instanceof Error ? error.mess
 export async function syndicateOnCron(now: Date, kv: KVNamespace): Promise<void> {
   // syndicate() collects per-post and per-platform failures; anything it throws (reading the keys, planning) is a
   // failed run as well, and must reach the issue just the same.
-  const { errors, calendar } = await syndicate({ source: bundledSource, dryRun: false, notifier: 'issue', now }).catch(
+  const { errors, calendar } = await syndicate({ source: bundledSource, mode: 'publish', notifier: 'issue', now }).catch(
     (error: unknown) => ({ errors: [`run: FAILED ${message(error)}`], calendar: undefined }),
   );
   // Only a complete calendar is written: with a platform's history missing it would show wrong data, and the

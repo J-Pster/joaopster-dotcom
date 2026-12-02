@@ -170,7 +170,7 @@ const delivery = (job: Job) => POLICY[job.piece.channel].delivery;
 
 /** A live post to plan, or undefined when it is out of the window or not live yet. */
 async function load(options: RunOptions, key: string, now: Date): Promise<Entry | undefined> {
-  const { source, dryRun, notifier } = options;
+  const { source, mode, notifier } = options;
   const named = options.keys !== undefined;
   const texts = await readSyndication(source, key);
   if (!texts) throw new Error(`syndication/${key}.md does not exist`);
@@ -183,7 +183,9 @@ async function load(options: RunOptions, key: string, now: Date): Promise<Entry 
     console.log(`${key}: not live in every language yet, skipped (${missing.join(', ')})`);
     return undefined;
   }
-  return { post, jobs: jobsFor(post, texts, dryRun), announced: dryRun ? undefined : await announcedIssue(post, notifier) };
+  // Only a publishing run builds jobs that post; the others never call run() for real.
+  const jobs = jobsFor(post, texts, mode !== 'publish');
+  return { post, jobs, announced: mode === 'dry-run' ? undefined : await announcedIssue(post, notifier) };
 }
 
 /** Each platform's history; one that fails is reported, and left out without stopping the others. */
@@ -247,12 +249,18 @@ function planned(entry: Entry, history: History): Job[] {
 const describe = (o: Outcome): string =>
   o.kind === 'published' ? `published ${o.url}` : o.kind === 'already' ? `already there ${o.url}` : `dry run, ${o.preview}`;
 
+/**
+ * 'publish': the hourly run, posts what is due. 'dry-run': builds and checks every text and prints the calendar,
+ * posts nothing and reads no platform. 'calendar': reads every platform like a publishing run but posts nothing,
+ * only to compute the public calendar now (the CLI writes it to KV) instead of waiting for the next hourly run.
+ */
+export type RunMode = 'publish' | 'dry-run' | 'calendar';
+
 export interface RunOptions {
   readonly source: Source;
   /** Only these posts, even out of the 30-day window; undefined for every post in syndication/. */
   readonly keys?: readonly string[];
-  /** Builds and checks every text and prints the calendar, posts nothing and reads no platform. */
-  readonly dryRun: boolean;
+  readonly mode: RunMode;
   readonly notifier: Notifier;
   readonly now: Date;
 }
@@ -280,7 +288,8 @@ const entryOf = (job: Job, at: Date, outcome: Outcome | undefined): CalendarEntr
 
 /** Runs the publisher once. */
 export async function syndicate(options: RunOptions): Promise<RunResult> {
-  const { source, dryRun, notifier, now } = options;
+  const { source, mode, notifier, now } = options;
+  const dryRun = mode === 'dry-run';
   const errors: string[] = [];
   const fail = (line: string): void => {
     errors.push(line);
@@ -348,7 +357,7 @@ export async function syndicate(options: RunOptions): Promise<RunResult> {
       const when = formatBrt(at);
       const d = delivery(job);
       // A dry run sends every pending piece through its (dry) run, so every text is checked now.
-      const due = !went && job.run && (dryRun || (d === 'buffer' ? !entry.announced : at <= now));
+      const due = !went && job.run && mode !== 'calendar' && (dryRun || (d === 'buffer' ? !entry.announced : at <= now));
       if (!due || !job.run) {
         const status = went ? 'done' : d === 'manual' ? 'by hand' : 'planned';
         console.log(`  ${when}  ${job.label}: ${status}`);
@@ -370,7 +379,7 @@ export async function syndicate(options: RunOptions): Promise<RunResult> {
     // The issue opens once every Buffer piece is scheduled, with the whole calendar, X Article included. A Buffer
     // channel whose history could not be read had nothing scheduled, so the issue waits for a run that reads it.
     const unread = entry.jobs.some((j) => delivery(j) === 'buffer' && HISTORY_OF[j.piece.channel](history) === undefined);
-    if (dryRun || entry.announced || !bufferOk || unread) continue;
+    if (mode !== 'publish' || entry.announced || !bufferOk || unread) continue;
     try {
       console.log(`  ${await notify(entry.post, calendar, notifier)}`);
     } catch (error) {
