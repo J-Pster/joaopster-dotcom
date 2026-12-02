@@ -35,9 +35,7 @@ const labels: CalendarLabels = {
 };
 ---
 
-<section class="syndication-calendar" aria-labelledby="calendar-title" data-syndication-calendar data-lang={lang} data-locale={DATE_LOCALES[lang]} data-labels={JSON.stringify(labels)}>
-  <h2 class="calendar-title" id="calendar-title">{t('calendar.title')}</h2>
-  <p class="calendar-intro">{t('calendar.intro')} {t('calendar.timezone')}</p>
+<section class="syndication-calendar" aria-label={t('calendar.title')} data-syndication-calendar data-lang={lang} data-locale={DATE_LOCALES[lang]} data-labels={JSON.stringify(labels)}>
   <noscript><p class="calendar-status">{t('calendar.noscript')}</p></noscript>
   <p class="calendar-status" role="status" aria-live="polite" data-calendar-status>{t('calendar.loading')}</p>
   <div class="calendar-body" data-calendar-body hidden>
@@ -66,8 +64,6 @@ const labels: CalendarLabels = {
 
 <style>
   .syndication-calendar { margin-top: var(--space-section); padding-top: var(--space-xxl); border-top: 1px solid var(--color-hairline-strong); }
-  .calendar-title { margin: 0 0 var(--space-xs); font-size: 28px; font-weight: 600; line-height: 1.2; letter-spacing: -0.84px; color: var(--color-ink); }
-  .calendar-intro { max-width: 62ch; margin: 0 0 var(--space-base); font-size: 15px; line-height: 1.5; color: var(--color-body); }
   .calendar-status { margin: 0 0 var(--space-base); font-size: 13px; color: var(--color-muted); }
   .calendar-status[data-tone='error'] { padding: var(--space-base); font-size: 14px; color: var(--color-text-error); border: 1px dashed var(--color-hairline-strong); border-radius: var(--radius-lg); }
 
@@ -201,7 +197,6 @@ const labels: CalendarLabels = {
   }
   @media (max-width: 640px) {
     .syndication-calendar { margin-top: var(--space-xxl); }
-    .calendar-title { font-size: 24px; }
-    .calendar-range { font-size: 16px; }
+      .calendar-range { font-size: 16px; }
   }
 </style>
