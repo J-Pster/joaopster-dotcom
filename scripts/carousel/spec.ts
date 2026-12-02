@@ -19,7 +19,8 @@ export type Slide =
 	| { readonly kind: 'summary'; readonly title: string; readonly items: readonly string[] }
 	| { readonly kind: 'quote'; readonly quote: string; readonly attribution: string }
 	| { readonly kind: 'code'; readonly title: string; readonly code: string; readonly caption: string }
-	| { readonly kind: 'cta'; readonly title: string; readonly body: string; readonly button: string };
+	// body is optional: a cta can be just the title and the button.
+	| { readonly kind: 'cta'; readonly title: string; readonly body?: string; readonly button: string };
 
 export interface FlowStep {
 	readonly label: string;
@@ -172,7 +173,7 @@ function slide(where: string, raw: Json, specDir: string): Slide {
 				return {
 					// 16, not 20: the uppercase label at the 30 px floor wraps past ~16 chars in a half-width column.
 					label: plain(`${at(name)}.label`, col.label, 16),
-					items: list(`${at(name)}.items`, col.items, 1, 3, (w, v) => text(w, v, 50)),
+					items: list(`${at(name)}.items`, col.items, 1, 4, (w, v) => text(w, v, 50)),
 				};
 			};
 			return { kind: 'compare', title: text(at('title'), field('title'), 70), left: column('left'), right: column('right') };
@@ -221,7 +222,7 @@ function slide(where: string, raw: Json, specDir: string): Slide {
 			return {
 				kind: 'cta',
 				title: text(at('title'), field('title'), 70),
-				body: text(at('body'), field('body'), 170),
+				...(field('body') === undefined ? {} : { body: text(at('body'), field('body'), 170) }),
 				button: plain(at('button'), field('button'), 28),
 			};
 		default:
