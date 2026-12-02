@@ -1,4 +1,4 @@
-// Page side of the syndication calendar (components/SyndicationCalendar.astro): fetches the snapshot the hourly
+// Page side of the syndication calendar (components/SyndicationCalendar.astro): fetches the snapshot the
 // cron wrote to KV (/api/syndication-calendar.json) and draws it as a week view, Monday to Sunday, opening on the
 // current week, with buttons to walk one week back or forward. Days and times are in America/Sao_Paulo. A piece's
 // text is never part of the snapshot. If the endpoint fails the section says so, it never stays empty or silent.

@@ -7,10 +7,10 @@
 //   npm run syndicate -- --dry-run [<key>]   builds and checks every text and prints the calendar, posts nothing,
 //                                            reads no platform (so it plans as if nothing went out yet)
 //   npm run syndicate -- --calendar          reads every platform, posts nothing, and writes the public calendar
-//                                            to the production KV now, instead of waiting for the hourly run
+//                                            to the production KV now, instead of waiting for the next cron run
 //
 // A run by hand never opens the GitHub issue (it prints the Hacker News link instead), and must not overlap with the
-// Worker's run at :17, which could then post the same piece twice.
+// Worker's run (every 15 minutes, at :00, :15, :30 and :45), which could then post the same piece twice.
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

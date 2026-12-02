@@ -1,7 +1,7 @@
 ---
 // The public "where this content goes next" calendar at the bottom of the blog index: a week view (Monday to
 // Sunday) that walks one week back or forward. The page is prerendered, so the week is drawn in the browser from
-// /api/syndication-calendar.json (the hourly cron's KV snapshot), which keeps it current without a deploy. Only
+// /api/syndication-calendar.json (the cron's KV snapshot, every 15 minutes), which keeps it current without a deploy. Only
 // platform, time, post and published link are shown, never a piece's text.
 import { DATE_LOCALES, useTranslations, type Lang } from '../i18n/ui';
 import type { CalendarLabels } from '../scripts/syndicationCalendar';

@@ -256,7 +256,7 @@ for (const n of carouselNumbers) await copyFile(join(REPUBLISH_DIR, key, carouse
 for (const carousel of instagram.carousels) await copyInstagramSlides(key, carousel);
 // Parsing it back and building every piece proves the publisher reads the file the same way and that every text
 // fits its platform (Bluesky graphemes, X length...). A file that fails is removed, so it is never committed and
-// never blocks the post's other pieces on the hourly run.
+// never blocks the post's other pieces on the cron run.
 try {
   const texts = await readSyndication(fileSource, key);
   if (!texts) throw new Error(`${file} was not written`);

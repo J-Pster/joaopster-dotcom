@@ -1,8 +1,11 @@
-// The hourly run of the publisher, from the site Worker's cron trigger (src/worker.ts, wrangler.jsonc "triggers").
+// The run of the publisher every 15 minutes, from the site Worker's cron trigger (src/worker.ts, wrangler.jsonc "triggers").
 import { bundledSource } from './bundledSource.ts';
 import { buildSnapshot, CALENDAR_KEY } from './calendar.ts';
-import { reportFailure } from './notice.ts';
+import { failureSignature, reportFailure } from './notice.ts';
 import { syndicate } from './run.ts';
+
+/** The signature of the last failure reported on GitHub, so a repeated one is not commented every 15 minutes. */
+const FAILURE_KEY = 'last-failure';
 
 const message = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
@@ -26,10 +29,16 @@ export async function syndicateOnCron(now: Date, kv: KVNamespace): Promise<void>
       errors.push(`calendar snapshot: FAILED ${message(error)}`);
     }
   }
-  if (!errors.length) return;
+  const previous = await kv.get(FAILURE_KEY);
+  if (!errors.length) {
+    // A clean run ends the failure: the next one, even the same, is news again.
+    if (previous !== null) await kv.delete(FAILURE_KEY);
+    return;
+  }
   const failure = `syndication run failed:\n${errors.join('\n')}`;
   try {
-    await reportFailure(now, errors);
+    await reportFailure(now, errors, previous);
+    await kv.put(FAILURE_KEY, failureSignature(errors));
   } catch (error) {
     throw new Error(`${failure}\nand reporting it on GitHub failed too: ${message(error)}`);
   }

@@ -1,4 +1,4 @@
-// The public calendar of where each blog post goes next: what the hourly publisher computes (done pieces from the
+// The public calendar of where each blog post goes next: what the publisher computes every 15 minutes (done pieces from the
 // platform histories, planned slots from schedule.ts) written as one JSON snapshot to KV (cron.ts) and read by
 // the blog index through /api/syndication-calendar.json. Pure and free of Node APIs, so the page script imports it too.
 // It never carries a piece's text, only the platform, the time, the post it belongs to and the published link.
