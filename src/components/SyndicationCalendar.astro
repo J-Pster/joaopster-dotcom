@@ -1,0 +1,98 @@
+---
+// The public "where this content goes next" calendar at the bottom of the blog index. The page is prerendered, so
+// the list is filled in the browser from /api/syndication-calendar.json (the hourly cron's KV snapshot), which keeps
+// it current without a deploy. Only platform, time, post and published link are shown, never a piece's text.
+import { DATE_LOCALES, useTranslations, type Lang } from '../i18n/ui';
+import type { CalendarLabels } from '../scripts/syndicationCalendar';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const labels: CalendarLabels = {
+  platforms: {
+    x: 'X',
+    'x-article': t('calendar.xArticle'),
+    bluesky: 'Bluesky',
+    linkedin: 'LinkedIn',
+    instagram: 'Instagram',
+    devto: 'Dev.to',
+    tabnews: 'TabNews',
+  },
+  upcoming: t('calendar.upcoming'),
+  published: t('calendar.published'),
+  noUpcoming: t('calendar.noUpcoming'),
+  noPublished: t('calendar.noPublished'),
+  unavailable: t('calendar.unavailable'),
+  updated: t('calendar.updated'),
+  statusUpcoming: t('calendar.statusUpcoming'),
+  statusPublished: t('calendar.statusPublished'),
+  viewOn: t('calendar.viewOn'),
+};
+---
+
+<section class="syndication-calendar" aria-labelledby="calendar-title" data-syndication-calendar data-lang={lang} data-locale={DATE_LOCALES[lang]} data-labels={JSON.stringify(labels)}>
+  <h2 class="calendar-title" id="calendar-title">{t('calendar.title')}</h2>
+  <p class="calendar-intro">{t('calendar.intro')} {t('calendar.timezone')}</p>
+  <p class="calendar-status" role="status" aria-live="polite" data-calendar-status>{t('calendar.loading')}</p>
+  <div data-calendar-body hidden></div>
+</section>
+
+<script>
+  import { showSyndicationCalendar } from '../scripts/syndicationCalendar';
+
+  void showSyndicationCalendar();
+</script>
+
+<style>
+  .syndication-calendar { margin-top: var(--space-section); padding-top: var(--space-xxl); border-top: 1px solid var(--color-hairline-strong); }
+  .calendar-title { margin: 0 0 var(--space-xs); font-size: 28px; font-weight: 600; line-height: 1.2; letter-spacing: -0.84px; color: var(--color-ink); }
+  .calendar-intro { max-width: 62ch; margin: 0 0 var(--space-base); font-size: 15px; line-height: 1.5; color: var(--color-body); }
+  .calendar-status { margin: 0 0 var(--space-base); font-size: 13px; color: var(--color-muted); }
+  .calendar-status[data-tone='error'] { padding: var(--space-base); font-size: 14px; color: var(--color-text-error); border: 1px dashed var(--color-hairline-strong); border-radius: var(--radius-lg); }
+
+  .syndication-calendar :global(.cal-group) { margin-top: var(--space-xl); }
+  .syndication-calendar :global(.cal-group-title) { margin: 0 0 var(--space-xs); font-size: 18px; font-weight: 600; line-height: 1.4; color: var(--color-ink); }
+  .syndication-calendar :global(.cal-empty) { margin: 0; font-size: 14px; color: var(--color-body); }
+  .syndication-calendar :global(.cal-list) { margin: 0; padding: 0; list-style: none; }
+  .syndication-calendar :global(.cal-row) {
+    display: grid;
+    grid-template-columns: 112px 150px minmax(0, 1fr) minmax(150px, auto);
+    align-items: center;
+    gap: var(--space-base);
+    padding: var(--space-sm) 0;
+    border-bottom: 1px solid var(--color-hairline);
+    font-size: 14px;
+  }
+  .syndication-calendar :global(.cal-platform) {
+    justify-self: start;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.88px;
+    text-transform: uppercase;
+    color: var(--color-ink);
+    background: var(--color-surface-strong);
+    border-radius: var(--radius-pill);
+  }
+  .syndication-calendar :global(.cal-when) { color: var(--color-body); font-variant-numeric: tabular-nums; }
+  .syndication-calendar :global(.cal-post) { font-weight: 500; line-height: 1.4; color: var(--color-ink); text-decoration: none; }
+  .syndication-calendar :global(.cal-post:hover) { text-decoration: underline; text-underline-offset: 3px; }
+  .syndication-calendar :global(.cal-status) { display: flex; flex-direction: column; gap: 2px; color: var(--color-muted); }
+  .syndication-calendar :global(.cal-status--done > span) { font-weight: 600; color: var(--color-text-success); }
+  .syndication-calendar :global(.cal-link) { color: var(--color-text-link); text-decoration: none; }
+  .syndication-calendar :global(.cal-link:hover) { text-decoration: underline; text-underline-offset: 3px; }
+
+  @media (max-width: 860px) {
+    .syndication-calendar :global(.cal-row) { grid-template-columns: auto minmax(0, 1fr); gap: var(--space-xxs) var(--space-sm); }
+    .syndication-calendar :global(.cal-post),
+    .syndication-calendar :global(.cal-status) { grid-column: 1 / -1; }
+    .syndication-calendar :global(.cal-status) { flex-direction: row; flex-wrap: wrap; gap: var(--space-xs); }
+  }
+  @media (max-width: 640px) {
+    .syndication-calendar { margin-top: var(--space-xxl); }
+    .calendar-title { font-size: 24px; }
+  }
+</style>

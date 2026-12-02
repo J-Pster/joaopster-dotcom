@@ -66,9 +66,10 @@ async function blueskyFeed(): Promise<FeedItem[]> {
     .map((item) => ({ uri: item.post.uri, at: new Date(item.post.indexedAt), text: item.post.record.text }));
 }
 
-/** The same feed as when and text, for matching what already went out. */
-export async function blueskyHistory(): Promise<{ at: Date; text: string }[]> {
-  return (await blueskyFeed()).map(({ at, text }) => ({ at, text }));
+/** The same feed as when, text (for matching what already went out) and the post's own link. */
+export async function blueskyHistory(): Promise<{ at: Date; text: string; link: string }[]> {
+  const { handle } = await login();
+  return (await blueskyFeed()).map(({ at, text, uri }) => ({ at, text, link: postUrl(handle, uri) }));
 }
 
 interface Created {

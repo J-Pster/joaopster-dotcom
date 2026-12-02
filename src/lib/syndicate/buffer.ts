@@ -132,17 +132,20 @@ export function instagramCaption(post: Post, caption: string): string {
   return caption;
 }
 
-/** What the channel has from `since` on (sent, scheduled, failed or waiting for approval): text, time and status. */
-export async function bufferHistory(service: Service, since: Date): Promise<{ text: string; at: Date; status: string }[]> {
+/**
+ * What the channel has from `since` on (sent, scheduled, failed or waiting for approval): text, time, status and,
+ * once the network has the post, its link there (Post.externalLink; null while it is still scheduled).
+ */
+export async function bufferHistory(service: Service, since: Date): Promise<{ text: string; at: Date; status: string; link: string | null }[]> {
   const { organizationId } = await bufferAccount();
   const channel = await channelId(service);
   type Page = {
     posts: {
-      edges: { node: { text: string | null; dueAt: string | null; status: string } }[] | null;
+      edges: { node: { text: string | null; dueAt: string | null; status: string; externalLink: string | null } }[] | null;
       pageInfo: { hasNextPage: boolean; endCursor: string | null };
     };
   };
-  const found: { text: string; at: Date; status: string }[] = [];
+  const found: { text: string; at: Date; status: string; link: string | null }[] = [];
   // One query per group: on 2026-12-01 a filter mixing scheduled/sending/sent with error or needs_approval
   // came back empty, with no error, which would have scheduled everything twice.
   for (const status of [['scheduled', 'sending', 'sent'], ['error'], ['needs_approval']]) {
@@ -150,7 +153,7 @@ export async function bufferHistory(service: Service, since: Date): Promise<{ te
     do {
       const { posts }: Page = await gql<Page>(
         `query ($input: PostsInput!, $after: String) {
-          posts(first: 100, after: $after, input: $input) { edges { node { text dueAt status } } pageInfo { hasNextPage endCursor } }
+          posts(first: 100, after: $after, input: $input) { edges { node { text dueAt status externalLink } } pageInfo { hasNextPage endCursor } }
         }`,
         {
           input: {
@@ -163,7 +166,7 @@ export async function bufferHistory(service: Service, since: Date): Promise<{ te
       );
       for (const { node } of posts.edges ?? []) {
         if (node.dueAt === null) throw new Error(`Buffer: a ${service} post listed as scheduled or sent has no dueAt`);
-        found.push({ text: (node.text ?? '').trim(), at: new Date(node.dueAt), status: node.status });
+        found.push({ text: (node.text ?? '').trim(), at: new Date(node.dueAt), status: node.status, link: node.externalLink || null });
       }
       after = posts.pageInfo.hasNextPage ? posts.pageInfo.endCursor : null;
     } while (after);

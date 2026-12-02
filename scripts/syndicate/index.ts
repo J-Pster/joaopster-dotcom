@@ -14,7 +14,7 @@ import { fileSource } from './fileSource.ts';
 
 const args = process.argv.slice(2);
 const named = args.filter((a) => !a.startsWith('--'));
-const errors = await syndicate({
+const { errors } = await syndicate({
   source: fileSource,
   keys: named.length ? named : undefined,
   dryRun: args.includes('--dry-run'),

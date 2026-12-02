@@ -19,14 +19,16 @@ export function tabnewsBody(post: Post, summary: string): string {
   return body;
 }
 
-/** What João already published on TabNews: when, and its source_url. */
-export async function tabnewsHistory(): Promise<{ at: Date; url: string | null }[]> {
+/** What João already published on TabNews: when, its source_url and the content's own link. */
+export async function tabnewsHistory(): Promise<{ at: Date; url: string | null; link: string }[]> {
   const headers = { Cookie: `session_id=${env('TABNEWS_SESSION_ID')}` };
   const { username } = (await (await request('TabNews', `${API}/user`, { headers })).json()) as { username: string };
   const mine = (await (
     await request('TabNews', `${API}/contents/${username}?strategy=new&per_page=100&with_children=false`, { headers })
-  ).json()) as { source_url: string | null; published_at: string | null }[];
-  return mine.flatMap((c) => (c.published_at ? [{ at: new Date(c.published_at), url: c.source_url }] : []));
+  ).json()) as { source_url: string | null; published_at: string | null; owner_username: string; slug: string }[];
+  return mine.flatMap((c) =>
+    c.published_at ? [{ at: new Date(c.published_at), url: c.source_url, link: `https://www.tabnews.com.br/${c.owner_username}/${c.slug}` }] : [],
+  );
 }
 
 export async function publishTabnews(post: Post, summary: string, dryRun: boolean): Promise<Outcome> {
