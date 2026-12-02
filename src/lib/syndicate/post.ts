@@ -9,8 +9,8 @@
 //   ## TabNews             the PT summary in markdown, fenced with ~~~~ (it holds code blocks). The script adds the footer.
 //   ## X PT / ## X EN      the short X posts, one block each, without the link. The script adds the URL as the last line.
 //   ## X Fio PT / EN       an X thread (repeatable): one block per post, 2 or more. The script adds the URL to the last post.
-//   ## Bluesky PT / EN     the short Bluesky posts, one block each, without the link. The script adds the URL as the last line.
-//   ## Bluesky Fio PT / EN a Bluesky thread (repeatable): one block per post, 2 or more. The URL and the link card go on the last post.
+//   ## Bluesky PT / EN     the short Bluesky posts, one block each, the same as X, without the link (it goes only in the link card).
+//   ## Bluesky Fio PT / EN a Bluesky thread (repeatable): one block per post, 2 or more. The link card goes on the last post.
 //   ## LinkedIn carrossel  (repeatable) 3 blocks: the EN text without the link, the first comment exactly as it goes out,
 //                          the document title. Carousel 1 is public/syndication/<key>/carousel-en.pdf, carousel N is carousel-en-N.pdf.
 //   ## LinkedIn texto      (repeatable) 1 or 2 blocks: the EN text without the link, the optional first comment. No document.

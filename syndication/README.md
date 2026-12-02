@@ -107,17 +107,17 @@ Its last post.
 ## Bluesky EN
 
 ```
-One short Bluesky post (one block each), without the link. The script adds the link (300 graphemes in total).
+One short Bluesky post (one block each), the same text as the X post, without the link (300 graphemes). The link goes only in the link card.
 ```
 
 ## Bluesky Fio EN
 
 ```
-First post of a Bluesky thread. Repeatable, at least 2 blocks, 300 graphemes each. The next posts are replies chained to it.
+First post of a Bluesky thread, the same as the X thread. Repeatable, at least 2 blocks, 300 graphemes each. The next posts are replies chained to it.
 ```
 
 ```
-Last post. The script adds the link here (?utm_source=bluesky) and the link card goes only on this one.
+Last post. No link in the text: the link card (?utm_source=bluesky) goes only on this one.
 ```
 
 ## LinkedIn carrossel
@@ -168,14 +168,14 @@ first comment. The Instagram API takes only 4:5 to 1.91:1 images and at most 10 
 
 `republish/<key>/` holds what the skill generates and `npm run syndicate:build -- <key>` reads:
 
-- `x.md`: `## Post EN` (one block per short post, URL on the last line), `## Fio EN 1`, `## Fio EN 2`... (one block
-  per post of the thread, URL on the last line of the last post). PT is optional with the same names.
-- `short-posts.md`: `## Bluesky` (one block per short post, URL on the last line), `## Bluesky Fio 1`,
-  `## Bluesky Fio 2`... (same as the X threads).
+- `x.md` feeds X and Bluesky with the same texts: `## Post EN` (one block per short post, URL on the last line), `## Fio EN 1`, `## Fio EN 2`... (one
+  block per post of the thread, URL on the last line of the last post). PT is optional with the same names. Each text
+  fits X (280, the URL counted as 23) and Bluesky (300 graphemes, without the URL line). `short-posts.md` has no Bluesky.
 - `linkedin.md`: `## Carrossel N` with `### Post` (EN URL on the last line), `### Primeiro comentário`,
   `### Título do documento`; `## Texto N` with `### Post` and an optional `### Primeiro comentário`.
 - `instagram.md`: `## Carrossel N` with `### Legenda` and `### Alt text` (lines "NN: text").
-- Files: `carousel-en.pdf`, `carousel-en-2.pdf` (LinkedIn); `carousel-pt/NN.png`, `carousel-pt-2/NN.png` (Instagram, 4:5).
+- Files: `carousel-en.pdf`, `carousel-en-2.pdf` (LinkedIn); `carousel-pt/NN.png`, `carousel-pt-2/NN.png` (Instagram, 4:5). Carousel N is
+  one deck: the LinkedIn PDF (EN) and the Instagram PNGs (PT) have the same slides, translated.
   The build copies them to `public/syndication/<key>/` as `carousel-en.pdf`, `carousel-en-2.pdf`, `instagram/`, `instagram-2/`.
 
 ## X Article (by hand, on the slot the issue gives)
