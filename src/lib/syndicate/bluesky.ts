@@ -1,6 +1,6 @@
-// Bluesky gets short posts and threads per language. The last (or only) post of a piece carries a link card built
-// from the post's share image.
-// Docs: https://docs.bsky.app/docs/advanced-guides/posts (link facets and external embeds) and
+// Bluesky gets short posts and threads per language, with the same texts as X. The last (or only) post of a piece
+// carries a link card (the only place the link appears) built from the post's share image.
+// Docs: https://docs.bsky.app/docs/advanced-guides/posts (external embeds) and
 // https://docs.bsky.app/docs/tutorials/creating-a-post (replies: root and parent, each a uri plus a cid).
 import { env, request, type Outcome } from './outcome.ts';
 import { withoutLinks, withUtm, type Post } from './post.ts';
@@ -12,20 +12,18 @@ const MAX_THUMB_BYTES = 1_000_000;
 const graphemes = (s: string): number => [...new Intl.Segmenter().segment(s)].length;
 
 /**
- * The texts of a piece, one per post: João's texts, and the link alone on the last line of the last one. A short
- * post is a piece of one post. Every post is checked now, not on the day of its slot.
+ * The texts of a piece, one per post: exactly João's texts. The link is never in the text, it only goes in the link
+ * card of the last post. A short post is a piece of one post. Every post is checked now, not on the day of its slot.
  */
 export function blueskyTexts(post: Post, lang: 'pt' | 'en', posts: readonly string[]): { texts: string[]; link: string } {
   const link = withUtm(post.versions[lang].url, 'bluesky');
   const texts = posts.map((text, i) => {
-    const last = i === posts.length - 1;
-    if (!last && /https?:\/\//.test(text)) throw new Error(`${post.key}: Bluesky ${lang} post ${i + 1} has a link, only the last one may`);
-    const full = last ? `${text}\n${link}` : text;
-    const count = graphemes(full);
+    if (/https?:\/\//.test(text)) throw new Error(`${post.key}: Bluesky ${lang} post ${i + 1} has a link, the link goes only in the link card`);
+    const count = graphemes(text);
     if (count > MAX_GRAPHEMES) {
-      throw new Error(`${post.key}: Bluesky ${lang} post ${i + 1} has ${count} graphemes${last ? ' with the link' : ''}, the limit is ${MAX_GRAPHEMES}`);
+      throw new Error(`${post.key}: Bluesky ${lang} post ${i + 1} has ${count} graphemes, the limit is ${MAX_GRAPHEMES}`);
     }
-    return full;
+    return text;
   });
   return { texts, link };
 }
@@ -139,13 +137,10 @@ async function createThread(
   created: Created[],
 ): Promise<void> {
   const version = post.versions[lang];
-  // Facet offsets are UTF-8 byte offsets, not string indexes.
-  const bytes = new TextEncoder();
   let root: Created | undefined;
   let parent: Created | undefined;
   for (const [i, text] of texts.entries()) {
     const last = i === texts.length - 1;
-    const byteStart = bytes.encode(text.slice(0, text.length - link.length)).byteLength;
     const record = {
       $type: 'app.bsky.feed.post',
       text,
@@ -153,12 +148,6 @@ async function createThread(
       createdAt: new Date().toISOString(),
       ...(last
         ? {
-            facets: [
-              {
-                index: { byteStart, byteEnd: byteStart + bytes.encode(link).byteLength },
-                features: [{ $type: 'app.bsky.richtext.facet#link', uri: link }],
-              },
-            ],
             embed: {
               $type: 'app.bsky.embed.external',
               external: { uri: link, title: version.title, description: version.description, thumb: blob },

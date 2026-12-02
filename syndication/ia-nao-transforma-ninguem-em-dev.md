@@ -69,7 +69,33 @@ Primeiro, aprender a aprender, e o Fabio Akita tem [um vídeo de 2020 sobre isso
 ## Bluesky EN
 
 ```
-In 2025 a researcher found 170 Lovable apps leaking user data through misconfigured row-level security. 100% of my code goes through AI. It makes me faster, but it won't make anyone a developer.
+In 2025 a researcher found 170 Lovable apps leaking data through misconfigured row-level security. The leaked data was emails, payment data and API keys (CVE-2025-48757). 100% of my code goes through AI. It makes me faster, but it won't make anyone a dev.
+```
+
+## Bluesky Fio EN
+
+```
+A LinkedIn post said a 15-year-old with Claude Code does what used to take a developer years. I've programmed for 6 years and wrote close to 2M lines at my startup with AI (script count, no tests or generated files), and I disagree, because writing code was never the hard part.
+```
+
+```
+Supabase security depends on RLS (Row Level Security, which user reads which row). Without it, the frontend's public key reads the whole database. Wiz found Moltbook, whose founder said he wrote no code, leaking ~1.5M tokens that way in 2026.
+```
+
+```
+Another example of thinking a 15-year-old with Claude Code can do it all is picking Firestore as your main database because "it's faster to get started". Main databases need relations, and Firestore is a document database that doesn't handle them well (personal experience).
+```
+
+```
+In Anthropic's January 2026 study, 52 engineers learned a new library. Those who let AI write the code scored 17% lower on a comprehension quiz than those who coded by hand, with the biggest gap in debugging.
+```
+
+```
+AI only multiplies what you already do. A good dev with AI keeps writing good code, a bad one keeps writing bad code, and both just ship more of it.
+```
+
+```
+In my setup, Claude Code writes the code with a few dozen skills I made, and thousands of lint rules, tens of thousands of unit tests and a sanity check after every deploy force it to come out the way I want.
 ```
 
 ## X EN

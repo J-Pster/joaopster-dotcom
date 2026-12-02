@@ -8,8 +8,7 @@
 // Reads, from republish/<key>/:
 //   x.md               ## Post EN (and ## Post PT): one block per short post, the URL on the last line of each.
 //                      ## Fio EN 1, ## Fio EN 2... (and ## Fio PT N): one block per post of the thread, the URL on the last line of the last post.
-//   short-posts.md     ## Bluesky: one block per short post (EN or PT), the URL on the last line of each.
-//                      ## Bluesky Fio 1, ## Bluesky Fio 2...: one block per post of the thread, the URL on the last line of the last post.
+//                      x.md feeds X and Bluesky alike (same texts): each text fits X (280, the URL as 23) and Bluesky (300 graphemes, no URL).
 //   linkedin.md        ## Carrossel N: ### Post (the EN URL on the last line), ### Primeiro comentário, ### Título do documento.
 //                      ## Texto N: ### Post (the EN URL on the last line) and an optional ### Primeiro comentário.
 //   tabnews-devto.md   ## TabNews / ### Post (the footer after the last --- is dropped), ## Dev.to / ### Tags
@@ -109,42 +108,22 @@ function section(title: string, ...blocks: string[]): string {
   return [`## ${title}`, ...blocks].join('\n\n');
 }
 
+/** The X and Bluesky sections: João's decision is that both get the same texts, so Bluesky is written from x.md too. */
 function xSections(post: Post, x: Map<string, string[]>): string[] {
   const out: string[] = [];
   for (const [lang, name] of [['en', 'EN'], ['pt', 'PT']] as const) {
     const url = post.versions[lang].url;
     const links = x.get(`Post ${name}`) ?? [];
-    if (links.length) out.push(section(`X ${name}`, ...links.map((p, i) => fenced(withoutUrl(p, url, `x.md Post ${name}, block ${i + 1}`)))));
-    for (const n of numbered(x, `Fio ${name}`, 'x.md')) {
+    const shorts = links.map((p, i) => fenced(withoutUrl(p, url, `x.md Post ${name}, block ${i + 1}`)));
+    const threads = numbered(x, `Fio ${name}`, 'x.md').map((n) => {
       const thread = x.get(`Fio ${name} ${n}`) ?? [];
       const last = thread.length - 1;
-      const posts = thread.map((p, i) => (i === last ? withoutUrl(p, url, `x.md Fio ${name} ${n}, last post`) : p));
-      out.push(section(`X Fio ${name}`, ...posts.map((p) => fenced(p))));
+      return thread.map((p, i) => fenced(i === last ? withoutUrl(p, url, `x.md Fio ${name} ${n}, last post`) : p));
+    });
+    for (const channel of ['X', 'Bluesky']) {
+      if (shorts.length) out.push(section(`${channel} ${name}`, ...shorts));
+      for (const thread of threads) out.push(section(`${channel} Fio ${name}`, ...thread));
     }
-  }
-  return out;
-}
-
-/** The language of a Bluesky block, from the post URL on its last line. */
-function blueskyLang(post: Post, block: string, where: string): 'en' | 'pt' {
-  const lang = (['en', 'pt'] as const).find((l) => block.includes(post.versions[l].url));
-  if (!lang) throw new Error(`${where}: the last post has neither the EN nor the PT post URL`);
-  return lang;
-}
-
-function blueskySections(post: Post, short: Map<string, string[]>): string[] {
-  const out: string[] = [];
-  for (const [i, block] of (short.get('Bluesky') ?? []).entries()) {
-    const where = `short-posts.md Bluesky, block ${i + 1}`;
-    const lang = blueskyLang(post, block, where);
-    out.push(section(`Bluesky ${lang.toUpperCase()}`, fenced(withoutUrl(block, post.versions[lang].url, where))));
-  }
-  for (const n of numbered(short, 'Bluesky Fio', 'short-posts.md')) {
-    const thread = short.get(`Bluesky Fio ${n}`) ?? [];
-    const where = `short-posts.md Bluesky Fio ${n}, last post`;
-    const lang = blueskyLang(post, thread.at(-1) ?? '', where);
-    const posts = thread.map((p, i) => (i === thread.length - 1 ? withoutUrl(p, post.versions[lang].url, where) : p));
-    out.push(section(`Bluesky Fio ${lang.toUpperCase()}`, ...posts.map((p) => fenced(p))));
   }
   return out;
 }
@@ -252,8 +231,8 @@ async function copyInstagramSlides(key: string, { n, alts }: InstagramCarousel):
 const key = process.argv[2];
 if (!key) throw new Error('usage: npm run syndicate:build -- <key>');
 const post = await readPost(fileSource, key);
-const [x, short, linkedinFile, articles, instagramFile] = await Promise.all(
-  ['x.md', 'short-posts.md', 'linkedin.md', 'tabnews-devto.md', 'instagram.md'].map((name) => republishFile(key, name)),
+const [x, linkedinFile, articles, instagramFile] = await Promise.all(
+  ['x.md', 'linkedin.md', 'tabnews-devto.md', 'instagram.md'].map((name) => republishFile(key, name)),
 );
 const linkedin = linkedinSections(post, linkedinFile);
 const instagram = instagramSections(instagramFile);
@@ -263,7 +242,6 @@ await writeFile(
   [
     `<!-- Built by npm run syndicate:build from republish/${key}/. Committing this file publishes the post. -->`,
     ...articleSections(post, articles),
-    ...blueskySections(post, short),
     ...xSections(post, x),
     ...linkedin,
     ...instagram.sections,
