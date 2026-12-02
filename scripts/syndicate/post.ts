@@ -8,11 +8,15 @@
 //   ## TabNews             the PT summary in markdown, fenced with ~~~~ (it holds code blocks). The script adds the footer.
 //   ## Bluesky PT          the PT text, without the link. The script adds the PT URL as the last line.
 //   ## Bluesky EN          the same in English.
-//   ## X PT / ## X EN      the X link post, without the link. The script adds the URL as the last line.
+//   ## X PT / ## X EN      the X link posts, one block each, without the link. The script adds the URL as the last line.
+//                          Each one goes out on its own day, so the post shows up in For You more than once.
 //   ## X Fio PT / EN       the X thread, one block per post. The script adds the URL to the last post.
 //   ## LinkedIn            the EN post text, without the link. The script adds the EN URL as the last line.
 //   ## LinkedIn comentário the first comment, exactly as it goes out (an extra fact plus the PT and ES links).
 //   ## LinkedIn documento  the title of the carousel PDF, which must be at public/syndication/<key>/carousel-en.pdf.
+//   ## Instagram           the PT caption, exactly as it goes out (Instagram has no links in captions: "link na bio").
+//   ## Instagram alt       the alt text of each slide, one block per slide, in order. The slides must be at
+//                          public/syndication/<key>/instagram/01.png, 02.png...
 //
 // `npm run syndicate:build -- <key>` writes this file from the texts João approved in republish/<key>/.
 import { readFile } from 'node:fs/promises';
@@ -45,6 +49,13 @@ export interface Syndication {
   readonly bluesky: Partial<Readonly<Record<'pt' | 'en', string>>>;
   readonly x: Partial<Readonly<Record<'pt' | 'en', XTexts>>>;
   readonly linkedin?: LinkedinTexts;
+  readonly instagram?: InstagramTexts;
+}
+
+export interface InstagramTexts {
+  readonly caption: string;
+  /** One per slide, in order: slide N is public/syndication/<key>/instagram/NN.png. */
+  readonly alts: readonly string[];
 }
 
 export interface LinkedinTexts {
@@ -54,7 +65,8 @@ export interface LinkedinTexts {
 }
 
 export interface XTexts {
-  readonly post?: string;
+  /** The link posts, in the order they go out. Empty when the language has only a thread. */
+  readonly posts: readonly string[];
   readonly thread?: readonly string[];
 }
 
@@ -102,8 +114,8 @@ export async function readPost(key: string): Promise<Post> {
   return { key, pubDate: pt.pubDate, versions: { pt, en, es } };
 }
 
-const SINGLE = ['Dev.to', 'TabNews', 'Bluesky PT', 'Bluesky EN', 'X PT', 'X EN', 'LinkedIn', 'LinkedIn comentário', 'LinkedIn documento'] as const;
-const THREADS = ['X Fio PT', 'X Fio EN'] as const;
+const SINGLE = ['Dev.to', 'TabNews', 'Bluesky PT', 'Bluesky EN', 'LinkedIn', 'LinkedIn comentário', 'LinkedIn documento', 'Instagram'] as const;
+const THREADS = ['X PT', 'X EN', 'X Fio PT', 'X Fio EN', 'Instagram alt'] as const;
 const SECTIONS: readonly string[] = [...SINGLE, ...THREADS];
 type Section = (typeof SINGLE)[number] | (typeof THREADS)[number];
 
@@ -162,9 +174,15 @@ export async function readSyndication(key: string): Promise<Syndication | undefi
   if (source === undefined) return undefined;
   const sections = fencedSections(source, file);
   const one = (section: (typeof SINGLE)[number]): string | undefined => sections.get(section)?.[0];
-  const thread = (section: (typeof THREADS)[number]): readonly string[] | undefined => {
+  const thread = (section: 'X Fio PT' | 'X Fio EN'): readonly string[] | undefined => {
     const posts = sections.get(section);
     if (posts && posts.length < 2) throw new Error(`${file}: "${section}" needs at least 2 posts, one block each`);
+    return posts;
+  };
+  // X refuses a post identical to a recent one, and Buffer matches what it already has by text.
+  const xPosts = (section: 'X PT' | 'X EN'): readonly string[] => {
+    const posts = sections.get(section) ?? [];
+    if (new Set(posts).size !== posts.length) throw new Error(`${file}: "${section}" has two identical posts`);
     return posts;
   };
   const tags = one('Dev.to');
@@ -176,15 +194,21 @@ export async function readSyndication(key: string): Promise<Syndication | undefi
   if (linkedin === undefined && (comment !== undefined || documentTitle !== undefined)) {
     throw new Error(`${file}: "LinkedIn comentário" and "LinkedIn documento" need a "LinkedIn" text`);
   }
+  const caption = one('Instagram');
+  const alts = sections.get('Instagram alt');
+  if ((caption === undefined) !== (alts === undefined)) throw new Error(`${file}: "Instagram" and "Instagram alt" go together`);
+  // The Instagram API takes 2 to 10 items in a carousel (the app takes 20, the API does not).
+  if (alts && (alts.length < 2 || alts.length > 10)) throw new Error(`${file}: "Instagram alt" needs 2 to 10 slides, has ${alts.length}`);
   return {
     devto: tags === undefined ? undefined : { tags: parseTags(tags, file) },
     tabnews: tabnews === undefined ? undefined : { body: tabnews },
     bluesky: { pt: one('Bluesky PT'), en: one('Bluesky EN') },
     x: {
-      pt: { post: one('X PT'), thread: thread('X Fio PT') },
-      en: { post: one('X EN'), thread: thread('X Fio EN') },
+      pt: { posts: xPosts('X PT'), thread: thread('X Fio PT') },
+      en: { posts: xPosts('X EN'), thread: thread('X Fio EN') },
     },
     linkedin: linkedin === undefined || comment === undefined ? undefined : { text: linkedin, comment, documentTitle },
+    instagram: caption === undefined || alts === undefined ? undefined : { caption, alts },
   };
 }
 

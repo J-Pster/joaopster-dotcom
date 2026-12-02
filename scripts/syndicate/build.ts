@@ -6,11 +6,12 @@
 // Usage: npm run syndicate:build -- <key>
 //
 // Reads, from republish/<key>/:
-//   x.md               ## Post EN (and ## Post PT), ## Fio EN (and ## Fio PT): the URL on the last line of the post and thread
+//   x.md               ## Post EN (and ## Post PT, one block per link post), ## Fio EN (and ## Fio PT): the URL on the last line of each post and of the thread
 //   short-posts.md     ## Bluesky: one block per language, the URL on the last line
 //   linkedin.md        ## Post (the EN URL on the last line), ## Primeiro comentário, ## Título do documento, ## Formato
 //   tabnews-devto.md   ## TabNews / ### Post (the footer after the last --- is dropped), ## Dev.to / ### Tags
-import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+//   instagram.md       ## Legenda, ## Alt text (one "NN: text" line per slide of carousel-pt/)
+import { copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { readPost, readSyndication, SYNDICATION_DIR, type Post } from './post.ts';
 
@@ -87,8 +88,8 @@ function xSections(post: Post, x: Map<string, string[]>): string[] {
   const out: string[] = [];
   for (const [lang, name] of [['en', 'EN'], ['pt', 'PT']] as const) {
     const url = post.versions[lang].url;
-    const link = only(x, `Post ${name}`, 'x.md');
-    if (link !== undefined) out.push(section(`X ${name}`, fenced(withoutUrl(link, url, `x.md Post ${name}`))));
+    const links = x.get(`Post ${name}`) ?? [];
+    if (links.length) out.push(section(`X ${name}`, ...links.map((p, i) => fenced(withoutUrl(p, url, `x.md Post ${name}, block ${i + 1}`)))));
     const thread = x.get(`Fio ${name}`);
     if (thread) {
       const last = thread.length - 1;
@@ -130,12 +131,50 @@ function articleSections(post: Post, articles: Map<string, string[]>): string[] 
   return [section('Dev.to', fenced(tags)), section('TabNews', fenced(body, '~~~~~'))];
 }
 
+function instagramSections(instagram: Map<string, string[]>): { sections: string[]; alts: string[] } {
+  const lines = required(instagram, 'Alt text', 'instagram.md').split('\n').map((l) => l.trim()).filter(Boolean);
+  const alts = lines.map((line, i) => {
+    const match = line.match(/^(\d+):\s*(.+)$/);
+    if (!match || Number(match[1]) !== i + 1) throw new Error(`instagram.md Alt text: line ${i + 1} must start with "${String(i + 1).padStart(2, '0')}:", found "${line}"`);
+    return match[2];
+  });
+  return {
+    sections: [section('Instagram', fenced(required(instagram, 'Legenda', 'instagram.md'))), section('Instagram alt', ...alts.map((a) => fenced(a)))],
+    alts,
+  };
+}
+
+// The Instagram API takes images from 4:5 (portrait) to 1.91:1 (landscape) and refuses 3:4, unlike the app.
+const INSTAGRAM_MIN_RATIO = 4 / 5;
+const INSTAGRAM_MAX_RATIO = 1.91;
+
+/** Copies carousel-pt/NN.png to public/syndication/<key>/instagram/, one slide per alt text, in a size the API takes. */
+async function copyInstagramSlides(key: string, alts: readonly string[]): Promise<void> {
+  const from = join(REPUBLISH_DIR, key, 'carousel-pt');
+  // The renderer names slides 01.png, 02.png...; the publisher builds the same names, so other names do not count.
+  const slides = (await readdir(from)).filter((f) => /^\d{2}\.png$/.test(f)).sort();
+  if (slides.length !== alts.length) throw new Error(`${from}: ${slides.length} slides, but instagram.md has ${alts.length} alt texts`);
+  const to = join(PUBLIC_DIR, key, 'instagram');
+  await rm(to, { recursive: true, force: true });
+  await mkdir(to, { recursive: true });
+  for (const slide of slides) {
+    const png = await readFile(join(from, slide));
+    // A PNG's IHDR holds the width and the height at bytes 16 and 20.
+    const ratio = png.readUInt32BE(16) / png.readUInt32BE(20);
+    if (ratio < INSTAGRAM_MIN_RATIO - 0.001 || ratio > INSTAGRAM_MAX_RATIO) {
+      throw new Error(`${from}/${slide}: ${png.readUInt32BE(16)}x${png.readUInt32BE(20)} is outside 4:5 to 1.91:1, render it with "format": "4:5"`);
+    }
+    await writeFile(join(to, slide), png);
+  }
+}
+
 const key = process.argv[2];
 if (!key) throw new Error('usage: npm run syndicate:build -- <key>');
 const post = await readPost(key);
-const [x, short, linkedin, articles] = await Promise.all(
-  ['x.md', 'short-posts.md', 'linkedin.md', 'tabnews-devto.md'].map((name) => republishFile(key, name)),
+const [x, short, linkedin, articles, instagramFile] = await Promise.all(
+  ['x.md', 'short-posts.md', 'linkedin.md', 'tabnews-devto.md', 'instagram.md'].map((name) => republishFile(key, name)),
 );
+const instagram = instagramSections(instagramFile);
 const file = join(SYNDICATION_DIR, `${key}.md`);
 await writeFile(
   file,
@@ -145,10 +184,12 @@ await writeFile(
     ...blueskySections(post, short),
     ...xSections(post, x),
     ...linkedinSections(post, linkedin),
+    ...instagram.sections,
   ].join('\n\n') + '\n',
 );
 await mkdir(join(PUBLIC_DIR, key), { recursive: true });
 await copyFile(join(REPUBLISH_DIR, key, 'carousel-en.pdf'), join(PUBLIC_DIR, key, 'carousel-en.pdf'));
+await copyInstagramSlides(key, instagram.alts);
 // Parsing it back proves the publisher reads the file the same way. A file it cannot read is removed,
 // so it can never be committed and break every hourly run.
 try {
@@ -157,4 +198,4 @@ try {
   await rm(file);
   throw error;
 }
-console.log(`wrote ${file} and public/syndication/${key}/carousel-en.pdf\nnext: npm run syndicate -- --dry-run ${key}`);
+console.log(`wrote ${file}, public/syndication/${key}/carousel-en.pdf and instagram/\nnext: npm run syndicate -- --dry-run ${key}`);

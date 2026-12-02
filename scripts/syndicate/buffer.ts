@@ -1,9 +1,9 @@
-// X and LinkedIn go out through Buffer (free plan), which publishes for us at a set time.
+// X, LinkedIn and Instagram go out through Buffer, which publishes for us at a set time.
 // Docs: https://developers.buffer.com (GraphQL at https://api.buffer.com, personal API key as a Bearer token).
-// Each post is scheduled with createPost (mode customScheduled, dueAt). Before scheduling, the channel's
-// posts since the blog post's pubDate are read, and a post with the same text is not scheduled again.
+// Each post is scheduled with createPost (mode customScheduled, dueAt) at the slot schedule.ts gives it. What the
+// channel already has comes from bufferHistory, which index.ts matches by text so nothing is scheduled twice.
 import { env, request, type Outcome } from './outcome.ts';
-import { SITE, withUtm, type LinkedinTexts, type Post } from './post.ts';
+import { SITE, withUtm, type InstagramTexts, type LinkedinTexts, type Post } from './post.ts';
 
 const API = 'https://api.buffer.com';
 const X_MAX = 280;
@@ -11,7 +11,10 @@ const X_URL_LENGTH = 23;
 const LINKEDIN_MAX = 3000;
 const LINKEDIN_COMMENT_MAX = 1250;
 
-type Service = 'twitter' | 'linkedin';
+const INSTAGRAM_CAPTION_MAX = 2200;
+const INSTAGRAM_HASHTAGS_MAX = 30;
+
+export type Service = 'twitter' | 'linkedin' | 'instagram';
 
 async function gql<T>(query: string, variables: Record<string, unknown> = {}): Promise<T> {
   const response = await request('Buffer', API, {
@@ -108,28 +111,63 @@ export function linkedinText(post: Post, text: string): string {
 
 export const carouselUrl = (post: Post): string => `${SITE}/syndication/${post.key}/carousel-en.pdf`;
 
-async function alreadyScheduled(post: Post, channel: string, text: string): Promise<string | undefined> {
+/** Slide `index` (0-based) of the Instagram carousel, which syndicate:build copies from republish/<key>/carousel-pt/. */
+export const instagramSlideUrl = (post: Post, index: number): string =>
+  `${SITE}/syndication/${post.key}/instagram/${String(index + 1).padStart(2, '0')}.png`;
+
+/** Buffer fetches every file at publish time, so each must already be public on the site. */
+async function assertPublic(post: Post, urls: readonly string[]): Promise<void> {
+  const statuses = await Promise.all(urls.map(async (url) => ({ url, status: (await fetch(url, { method: 'HEAD' })).status })));
+  const missing = statuses.filter((s) => s.status !== 200).map((s) => `${s.url} -> ${s.status}`);
+  if (missing.length) throw new Error(`${post.key}: not on the site yet, deploy first: ${missing.join(', ')}`);
+}
+
+/** The Instagram caption, as it goes out. Captions take no links, so the post sits behind "link na bio". */
+export function instagramCaption(post: Post, caption: string): string {
+  if (caption.length > INSTAGRAM_CAPTION_MAX) throw new Error(`${post.key}: Instagram caption has ${caption.length} characters, the limit is ${INSTAGRAM_CAPTION_MAX}`);
+  const hashtags = caption.match(/#[\p{L}\p{N}_]+/gu)?.length ?? 0;
+  if (hashtags > INSTAGRAM_HASHTAGS_MAX) throw new Error(`${post.key}: Instagram caption has ${hashtags} hashtags, the limit is ${INSTAGRAM_HASHTAGS_MAX}`);
+  if (/https?:\/\//.test(caption)) throw new Error(`${post.key}: Instagram caption has a link, which Instagram does not make clickable`);
+  return caption;
+}
+
+/** What the channel has from `since` on (sent, scheduled, failed or waiting for approval): text, time and status. */
+export async function bufferHistory(service: Service, since: Date): Promise<{ text: string; at: Date; status: string }[]> {
   const { organizationId } = await bufferAccount();
-  const startDate = new Date(post.pubDate.getTime() - 24 * 60 * 60 * 1000).toISOString();
+  const channel = await channelId(service);
   type Page = {
     posts: {
-      edges: { node: { id: string; text: string | null; dueAt: string | null } }[] | null;
+      edges: { node: { text: string | null; dueAt: string | null; status: string } }[] | null;
       pageInfo: { hasNextPage: boolean; endCursor: string | null };
     };
   };
-  let after: string | null = null;
-  do {
-    const { posts }: Page = await gql<Page>(
-      `query ($input: PostsInput!, $after: String) {
-        posts(first: 100, after: $after, input: $input) { edges { node { id text dueAt } } pageInfo { hasNextPage endCursor } }
-      }`,
-      { input: { organizationId, filter: { channelIds: [channel], startDate } }, after },
-    );
-    const same = posts.edges?.find((e) => e.node.text?.trim() === text.trim());
-    if (same) return `Buffer post ${same.node.id}, due ${same.node.dueAt ?? 'unscheduled'}`;
-    after = posts.pageInfo.hasNextPage ? posts.pageInfo.endCursor : null;
-  } while (after);
-  return undefined;
+  const found: { text: string; at: Date; status: string }[] = [];
+  // One query per group: on 2026-12-01 a filter mixing scheduled/sending/sent with error or needs_approval
+  // came back empty, with no error, which would have scheduled everything twice.
+  for (const status of [['scheduled', 'sending', 'sent'], ['error'], ['needs_approval']]) {
+    let after: string | null = null;
+    do {
+      const { posts }: Page = await gql<Page>(
+        `query ($input: PostsInput!, $after: String) {
+          posts(first: 100, after: $after, input: $input) { edges { node { text dueAt status } } pageInfo { hasNextPage endCursor } }
+        }`,
+        {
+          input: {
+            organizationId,
+            filter: { channelIds: [channel], status, dueAt: { start: since.toISOString() } },
+            sort: [{ field: 'dueAt', direction: 'asc' }],
+          },
+          after,
+        },
+      );
+      for (const { node } of posts.edges ?? []) {
+        if (node.dueAt === null) throw new Error(`Buffer: a ${service} post listed as scheduled or sent has no dueAt`);
+        found.push({ text: (node.text ?? '').trim(), at: new Date(node.dueAt), status: node.status });
+      }
+      after = posts.pageInfo.hasNextPage ? posts.pageInfo.endCursor : null;
+    } while (after);
+  }
+  return found;
 }
 
 interface Scheduled {
@@ -140,13 +178,10 @@ interface Scheduled {
   readonly assets?: readonly Record<string, unknown>[];
 }
 
-async function schedule(post: Post, item: Scheduled, dryRun: boolean): Promise<Outcome> {
-  if (dryRun) return { kind: 'dry-run', preview: `due ${item.dueAt.toISOString()}\n${item.text}` };
-  const channel = await channelId(item.service);
-  const existing = await alreadyScheduled(post, channel, item.text);
-  if (existing) return { kind: 'already', url: existing };
+/** Creates the post in Buffer. The caller already checked, through bufferHistory, that it is not there. */
+async function schedule(item: Scheduled): Promise<Outcome> {
   const input = {
-    channelId: channel,
+    channelId: await channelId(item.service),
     text: item.text,
     schedulingType: 'automatic',
     mode: 'customScheduled',
@@ -170,35 +205,36 @@ async function schedule(post: Post, item: Scheduled, dryRun: boolean): Promise<O
   return { kind: 'published', url: `Buffer post ${createPost.post.id}, due ${createPost.post.dueAt}` };
 }
 
+const preview = (dueAt: Date, text: string): Outcome => ({ kind: 'dry-run', preview: `due ${dueAt.toISOString()}\n${text}` });
+
 export function scheduleXPost(post: Post, lang: 'pt' | 'en', text: string, dueAt: Date, dryRun: boolean): Promise<Outcome> {
-  return schedule(post, { service: 'twitter', text: xPostText(post, lang, text), dueAt }, dryRun);
+  const full = xPostText(post, lang, text);
+  return dryRun ? Promise.resolve(preview(dueAt, full)) : schedule({ service: 'twitter', text: full, dueAt });
 }
 
 export function scheduleXThread(post: Post, lang: 'pt' | 'en', posts: readonly string[], dueAt: Date, dryRun: boolean): Promise<Outcome> {
   const thread = xThreadTexts(post, lang, posts);
-  const preview = { service: 'twitter' as const, text: thread[0], dueAt, metadata: { twitter: { thread: thread.map((text) => ({ text })) } } };
   return dryRun
-    ? Promise.resolve({ kind: 'dry-run', preview: `due ${dueAt.toISOString()}\n${thread.join('\n---\n')}` })
-    : schedule(post, preview, false);
+    ? Promise.resolve(preview(dueAt, thread.join('\n---\n')))
+    : schedule({ service: 'twitter', text: thread[0], dueAt, metadata: { twitter: { thread: thread.map((text) => ({ text })) } } });
 }
 
-export async function scheduleLinkedin(
-  post: Post,
-  linkedin: LinkedinTexts,
-  dueAt: Date,
-  dryRun: boolean,
-): Promise<Outcome> {
+function checkLinkedinComment(post: Post, comment: string): void {
+  if (comment.length > LINKEDIN_COMMENT_MAX) {
+    throw new Error(`${post.key}: LinkedIn first comment has ${comment.length} characters, the limit is ${LINKEDIN_COMMENT_MAX}`);
+  }
+}
+
+export async function scheduleLinkedin(post: Post, linkedin: LinkedinTexts, dueAt: Date, dryRun: boolean): Promise<Outcome> {
   const { documentTitle, comment: firstComment } = linkedin;
   const text = linkedinText(post, linkedin.text);
-  if (firstComment.length > LINKEDIN_COMMENT_MAX) {
-    throw new Error(`${post.key}: LinkedIn first comment has ${firstComment.length} characters, the limit is ${LINKEDIN_COMMENT_MAX}`);
+  checkLinkedinComment(post, firstComment);
+  if (documentTitle !== undefined) await assertPublic(post, [carouselUrl(post)]);
+  if (dryRun) {
+    const doc = documentTitle === undefined ? 'no document' : `document "${documentTitle}" ${carouselUrl(post)}`;
+    return { kind: 'dry-run', preview: `due ${dueAt.toISOString()}, ${text.length} chars, ${doc}\n${text}\nfirst comment:\n${firstComment}` };
   }
-  if (documentTitle !== undefined) {
-    // Buffer fetches the PDF at publish time, so it must already be public on the site.
-    const { status } = await fetch(carouselUrl(post), { method: 'HEAD' });
-    if (status !== 200) throw new Error(`${post.key}: ${carouselUrl(post)} -> ${status}. Put the PDF in public/syndication/${post.key}/ and deploy.`);
-  }
-  const item: Scheduled = {
+  return schedule({
     service: 'linkedin',
     text,
     dueAt,
@@ -207,10 +243,23 @@ export async function scheduleLinkedin(
       documentTitle === undefined
         ? []
         : [{ document: { url: carouselUrl(post), thumbnailUrl: post.versions.en.ogImage, title: documentTitle } }],
-  };
+  });
+}
+
+/** The Instagram carousel: the PT slides with their alt text, and the caption. */
+export async function scheduleInstagram(post: Post, instagram: InstagramTexts, dueAt: Date, dryRun: boolean): Promise<Outcome> {
+  const text = instagramCaption(post, instagram.caption);
+  const slides = instagram.alts.map((altText, i) => ({ url: instagramSlideUrl(post, i), altText }));
+  await assertPublic(post, slides.map((s) => s.url));
   if (dryRun) {
-    const doc = documentTitle === undefined ? 'no document' : `document "${documentTitle}" ${carouselUrl(post)}`;
-    return { kind: 'dry-run', preview: `due ${dueAt.toISOString()}, ${text.length} chars, ${doc}\n${text}\nfirst comment:\n${firstComment}` };
+    return { kind: 'dry-run', preview: `due ${dueAt.toISOString()}, ${slides.length} slides, ${text.length} chars\n${text}` };
   }
-  return schedule(post, item, false);
+  return schedule({
+    service: 'instagram',
+    text,
+    dueAt,
+    // Buffer's own Instagram example: type post, several image assets make the carousel.
+    metadata: { instagram: { type: 'post', shouldShareToFeed: true } },
+    assets: slides.map(({ url, altText }) => ({ image: { url, metadata: { altText } } })),
+  });
 }

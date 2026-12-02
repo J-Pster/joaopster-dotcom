@@ -37,6 +37,23 @@ function login(): Promise<Session> {
 
 const postUrl = (handle: string, uri: string): string => `https://bsky.app/profile/${handle}/post/${uri.split('/').pop()}`;
 
+/** João's last 100 Bluesky posts: when, and the link card URL without its query (null when there is none). */
+export async function blueskyHistory(): Promise<{ at: Date; url: string | null }[]> {
+  const { accessJwt, did } = await login();
+  const feed = (await (
+    await request('Bluesky', `${PDS}/app.bsky.feed.getAuthorFeed?actor=${did}&limit=100&filter=posts_no_replies`, {
+      headers: { Authorization: `Bearer ${accessJwt}` },
+    })
+  ).json()) as { feed: { post: { indexedAt: string; author: { did: string }; record: { embed?: { external?: { uri: string } } } } }[] };
+  // Reposts of other people's posts show up in the author feed too, and they do not take João's slots.
+  return feed.feed
+    .filter((item) => item.post.author.did === did)
+    .map((item) => {
+      const uri = item.post.record.embed?.external?.uri;
+      return { at: new Date(item.post.indexedAt), url: uri === undefined ? null : withoutQuery(uri) };
+    });
+}
+
 export async function publishBluesky(post: Post, lang: 'pt' | 'en', text: string, dryRun: boolean): Promise<Outcome> {
   const version = post.versions[lang];
   const { text: full, link } = blueskyText(post, lang, text);
