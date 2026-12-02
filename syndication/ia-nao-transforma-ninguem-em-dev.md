@@ -104,7 +104,7 @@ AI only multiplies what you already do. A good dev with AI keeps writing good co
 In my setup, Claude Code writes the code with a few dozen skills I made, and thousands of lint rules, tens of thousands of unit tests and a sanity check after every deploy force it to come out the way I want.
 ```
 
-## LinkedIn
+## LinkedIn carrossel
 
 ```
 100% of my code goes through AI, and I still disagree with the LinkedIn post saying a 15-year-old with Claude Code does what used to take a developer years. I've been programming for six years, and at my startup (10 months, 500+ users) I wrote about 87% of the code, close to 2 million lines, not counting tests, migrations or generated files (I counted with a script).
@@ -118,8 +118,6 @@ AI only multiplies what you already do. It makes you more productive, but it doe
 In my setup, Claude Code writes the code with a few dozen skills I made, and checks force it to come out the way I want. Thousands of lint and Stylelint rules block what breaks the standard, tens of thousands of unit tests run in a hook before every push, and after each deploy a sanity check simulates a real user.
 ```
 
-## LinkedIn comentário
-
 ```
 Karpathy coined "vibe coding" in February 2025, and in the same tweet he said it's "not too bad for throwaway weekend projects". Some people are using it to store customer data.
 
@@ -129,8 +127,6 @@ https://joaopster.com/pt/blog/ia-nao-transforma-ninguem-em-dev/?utm_source=linke
 In Spanish
 https://joaopster.com/es/blog/la-ia-no-convierte-a-nadie-en-desarrollador/?utm_source=linkedin
 ```
-
-## LinkedIn documento
 
 ```
 AI doesn't turn anyone into a developer
@@ -145,8 +141,6 @@ Nos slides tem os apps do Lovable que vazaram dados por RLS (as regras de qual u
 
 #programação #claudecode #segurançadainformação
 ```
-
-## Instagram alt
 
 ```
 Capa com a foto do João Pster e o título do post, "A IA não transforma ninguém em desenvolvedor"

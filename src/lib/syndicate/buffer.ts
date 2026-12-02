@@ -3,7 +3,7 @@
 // Each post is scheduled with createPost (mode customScheduled, dueAt) at the slot schedule.ts gives it. What the
 // channel already has comes from bufferHistory, which index.ts matches by text so nothing is scheduled twice.
 import { env, request, type Outcome } from './outcome.ts';
-import { SITE, withUtm, type InstagramTexts, type LinkedinTexts, type Post } from './post.ts';
+import { carouselPdfName, instagramSlidePath, SITE, withUtm, type InstagramTexts, type LinkedinPiece, type Post } from './post.ts';
 
 const API = 'https://api.buffer.com';
 const X_MAX = 280;
@@ -109,11 +109,12 @@ export function linkedinText(post: Post, text: string): string {
   return full;
 }
 
-export const carouselUrl = (post: Post): string => `${SITE}/syndication/${post.key}/carousel-en.pdf`;
+/** LinkedIn carousel PDF number `n` (1-based), which syndicate:build copies from republish/<key>/. */
+export const carouselUrl = (post: Post, n: number): string => `${SITE}/syndication/${post.key}/${carouselPdfName(n)}`;
 
-/** Slide `index` (0-based) of the Instagram carousel, which syndicate:build copies from republish/<key>/carousel-pt/. */
-export const instagramSlideUrl = (post: Post, index: number): string =>
-  `${SITE}/syndication/${post.key}/instagram/${String(index + 1).padStart(2, '0')}.png`;
+/** Slide `slide` (1-based) of Instagram carousel `n`, which syndicate:build copies from republish/<key>/carousel-pt(-N)/. */
+export const instagramSlideUrl = (post: Post, n: number, slide: number): string =>
+  `${SITE}/syndication/${post.key}/${instagramSlidePath(n, slide)}`;
 
 /** Buffer fetches every file at publish time, so each must already be public on the site. */
 async function assertPublic(post: Post, urls: readonly string[]): Promise<void> {
@@ -225,31 +226,32 @@ function checkLinkedinComment(post: Post, comment: string): void {
   }
 }
 
-export async function scheduleLinkedin(post: Post, linkedin: LinkedinTexts, dueAt: Date, dryRun: boolean): Promise<Outcome> {
-  const { documentTitle, comment: firstComment } = linkedin;
-  const text = linkedinText(post, linkedin.text);
-  checkLinkedinComment(post, firstComment);
-  if (documentTitle !== undefined) await assertPublic(post, [carouselUrl(post)]);
+/** A LinkedIn post: a carousel (PDF document) or a text only, each with the link on the last line and an optional first comment. */
+export async function scheduleLinkedin(post: Post, piece: LinkedinPiece, dueAt: Date, dryRun: boolean): Promise<Outcome> {
+  const { comment: firstComment } = piece;
+  const text = linkedinText(post, piece.text);
+  if (firstComment !== undefined) checkLinkedinComment(post, firstComment);
+  const document =
+    piece.kind === 'carousel' ? { url: carouselUrl(post, piece.n), title: piece.documentTitle } : undefined;
+  if (document) await assertPublic(post, [document.url]);
   if (dryRun) {
-    const doc = documentTitle === undefined ? 'no document' : `document "${documentTitle}" ${carouselUrl(post)}`;
-    return { kind: 'dry-run', preview: `due ${dueAt.toISOString()}, ${text.length} chars, ${doc}\n${text}\nfirst comment:\n${firstComment}` };
+    const doc = document ? `document "${document.title}" ${document.url}` : 'text only';
+    const comment = firstComment === undefined ? 'no first comment' : `first comment:\n${firstComment}`;
+    return { kind: 'dry-run', preview: `due ${dueAt.toISOString()}, ${text.length} chars, ${doc}\n${text}\n${comment}` };
   }
   return schedule({
     service: 'linkedin',
     text,
     dueAt,
-    metadata: { linkedin: { firstComment } },
-    assets:
-      documentTitle === undefined
-        ? []
-        : [{ document: { url: carouselUrl(post), thumbnailUrl: post.versions.en.ogImage, title: documentTitle } }],
+    metadata: firstComment === undefined ? undefined : { linkedin: { firstComment } },
+    assets: document ? [{ document: { url: document.url, thumbnailUrl: post.versions.en.ogImage, title: document.title } }] : [],
   });
 }
 
 /** The Instagram carousel: the PT slides with their alt text, and the caption. */
 export async function scheduleInstagram(post: Post, instagram: InstagramTexts, dueAt: Date, dryRun: boolean): Promise<Outcome> {
   const text = instagramCaption(post, instagram.caption);
-  const slides = instagram.alts.map((altText, i) => ({ url: instagramSlideUrl(post, i), altText }));
+  const slides = instagram.alts.map((altText, i) => ({ url: instagramSlideUrl(post, instagram.n, i + 1), altText }));
   await assertPublic(post, slides.map((s) => s.url));
   if (dryRun) {
     return { kind: 'dry-run', preview: `due ${dueAt.toISOString()}, ${slides.length} slides, ${text.length} chars\n${text}` };

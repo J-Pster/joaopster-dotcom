@@ -13,7 +13,7 @@
 // cookie), BLUESKY_HANDLE, BLUESKY_APP_PASSWORD (an app password from Bluesky settings, never the account password),
 // BUFFER_API_KEY (https://publish.buffer.com/settings/api), and on the Worker GITHUB_SYNDICATION_TOKEN (a fine-grained
 // token with Issues read and write on this repository) for the issues.
-import { blueskyHistory, blueskyText, publishBluesky } from './bluesky.ts';
+import { blueskyHistory, blueskyTexts, publishBluesky } from './bluesky.ts';
 import {
   bufferHistory,
   instagramCaption,
@@ -28,16 +28,12 @@ import {
 import { devtoHistory, publishDevto } from './devto.ts';
 import { announcedIssue, notify, type CalendarLine, type Notifier } from './notice.ts';
 import type { Outcome } from './outcome.ts';
-import { notLive, readPost, readSyndication, type Post, type Source, type Syndication } from './post.ts';
+import { notLive, readPost, readSyndication, withoutLinks, type Post, type ShortLang, type ShortTexts, type Source, type Syndication } from './post.ts';
 import { formatBrt, plan, POLICY, type Channel, type Piece } from './schedule.ts';
 import { publishTabnews, tabnewsBody, tabnewsHistory } from './tabnews.ts';
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
-/** Pieces of the same blog post on X or Bluesky go out on different days, each with its own time in the feed. */
-const SAME_POST_GAP_MS = DAY_MS;
-/** The X Article comes 96h after the first X post, as before the scheduler. */
-const X_ARTICLE_AFTER_MS = 96 * HOUR_MS;
 // Only posts from the last 30 days are planned. Each platform is checked through its recent-items listing
 // (the last 100 posts, contents or issues), which keeps every post of that window well inside it.
 const WINDOW_MS = 30 * DAY_MS;
@@ -54,35 +50,50 @@ type Sent = { readonly text: string; readonly at: Date };
 interface History {
   readonly devto?: readonly Dated[];
   readonly tabnews?: readonly Dated[];
-  readonly bluesky?: readonly Dated[];
+  readonly bluesky?: readonly Sent[];
   readonly buffer?: { readonly x: readonly Sent[]; readonly linkedin: readonly Sent[] };
   /** Read on its own, so an Instagram channel missing in Buffer never takes X and LinkedIn out of the run. */
   readonly instagram?: readonly Sent[];
 }
 
 /** One piece of a post: where it goes, how to tell it already went out, and how to send it (none when manual). */
-interface Job {
+export interface Job {
   readonly piece: Piece;
   readonly label: string;
   readonly find: (history: History) => Date | undefined;
   readonly run?: (at: Date) => Promise<Outcome>;
 }
 
-const byUrl = (items: readonly Dated[] | undefined, url: string): Date | undefined => items?.find((i) => i.url === url)?.at;
-// Once a post goes out, Buffer keeps X's text, where every link became a t.co link, so links are left out
-// of the match. Two X posts of the same blog post are never identical (post.ts), so the rest tells them apart.
-const withoutLinks = (text: string): string => text.replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim();
+// English posts lived under /en/blog/ before they moved to /blog/, and articles published then keep that URL
+// (Dev.to's canonical_url), so both spell the same post. Missing it republished a post on Dev.to on 2026-12-02.
+const LEGACY_EN = /^https:\/\/joaopster\.com\/en\//;
+const samePost = (url: string): string => url.replace(LEGACY_EN, 'https://joaopster.com/');
+const byUrl = (items: readonly Dated[] | undefined, url: string): Date | undefined =>
+  items?.find((i) => i.url !== null && samePost(i.url) === samePost(url))?.at;
+// Pieces are matched by their text without links (post.ts): no two pieces of a blog post on a channel start alike.
 const byText = (items: readonly { text: string; at: Date }[] | undefined, text: string): Date | undefined =>
   items?.find((i) => withoutLinks(i.text) === withoutLinks(text))?.at;
 
-function jobsFor(post: Post, texts: Syndication, dryRun: boolean): Job[] {
+/** Short post 1, thread 1, short post 2, thread 2...: the order the pieces of a channel and language go out. */
+function sequence(texts: ShortTexts): ({ kind: 'post'; text: string; n: number } | { kind: 'thread'; posts: readonly string[]; n: number })[] {
+  const order: ReturnType<typeof sequence> = [];
+  for (let i = 0; i < Math.max(texts.posts.length, texts.threads.length); i++) {
+    if (i < texts.posts.length) order.push({ kind: 'post', text: texts.posts[i], n: i + 1 });
+    if (i < texts.threads.length) order.push({ kind: 'thread', posts: texts.threads[i], n: i + 1 });
+  }
+  return order;
+}
+
+export function jobsFor(post: Post, texts: Syndication, dryRun: boolean): Job[] {
   const id = (name: string): string => `${post.key}:${name}`;
   const jobs: Job[] = [];
-  /** Appends a piece that waits SAME_POST_GAP_MS after the previous piece of this post on the channel. */
-  const chained = (channel: Channel, name: string, rest: Omit<Job, 'piece' | 'label'>): void => {
+  /** Appends a piece that waits the channel's postGapMs after the previous piece of this post on the channel. */
+  const chained = (channel: Channel, name: string, rest: Omit<Job, 'piece' | 'label'>): Job => {
     const previous = [...jobs].reverse().find((j) => j.piece.channel === channel);
-    const after = previous && { id: previous.piece.id, gapMs: SAME_POST_GAP_MS };
-    jobs.push({ piece: { id: id(name), channel, after }, label: name, ...rest });
+    const after = previous && { id: previous.piece.id, gapMs: POLICY[channel].postGapMs };
+    const job: Job = { piece: { id: id(name), channel, after }, label: name, ...rest };
+    jobs.push(job);
+    return job;
   };
   const { devto, tabnews, bluesky, x, linkedin, instagram } = texts;
   const { pt, en } = post.versions;
@@ -91,44 +102,46 @@ function jobsFor(post: Post, texts: Syndication, dryRun: boolean): Job[] {
     tabnewsBody(post, tabnews.body); // checks the length now, not on the day of its slot
     chained('tabnews', 'TabNews', { find: (h) => byUrl(h.tabnews, pt.url), run: () => publishTabnews(post, tabnews.body, dryRun) });
   }
-  for (const lang of ['en', 'pt'] as const) {
-    const text = bluesky[lang];
-    if (text === undefined) continue;
-    blueskyText(post, lang, text); // checks the length now, not on the day of its slot
-    const url = post.versions[lang].url;
-    chained('bluesky', `Bluesky ${lang.toUpperCase()}`, { find: (h) => byUrl(h.bluesky, url), run: () => publishBluesky(post, lang, text, dryRun) });
-  }
-  for (const lang of ['en', 'pt'] as const) {
+  const languages: readonly ShortLang[] = ['en', 'pt'];
+  for (const lang of languages) {
     const name = lang.toUpperCase();
-    const { posts = [], thread } = x[lang] ?? {};
-    // First link post, then the thread, then the other link posts: each on its own day.
-    const order: ({ kind: 'post'; text: string; n: number } | { kind: 'thread'; texts: readonly string[] })[] = posts.map((text, i) => ({ kind: 'post', text, n: i + 1 }));
-    if (thread) order.splice(Math.min(1, order.length), 0, { kind: 'thread', texts: thread });
-    for (const item of order) {
-      if (item.kind === 'post') {
-        const full = xPostText(post, lang, item.text);
-        chained('x', `X ${name} post ${item.n}`, { find: (h) => byText(h.buffer?.x, full), run: (at) => scheduleXPost(post, lang, item.text, at, dryRun) });
-      } else {
-        const first = xThreadTexts(post, lang, item.texts)[0];
-        chained('x', `X Fio ${name}`, { find: (h) => byText(h.buffer?.x, first), run: (at) => scheduleXThread(post, lang, item.texts, at, dryRun) });
-      }
+    for (const item of sequence(bluesky[lang])) {
+      const posts = item.kind === 'post' ? [item.text] : item.posts;
+      const { texts: full } = blueskyTexts(post, lang, posts); // checks every length now, not on the day of its slot
+      const label = item.kind === 'post' ? `Bluesky ${name} post ${item.n}` : `Bluesky Fio ${name} ${item.n}`;
+      chained('bluesky', label, { find: (h) => byText(h.bluesky, full[0]), run: () => publishBluesky(post, lang, posts, dryRun) });
     }
   }
-  const firstX = jobs.find((j) => j.piece.channel === 'x' && j.label.startsWith('X EN'));
-  if (firstX) {
+  let firstXEn: Job | undefined;
+  for (const lang of languages) {
+    const name = lang.toUpperCase();
+    for (const item of sequence(x[lang])) {
+      let job: Job;
+      if (item.kind === 'post') {
+        const full = xPostText(post, lang, item.text);
+        job = chained('x', `X ${name} post ${item.n}`, { find: (h) => byText(h.buffer?.x, full), run: (at) => scheduleXPost(post, lang, item.text, at, dryRun) });
+      } else {
+        const [first] = xThreadTexts(post, lang, item.posts);
+        job = chained('x', `X Fio ${name} ${item.n}`, { find: (h) => byText(h.buffer?.x, first), run: (at) => scheduleXThread(post, lang, item.posts, at, dryRun) });
+      }
+      if (lang === 'en') firstXEn ??= job;
+    }
+  }
+  if (firstXEn) {
     jobs.push({
-      piece: { id: id('X Article'), channel: 'x-article', after: { id: firstX.piece.id, gapMs: X_ARTICLE_AFTER_MS } },
+      piece: { id: id('X Article'), channel: 'x-article', after: { id: firstXEn.piece.id, gapMs: POLICY['x-article'].postGapMs } },
       label: 'X Article (by hand)',
       find: () => undefined,
     });
   }
-  if (linkedin) {
-    const full = linkedinText(post, linkedin.text);
-    chained('linkedin', 'LinkedIn', { find: (h) => byText(h.buffer?.linkedin, full), run: (at) => scheduleLinkedin(post, linkedin, at, dryRun) });
+  for (const piece of linkedin) {
+    const full = linkedinText(post, piece.text);
+    const label = piece.kind === 'carousel' ? `LinkedIn carrossel ${piece.n}` : `LinkedIn texto ${piece.n}`;
+    chained('linkedin', label, { find: (h) => byText(h.buffer?.linkedin, full), run: (at) => scheduleLinkedin(post, piece, at, dryRun) });
   }
-  if (instagram) {
-    const caption = instagramCaption(post, instagram.caption);
-    chained('instagram', 'Instagram', { find: (h) => byText(h.instagram, caption), run: (at) => scheduleInstagram(post, instagram, at, dryRun) });
+  for (const carousel of instagram) {
+    const caption = instagramCaption(post, carousel.caption);
+    chained('instagram', `Instagram ${carousel.n}`, { find: (h) => byText(h.instagram, caption), run: (at) => scheduleInstagram(post, carousel, at, dryRun) });
   }
   return jobs;
 }

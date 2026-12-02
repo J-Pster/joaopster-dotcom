@@ -7,9 +7,9 @@ const PUBLIC_DIR = 'public';
 const RASTER = /\.(png|jpe?g|webp|avif|gif|bmp|tiff?)$/i;
 // Fetched by browsers and the web manifest at these exact paths, so they cannot go through the image pipeline.
 const FIXED_URL_FILES = new Set(['public/apple-touch-icon.png']);
-// Instagram carousel slides that Buffer fetches at a fixed URL to publish them (scripts/syndicate/build.ts writes
+// Instagram carousel slides (instagram/ and instagram-N/ for the next carousels) that Buffer fetches at a fixed URL to publish them (scripts/syndicate/build.ts writes
 // them); no page of the site shows them, and they must stay byte for byte as rendered.
-const SYNDICATION_SLIDE = /^public\/syndication\/[^/]+\/instagram\/\d{2}\.png$/;
+const SYNDICATION_SLIDE = /^public\/syndication\/[^/]+\/instagram(-\d+)?\/\d{2}\.png$/;
 
 function* walk(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
