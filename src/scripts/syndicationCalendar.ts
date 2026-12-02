@@ -15,6 +15,7 @@ export interface CalendarLabels {
   readonly nextWeek: string;
   readonly thisWeek: string;
   readonly today: string;
+  readonly fromPost: string;
 }
 
 interface Piece {
@@ -80,9 +81,12 @@ function renderPiece({ post, piece }: Piece, lang: CalendarLang, labels: Calenda
   const head = element('div', 'cal-pop-head');
   head.append(element('span', 'cal-pop-platform', platform), element('span', 'cal-pop-status', piece.state === 'done' ? `✓ ${status}` : status));
   pop.append(head, element('p', 'cal-pop-when', `${formats.full.format(at)} ${ZONE_LABEL}`));
-  const title = element('a', 'cal-pop-post', post.titles[lang]);
+  // The title is the blog post the piece comes from, never the piece's own text, so it says so and links there.
+  const from = element('div', 'cal-pop-from');
+  const title = element('a', 'cal-pop-post', `${post.titles[lang]} →`);
   title.href = post.paths[lang];
-  pop.append(title);
+  from.append(element('span', 'cal-pop-label', labels.fromPost), title);
+  pop.append(from);
   if (piece.link) {
     const link = element('a', 'cal-pop-link', `${labels.viewOn} ${platform} ↗`);
     link.href = piece.link;

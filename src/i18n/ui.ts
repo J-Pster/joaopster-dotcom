@@ -251,6 +251,7 @@ export const ui = {
     'calendar.nextWeek': 'Próxima semana',
     'calendar.thisWeek': 'Esta semana',
     'calendar.today': 'Hoje',
+    'calendar.fromPost': 'Do post no blog',
     'calendar.emptyWeek': 'Nada nesta semana.',
     'calendar.noscript': 'A agenda precisa de JavaScript para aparecer.',
 
@@ -520,6 +521,7 @@ export const ui = {
     'calendar.nextWeek': 'Next week',
     'calendar.thisWeek': 'This week',
     'calendar.today': 'Today',
+    'calendar.fromPost': 'From the blog post',
     'calendar.emptyWeek': 'Nothing this week.',
     'calendar.noscript': 'The schedule needs JavaScript to show.',
 
@@ -789,6 +791,7 @@ export const ui = {
     'calendar.nextWeek': 'Semana siguiente',
     'calendar.thisWeek': 'Esta semana',
     'calendar.today': 'Hoy',
+    'calendar.fromPost': 'Del post en el blog',
     'calendar.emptyWeek': 'Nada esta semana.',
     'calendar.noscript': 'La agenda necesita JavaScript para mostrarse.',
 
