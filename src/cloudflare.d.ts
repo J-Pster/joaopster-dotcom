@@ -38,8 +38,6 @@ interface SiteEnv {
   readonly VIEWS_SALT: string;
   readonly BUTTONDOWN_API_KEY: string;
   readonly WAKATIME_ACCESS_TOKEN: string;
-  /** Fine-grained GitHub token, Actions read and write on this repository only, for the syndication cron. */
-  readonly GITHUB_DISPATCH_TOKEN: string;
 }
 
 // What @astrojs/cloudflare/handler's types refer to (src/worker.ts).

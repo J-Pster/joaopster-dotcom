@@ -20,7 +20,7 @@
     "courses:publish": "tsx scripts/courses/publish.ts",
     "carousel": "tsx scripts/carousel/render.ts",
     "syndicate:build": "node scripts/syndicate/build.ts",
-    "syndicate:test": "node --test \"scripts/syndicate/*.test.ts\"",
+    "syndicate:test": "node --test \"src/lib/syndicate/*.test.ts\"",
     "syndicate:x-article": "tsx scripts/syndicate/x-article.ts",
     "check:public-images": "node scripts/checks/public-images.mjs",
     "check:astro-props": "node scripts/checks/astro-props.mjs"

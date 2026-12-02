@@ -2,7 +2,7 @@
 
 One file per post, `syndication/<key>.md`, where `<key>` is the post's file name in `src/content/blog/<lang>/`.
 **Committing it is the go-ahead to publish.** Once the post is live in every language (and for the 30 days after its
-pubDate), the hourly GitHub Action (`.github/workflows/syndicate.yml`, script in `scripts/syndicate/`) publishes it on
+pubDate), the site Worker's hourly cron trigger (`src/worker.ts`, code in `src/lib/syndicate/`) publishes it on
 the platforms the file names, checks each platform first so it never posts twice, and opens one issue with the
 post's calendar, the X Article slot and the Hacker News link.
 
@@ -35,7 +35,9 @@ done for the post: a piece João deletes in Buffer is never recreated.
 4. `npm run syndicate:build -- <key>` writes this folder's file from the approved texts and copies the LinkedIn
    carousel to `public/syndication/<key>/carousel-en.pdf`. Then `npm run syndicate -- --dry-run <key>` shows
    exactly what goes out.
-5. Commit both, push and deploy (Buffer fetches the PDF from the site). The next hourly run publishes.
+5. Commit both and deploy: the Worker reads the syndication files bundled into the deploy, so the texts, the PDF
+   and the slides always go live together. The next hourly run (at :17) publishes. A failed run comments on the
+   `[syndication] failed runs` issue, which emails João.
 
 ## Format
 

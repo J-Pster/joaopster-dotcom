@@ -5,7 +5,7 @@ export type Outcome =
 
 export function env(name: string): string {
   const value = process.env[name];
-  if (!value) throw new Error(`${name} is missing (put it in .env or in the GitHub repository secrets)`);
+  if (!value) throw new Error(`${name} is missing (put it in .env, or set it on the Worker with wrangler secret put)`);
   return value;
 }
 

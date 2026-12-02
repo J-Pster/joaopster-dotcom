@@ -12,8 +12,9 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { topicColor, topicLabel, topicTint, type TopicId } from '../../src/lib/blog/topics.ts';
 import { renderOgImage, X_ARTICLE_SIZE } from '../../src/lib/og/renderOgImage.ts';
-import { englishBody } from './devto.ts';
-import { readPost, type Post } from './post.ts';
+import { englishBody } from '../../src/lib/syndicate/devto.ts';
+import { readPost, type Post } from '../../src/lib/syndicate/post.ts';
+import { fileSource } from './fileSource.ts';
 
 const WORDS_PER_MINUTE = 200;
 
@@ -46,7 +47,7 @@ async function revisedBody(file: string): Promise<string> {
 
 const key = process.argv[2];
 if (!key) throw new Error('usage: npm run syndicate:x-article -- <key>');
-const blog = await readPost(key);
+const blog = await readPost(fileSource, key);
 const revised = process.argv[3];
 const post: Post = revised === undefined ? blog : { ...blog, versions: { ...blog.versions, en: { ...blog.versions.en, body: await revisedBody(revised) } } };
 const dir = join(process.cwd(), 'republish', key);

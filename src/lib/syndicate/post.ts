@@ -19,8 +19,6 @@
 //                          public/syndication/<key>/instagram/01.png, 02.png...
 //
 // `npm run syndicate:build -- <key>` writes this file from the texts João approved in republish/<key>/.
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
 
 export const SITE = 'https://joaopster.com';
 export const LANGS = ['pt', 'en', 'es'] as const;
@@ -70,8 +68,18 @@ export interface XTexts {
   readonly thread?: readonly string[];
 }
 
-const BLOG_DIR = join(process.cwd(), 'src', 'content', 'blog');
-export const SYNDICATION_DIR = join(process.cwd(), 'syndication');
+/**
+ * Where the publisher reads the files from: the disk for the CLI (scripts/syndicate/fileSource.ts), the files
+ * bundled into the Worker at build time for the hourly cron (bundledSource.ts).
+ */
+export interface Source {
+  /** The keys of every syndication/<key>.md, README.md excluded. */
+  keys(): Promise<string[]>;
+  /** syndication/<key>.md, or undefined when the post has none (not opted in). */
+  syndication(key: string): Promise<string | undefined>;
+  /** src/content/blog/<lang>/<key>.md. */
+  blogPost(lang: Lang, key: string): Promise<string>;
+}
 
 /** Reads `key: 'value'`, `key: "value"` or `key: value` from the frontmatter, or undefined when absent. */
 function frontmatterValue(frontmatter: string, key: string): string | undefined {
@@ -89,10 +97,10 @@ function required(frontmatter: string, key: string, file: string): string {
   return value;
 }
 
-async function readVersion(key: string, lang: Lang): Promise<PostVersion & { pubDate: Date }> {
-  const file = join(BLOG_DIR, lang, `${key}.md`);
-  const source = await readFile(file, 'utf8');
-  const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
+async function readVersion(source: Source, key: string, lang: Lang): Promise<PostVersion & { pubDate: Date }> {
+  const file = `src/content/blog/${lang}/${key}.md`;
+  const text = await source.blogPost(lang, key);
+  const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
   if (!match) throw new Error(`${file}: no frontmatter`);
   const [, frontmatter, body] = match;
   const slug = frontmatterValue(frontmatter, 'slug') ?? key;
@@ -109,8 +117,8 @@ async function readVersion(key: string, lang: Lang): Promise<PostVersion & { pub
   };
 }
 
-export async function readPost(key: string): Promise<Post> {
-  const [pt, en, es] = await Promise.all(LANGS.map((lang) => readVersion(key, lang)));
+export async function readPost(source: Source, key: string): Promise<Post> {
+  const [pt, en, es] = await Promise.all(LANGS.map((lang) => readVersion(source, key, lang)));
   return { key, pubDate: pt.pubDate, versions: { pt, en, es } };
 }
 
@@ -165,14 +173,11 @@ function parseTags(raw: string, file: string): readonly string[] {
 }
 
 /** The approved texts for the post, or undefined when the post has no syndication file (not opted in). */
-export async function readSyndication(key: string): Promise<Syndication | undefined> {
-  const file = join(SYNDICATION_DIR, `${key}.md`);
-  const source = await readFile(file, 'utf8').catch((error: NodeJS.ErrnoException) => {
-    if (error.code === 'ENOENT') return undefined;
-    throw error;
-  });
-  if (source === undefined) return undefined;
-  const sections = fencedSections(source, file);
+export async function readSyndication(source: Source, key: string): Promise<Syndication | undefined> {
+  const file = `syndication/${key}.md`;
+  const text = await source.syndication(key);
+  if (text === undefined) return undefined;
+  const sections = fencedSections(text, file);
   const one = (section: (typeof SINGLE)[number]): string | undefined => sections.get(section)?.[0];
   const thread = (section: 'X Fio PT' | 'X Fio EN'): readonly string[] | undefined => {
     const posts = sections.get(section);
