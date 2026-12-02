@@ -7,6 +7,9 @@ const PUBLIC_DIR = 'public';
 const RASTER = /\.(png|jpe?g|webp|avif|gif|bmp|tiff?)$/i;
 // Fetched by browsers and the web manifest at these exact paths, so they cannot go through the image pipeline.
 const FIXED_URL_FILES = new Set(['public/apple-touch-icon.png']);
+// Instagram carousel slides that Buffer fetches at a fixed URL to publish them (scripts/syndicate/build.ts writes
+// them); no page of the site shows them, and they must stay byte for byte as rendered.
+const SYNDICATION_SLIDE = /^public\/syndication\/[^/]+\/instagram\/\d{2}\.png$/;
 
 function* walk(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -16,7 +19,9 @@ function* walk(dir) {
   }
 }
 
-const offenders = [...walk(PUBLIC_DIR)].filter((path) => RASTER.test(path) && !FIXED_URL_FILES.has(path));
+const offenders = [...walk(PUBLIC_DIR)].filter(
+  (path) => RASTER.test(path) && !FIXED_URL_FILES.has(path) && !SYNDICATION_SLIDE.test(path),
+);
 
 if (offenders.length > 0) {
   console.error('public-images: raster images in public/ skip the Astro image pipeline:');

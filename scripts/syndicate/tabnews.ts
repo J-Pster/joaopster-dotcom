@@ -19,6 +19,16 @@ export function tabnewsBody(post: Post, summary: string): string {
   return body;
 }
 
+/** What João already published on TabNews: when, and its source_url. */
+export async function tabnewsHistory(): Promise<{ at: Date; url: string | null }[]> {
+  const headers = { Cookie: `session_id=${env('TABNEWS_SESSION_ID')}` };
+  const { username } = (await (await request('TabNews', `${API}/user`, { headers })).json()) as { username: string };
+  const mine = (await (
+    await request('TabNews', `${API}/contents/${username}?strategy=new&per_page=100&with_children=false`, { headers })
+  ).json()) as { source_url: string | null; published_at: string | null }[];
+  return mine.flatMap((c) => (c.published_at ? [{ at: new Date(c.published_at), url: c.source_url }] : []));
+}
+
 export async function publishTabnews(post: Post, summary: string, dryRun: boolean): Promise<Outcome> {
   const { pt } = post.versions;
   const body = tabnewsBody(post, summary);
