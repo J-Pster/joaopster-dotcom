@@ -1,6 +1,3 @@
 # Correções do João
 
-Toda frase que o João reescreve, rejeita ou pede pra mudar num rascunho vira uma linha aqui. As skills leem as últimas 20 antes de escrever. Três correções do mesmo tipo viram regra no catálogo do `writing-rules`.
-
-| data | onde | versão da IA | versão do João | por quê |
-|---|---|---|---|---|
+Aposentado em 2026-12-01. As correções agora ficam em `feedback/`, um arquivo por superfície (carrossel, post do blog, LinkedIn, Instagram, X, posts curtos, TabNews), com antes, depois e por quê. Formato e processo em `feedback/README.md`.
