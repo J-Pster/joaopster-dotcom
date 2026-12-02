@@ -3,6 +3,9 @@ name: Syndicate posts
 on:
   schedule:
     # Every hour. A post is republished once it is live in every language and has syndication/<key>.md.
+    # GitHub skips most of these hours on a quiet repository, so the site Worker's cron trigger also starts
+    # this workflow every hour through workflow_dispatch (src/lib/syndication/dispatch.ts). Two runs in the
+    # same hour are harmless: the concurrency group queues them and each reads what already went out.
     - cron: '17 * * * *'
   workflow_dispatch:
 
