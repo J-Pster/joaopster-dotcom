@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { SatoriOptions } from 'satori';
 import sharp from 'sharp';
-import { topicColor, topicLabel, topicTint } from '../../src/lib/blog/topics.ts';
+import { topicColor, topicTint } from '../../src/lib/blog/topics.ts';
 import type { Deck, Format, Lang, Slide } from './spec.ts';
 
 export const SLIDE_WIDTH = 1080;
@@ -163,7 +163,7 @@ const accentStripe = (theme: Theme) => div({ width: 72, height: 8, borderRadius:
 const titleSize = (title: string, sizes: readonly [number, number, number]) =>
 	title.length <= 32 ? sizes[0] : title.length <= 56 ? sizes[1] : sizes[2];
 
-function header(deck: Deck, theme: Theme): Node {
+function header(theme: Theme): Node {
 	const ink = theme.dark ? color.onDark : color.ink;
 	return div({ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }, [
 		div({ display: 'flex', alignItems: 'center', gap: 14 }, [
@@ -180,20 +180,6 @@ function header(deck: Deck, theme: Theme): Node {
 			div({ fontSize: 30, color: theme.dark ? color.onDarkSoft : color.muted }, '/'),
 			div({ fontSize: 30, fontWeight: 500, color: theme.dark ? color.onDarkSoft : color.body }, 'blog'),
 		]),
-		div(
-			{
-				display: 'flex',
-				alignItems: 'center',
-				gap: 10,
-				padding: '6px 18px',
-				borderRadius: 9999,
-				background: theme.dark ? color.surfaceDarkElevated : theme.tint,
-				color: ink,
-				fontSize: 30,
-				fontWeight: 500,
-			},
-			[div({ width: 12, height: 12, borderRadius: 9999, background: theme.accent }), topicLabel(deck.topic, deck.lang)],
-		),
 	]);
 }
 
@@ -531,7 +517,7 @@ function body(slide: Slide, lang: Lang, theme: Theme, assets: Assets): Node {
 						boxShadow: '0 12px 32px rgba(0, 0, 0, 0.12)',
 					}),
 					display(slide.title, titleSize(slide.title, [88, 76, 64]), theme),
-					prose(slide.body, 44, theme),
+					...(slide.body === undefined ? [] : [prose(slide.body, 44, theme)]),
 					div(
 						{
 							display: 'flex',
@@ -576,7 +562,7 @@ export function slideNode(deck: Deck, index: number, assets: Assets): Node {
 				height: height - padY * 2,
 				margin: `${padY}px ${PAD_X}px`,
 			},
-			[header(deck, theme), body(slide, deck.lang, theme, assets), footer(deck, index, theme, assets.photo)],
+			[header(theme), body(slide, deck.lang, theme, assets), footer(deck, index, theme, assets.photo)],
 		),
 	);
 }
