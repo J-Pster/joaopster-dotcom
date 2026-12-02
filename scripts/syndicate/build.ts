@@ -80,8 +80,11 @@ function required(blocks: Map<string, string[]>, heading: string, file: string):
  * with the prefix is a typo that would silently drop a piece, so it fails loud.
  */
 function numbered(blocks: Map<string, string[]>, prefix: string, file: string): number[] {
-  const numbers = [...blocks.keys()]
-    .filter((path) => !path.includes(' / ') && path.startsWith(`${prefix} `))
+  // A "## Carrossel 1" holds its blocks under "### Post" and the like, so only its "Carrossel 1 / Post" paths exist:
+  // the number comes from the "##" part of every path, once each.
+  const headings = new Set([...blocks.keys()].map((path) => path.split(' / ')[0]));
+  const numbers = [...headings]
+    .filter((path) => path.startsWith(`${prefix} `))
     .map((path) => {
       const n = path.slice(prefix.length + 1);
       if (!/^[1-9]\d*$/.test(n)) throw new Error(`${file}: "## ${path}" must be "## ${prefix} <number>"`);

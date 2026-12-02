@@ -66,42 +66,14 @@ Em março de 2025 o Dario Amodei [disse](https://www.cfr.org/event/ceo-speaker-s
 Primeiro, aprender a aprender, e o Fabio Akita tem [um vídeo de 2020 sobre isso](https://www.youtube.com/watch?v=oUPaJxk6TZ0) que eu recomendo. Depois, a base, como a internet funciona, o que acontece entre o navegador e o servidor, e escrever muito código, porque é escrevendo que você entende o que a IA tá te entregando. E aí, bem mais cedo do que a gente aprendia antes, as coisas de sênior, arquitetura, infraestrutura, design patterns e modelagem de software, que no [outro vídeo do Akita](https://www.youtube.com/watch?v=SmYQcaP1Jgw) é representar o mundo real no código.
 ~~~~~
 
-## Bluesky EN
-
-```
-In 2025 a researcher found 170 Lovable apps leaking data through misconfigured row-level security. The leaked data was emails, payment data and API keys (CVE-2025-48757). 100% of my code goes through AI. It makes me faster, but it won't make anyone a dev.
-```
-
-## Bluesky Fio EN
-
-```
-A LinkedIn post said a 15-year-old with Claude Code does what used to take a developer years. I've programmed for 6 years and wrote close to 2M lines at my startup with AI (script count, no tests or generated files), and I disagree, because writing code was never the hard part.
-```
-
-```
-Supabase security depends on RLS (Row Level Security, which user reads which row). Without it, the frontend's public key reads the whole database. Wiz found Moltbook, whose founder said he wrote no code, leaking ~1.5M tokens that way in 2026.
-```
-
-```
-Another example of thinking a 15-year-old with Claude Code can do it all is picking Firestore as your main database because "it's faster to get started". Main databases need relations, and Firestore is a document database that doesn't handle them well (personal experience).
-```
-
-```
-In Anthropic's January 2026 study, 52 engineers learned a new library. Those who let AI write the code scored 17% lower on a comprehension quiz than those who coded by hand, with the biggest gap in debugging.
-```
-
-```
-AI only multiplies what you already do. A good dev with AI keeps writing good code, a bad one keeps writing bad code, and both just ship more of it.
-```
-
-```
-In my setup, Claude Code writes the code with a few dozen skills I made, and thousands of lint rules, tens of thousands of unit tests and a sanity check after every deploy force it to come out the way I want.
-```
-
 ## X EN
 
 ```
 In 2025 a researcher found 170 Lovable apps leaking data through misconfigured row-level security. The leaked data was emails, payment data and API keys (CVE-2025-48757). 100% of my code goes through AI. It makes me faster, but it won't make anyone a dev.
+```
+
+```
+Hiring of 22 to 25 year olds in the jobs most exposed to AI fell well below trend in a Stanford study, but its authors can't say AI is the cause. I don't think the dev career is over, a junior just has to learn the senior stuff earlier.
 ```
 
 ## X Fio EN
@@ -130,6 +102,86 @@ AI only multiplies what you already do. A good dev with AI keeps writing good co
 In my setup, Claude Code writes the code with a few dozen skills I made, and thousands of lint rules, tens of thousands of unit tests and a sanity check after every deploy force it to come out the way I want.
 ```
 
+## X Fio EN
+
+```
+Early on I knew unit testing but not integration testing, and I was arrogant enough to ask AI to write the integration tests without understanding how they worked. It broke, I asked AI to fix it, it broke again, and I had no idea why.
+```
+
+```
+All I had to do was learn it first and ask later. Using AI as a crutch means asking for everything ready-made, with no patience or discipline to learn before doing, and moving on without understanding anything.
+```
+
+```
+Juniors have to keep writing code, lots of it, because writing it is how you understand what the AI is handing you. Skip that and the next test it breaks will look as mysterious as mine did.
+```
+
+```
+These days I do it in the other order. I use AI to explain what I don't know before I ask it to build, and I even use it to make the courses I study with. AI teaches well, if you ask it to teach you.
+```
+
+```
+Asking before learning is what put me in that loop of broken tests, and AI can only build well for someone who understood the concept first. My rule now is to learn it, then ask.
+```
+
+## Bluesky EN
+
+```
+In 2025 a researcher found 170 Lovable apps leaking data through misconfigured row-level security. The leaked data was emails, payment data and API keys (CVE-2025-48757). 100% of my code goes through AI. It makes me faster, but it won't make anyone a dev.
+```
+
+```
+Hiring of 22 to 25 year olds in the jobs most exposed to AI fell well below trend in a Stanford study, but its authors can't say AI is the cause. I don't think the dev career is over, a junior just has to learn the senior stuff earlier.
+```
+
+## Bluesky Fio EN
+
+```
+A LinkedIn post said a 15-year-old with Claude Code does what used to take a developer years. I've programmed for 6 years and wrote close to 2M lines at my startup with AI (script count, no tests or generated files), and I disagree, because writing code was never the hard part.
+```
+
+```
+Supabase security depends on RLS (Row Level Security, which user reads which row). Without it, the frontend's public key reads the whole database. Wiz found Moltbook, whose founder said he wrote no code, leaking ~1.5M tokens that way in 2026.
+```
+
+```
+Another example of thinking a 15-year-old with Claude Code can do it all is picking Firestore as your main database because "it's faster to get started". Main databases need relations, and Firestore is a document database that doesn't handle them well (personal experience).
+```
+
+```
+In Anthropic's January 2026 study, 52 engineers learned a new library. Those who let AI write the code scored 17% lower on a comprehension quiz than those who coded by hand, with the biggest gap in debugging.
+```
+
+```
+AI only multiplies what you already do. A good dev with AI keeps writing good code, a bad one keeps writing bad code, and both just ship more of it.
+```
+
+```
+In my setup, Claude Code writes the code with a few dozen skills I made, and thousands of lint rules, tens of thousands of unit tests and a sanity check after every deploy force it to come out the way I want.
+```
+
+## Bluesky Fio EN
+
+```
+Early on I knew unit testing but not integration testing, and I was arrogant enough to ask AI to write the integration tests without understanding how they worked. It broke, I asked AI to fix it, it broke again, and I had no idea why.
+```
+
+```
+All I had to do was learn it first and ask later. Using AI as a crutch means asking for everything ready-made, with no patience or discipline to learn before doing, and moving on without understanding anything.
+```
+
+```
+Juniors have to keep writing code, lots of it, because writing it is how you understand what the AI is handing you. Skip that and the next test it breaks will look as mysterious as mine did.
+```
+
+```
+These days I do it in the other order. I use AI to explain what I don't know before I ask it to build, and I even use it to make the courses I study with. AI teaches well, if you ask it to teach you.
+```
+
+```
+Asking before learning is what put me in that loop of broken tests, and AI can only build well for someone who understood the concept first. My rule now is to learn it, then ask.
+```
+
 ## LinkedIn carrossel
 
 ```
@@ -156,6 +208,72 @@ https://joaopster.com/es/blog/la-ia-no-convierte-a-nadie-en-desarrollador/?utm_s
 
 ```
 AI doesn't turn anyone into a developer
+```
+
+## LinkedIn texto
+
+```
+I've found exposed keys myself while looking into SaaS products out there, and a lot of people building them call themselves developers without ever having opened the AWS console, logged into Azure or learned what GCP stands for. They use Supabase and Firebase and think they're doing infrastructure.
+
+I have nothing against Supabase. Under the hood it's Postgres, with auth, storage and a generated REST API on top, it's open source, the managed service runs on AWS and you can host it yourself. What bothers me is using it with no idea of any of that, because then you don't know there's a Postgres underneath or which part of the stack is yours to take care of.
+
+At my startup all the architecture and all the infrastructure, since day zero, were my decisions, and AI wrote the code inside them.
+```
+
+```
+Firebase is a platform, and the databases inside it are Firestore and the Realtime Database. When a developer says "database", almost everyone pictures Postgres or MySQL.
+
+In Portuguese
+https://joaopster.com/pt/blog/ia-nao-transforma-ninguem-em-dev/?utm_source=linkedin
+
+In Spanish
+https://joaopster.com/es/blog/la-ia-no-convierte-a-nadie-en-desarrollador/?utm_source=linkedin
+```
+
+## LinkedIn carrossel
+
+```
+I did a 1,500-hour bootcamp and still lacked a lot when I finished, so a course that promises to make you a developer in 7 days is a scam to me, and I've never bought one.
+
+Search for "developer course" or "build your SaaS without knowing how to code" and you'll find plenty of people selling exactly that. They exploit something every human being has, the urge to get things fast, which today, with so much cheap dopamine, is stronger than ever. It's the old "easy money, fast", now dressed up as AI.
+
+What bothers me most is that it hurts people. The seller takes their money and leaves them behind, thinking they learned something, with an insecure app online and without the foundation to see how big the problem is. Ask someone who became a "dev" in seven days what a design pattern is, or when a monolith makes more sense than microservices, and most of the time they don't know, because they never studied it. When the system grows and the problems show up, they don't even have the vocabulary to understand what's wrong.
+
+The post is in three languages, and the Portuguese and Spanish versions are in the first comment.
+```
+
+```
+Trybe, the bootcamp I did, is Brazilian, and even after it most of what I know I learned on my own, because I'm self-taught and when I want something I don't let go.
+
+In Portuguese
+https://joaopster.com/pt/blog/ia-nao-transforma-ninguem-em-dev/?utm_source=linkedin
+
+In Spanish
+https://joaopster.com/es/blog/la-ia-no-convierte-a-nadie-en-desarrollador/?utm_source=linkedin
+```
+
+```
+Why I don't buy 7-day developer courses
+```
+
+## LinkedIn texto
+
+```
+I've seen hired developers ship buggy, random, senseless AI-generated code at more than one company, so this isn't only a beginner problem.
+
+The door into programming got knocked down. You open Lovable, Bolt or Claude Code, describe what you want and a working screen comes out, great for a prototype or for validating an idea. Writing code was never the hard part, though. The hard part is software that lasts, that you can maintain, that can grow and scale, with infrastructure that doesn't go down and doesn't ruin you at the end of the month. To ask AI for the right design, you have to know what a right design looks like.
+
+I think the developer's job will stop being writing code and become defining the architecture, the infrastructure and how things have to work, and I already work like that, AI writes and I decide.
+```
+
+```
+My WakaTime is public, and the top of my site shows the total hours I've coded.
+
+In Portuguese
+https://joaopster.com/pt/blog/ia-nao-transforma-ninguem-em-dev/?utm_source=linkedin
+
+In Spanish
+https://joaopster.com/es/blog/la-ia-no-convierte-a-nadie-en-desarrollador/?utm_source=linkedin
 ```
 
 ## Instagram
@@ -202,6 +320,48 @@ Número 66% em destaque, dos devs que reclamam de código de IA "quase certo, ma
 
 ```
 Checklist do que o João estudaria se estivesse começando hoje, de aprender a aprender até modelagem de software
+```
+
+```
+Foto do João e o convite pra ler o post completo no blog joaopster.com
+```
+
+## Instagram
+
+```
+Curso que promete te transformar em dev em 7 dias é golpe pra mim, e eu falo isso depois de fazer um bootcamp de mais de 1.500 horas e ainda sentir o quanto me faltava. A IA escreve o código, mas não te dá a base pra perceber o tamanho do problema.
+
+Nos slides tem o que esses cursos prometem, o que sobra pra quem compra e como reconhecer um curso que vende atalho. O post completo tá no blog, link na bio. Salva pra consultar depois.
+
+#cursodeprogramação #carreiraemti #inteligênciaartificial
+```
+
+```
+Capa com a foto do João Pster e o título do post, "A IA não transforma ninguém em desenvolvedor"
+```
+
+```
+Duas colunas, o que um curso de 7 dias promete (dev em 7 dias, SaaS sem saber programar, resultado rápido, atalho pra anos de estudo) e com o que você fica (app inseguro no ar, sem base pra ver o problema, sensação de que aprendeu, menos dinheiro)
+```
+
+```
+Número 1.500+ em destaque, as horas do bootcamp Trybe que o João fez e mesmo assim ainda lhe faltava muito, então 7 dias é piada
+```
+
+```
+Fluxo em 4 passos de como o atalho termina num app que você não sabe julgar, da pesquisa pelo curso até não ver o problema
+```
+
+```
+Citação do João sobre a vontade de conquistar as coisas rápido, que com tanta dopamina barata tá mais forte do que nunca
+```
+
+```
+Texto sobre o golpista que engana a pessoa, pega o dinheiro dela e a deixa pra trás achando que aprendeu
+```
+
+```
+Checklist de como é um curso que vende atalho, do dev em 7 dias ao app que você não sabe julgar
 ```
 
 ```
