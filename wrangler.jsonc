@@ -1,6 +1,8 @@
 // The site Worker: prerendered pages and assets from dist/client (served before the Worker runs) plus the
 // on-demand routes (courses, API endpoints) of @astrojs/cloudflare. Secrets are set with
-// `wrangler secret put <NAME>`: VIEWS_SALT, BUTTONDOWN_API_KEY, WAKATIME_ACCESS_TOKEN, GITHUB_DISPATCH_TOKEN.
+// `wrangler secret put <NAME>`: VIEWS_SALT, BUTTONDOWN_API_KEY, WAKATIME_ACCESS_TOKEN, and for the syndication
+// publisher DEV_TO_TOKEN, TABNEWS_SESSION_ID, BLUESKY_HANDLE, BLUESKY_APP_PASSWORD, BUFFER_API_KEY and
+// GITHUB_SYNDICATION_TOKEN (fine-grained, Issues read and write on this repository only).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "joaopster-site",
@@ -19,8 +21,8 @@
   "observability": {
     "enabled": true
   },
-  // Every hour at :17 the Worker starts the syndication GitHub Action (src/lib/syndication/dispatch.ts),
-  // because GitHub's own schedule skips most hours.
+  // Every hour at :17 the Worker runs the syndication publisher (src/lib/syndicate/cron.ts). It replaced a GitHub
+  // Action whose schedule skipped most hours (2 runs in 30 hours on 2026-12-02).
   "triggers": {
     "crons": ["17 * * * *"]
   },

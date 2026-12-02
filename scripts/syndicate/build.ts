@@ -13,7 +13,8 @@
 //   instagram.md       ## Legenda, ## Alt text (one "NN: text" line per slide of carousel-pt/)
 import { copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { readPost, readSyndication, SYNDICATION_DIR, type Post } from './post.ts';
+import { readPost, readSyndication, type Post } from '../../src/lib/syndicate/post.ts';
+import { fileSource, SYNDICATION_DIR } from './fileSource.ts';
 
 const REPUBLISH_DIR = join(process.cwd(), 'republish');
 const PUBLIC_DIR = join(process.cwd(), 'public', 'syndication');
@@ -170,7 +171,7 @@ async function copyInstagramSlides(key: string, alts: readonly string[]): Promis
 
 const key = process.argv[2];
 if (!key) throw new Error('usage: npm run syndicate:build -- <key>');
-const post = await readPost(key);
+const post = await readPost(fileSource, key);
 const [x, short, linkedin, articles, instagramFile] = await Promise.all(
   ['x.md', 'short-posts.md', 'linkedin.md', 'tabnews-devto.md', 'instagram.md'].map((name) => republishFile(key, name)),
 );
@@ -193,7 +194,7 @@ await copyInstagramSlides(key, instagram.alts);
 // Parsing it back proves the publisher reads the file the same way. A file it cannot read is removed,
 // so it can never be committed and break every hourly run.
 try {
-  await readSyndication(key);
+  await readSyndication(fileSource, key);
 } catch (error) {
   await rm(file);
   throw error;
