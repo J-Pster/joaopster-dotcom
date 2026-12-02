@@ -28,7 +28,7 @@ async function gql<T>(query: string, variables: Record<string, unknown> = {}): P
 }
 
 let organization: Promise<{ organizationId: string }> | undefined;
-function bufferOrganization(): Promise<{ organizationId: string }> {
+export function bufferOrganization(): Promise<{ organizationId: string }> {
   organization ??= (async () => {
     const { account: me } = await gql<{ account: { organizations: { id: string; name: string }[] } }>(
       'query { account { organizations { id name } } }',
@@ -176,12 +176,11 @@ const NEXT_PAGE_QUERY = `query ($input: PostsInput!, $after: String) { posts(fir
 
 /**
  * What X, LinkedIn and Instagram have in Buffer from `since` on (sent, scheduled, failed or waiting for approval).
- * Every status group of every channel comes in one request, plus one for the organization: the publisher runs every
- * 15 minutes and Buffer caps an Essentials key at 9,000 requests per 30 days (developers.buffer.com/guides/api-limits).
- * A group with more than 100 posts takes one more request per page.
+ * Every status group of every channel comes in one request (a group with more than 100 posts takes one more per
+ * page): Buffer caps an Essentials key at 9,000 requests per 30 days (developers.buffer.com/guides/api-limits), and
+ * João uses the same key for other things. bufferSource.ts decides when the publisher reads it at all.
  */
-export async function bufferHistory(since: Date): Promise<Record<Service, BufferItem[]>> {
-  const { organizationId } = await bufferOrganization();
+export async function bufferHistory(since: Date, organizationId: string): Promise<Record<Service, BufferItem[]>> {
   const found: Record<Service, BufferItem[]> = { twitter: [], linkedin: [], instagram: [] };
   const take = (page: Page): void => {
     for (const { node } of page.edges ?? []) {

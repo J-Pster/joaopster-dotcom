@@ -1,5 +1,5 @@
 // Runs the publisher (src/lib/syndicate/run.ts) from João's machine. In production the site Worker runs it every
-// hour; this CLI is for the dry run before committing a syndication file, and for a run by hand.
+// 15 minutes; this CLI is for the dry run before committing a syndication file, and for a run by hand.
 //
 // Usage:
 //   npm run syndicate                        every post in syndication/
@@ -15,6 +15,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { liveBuffer } from '../../src/lib/syndicate/bufferSource.ts';
 import { buildSnapshot, CALENDAR_KEY } from '../../src/lib/syndicate/calendar.ts';
 import { syndicate, type RunMode } from '../../src/lib/syndicate/run.ts';
 import { fileSource } from './fileSource.ts';
@@ -25,7 +26,7 @@ const mode: RunMode = args.includes('--dry-run') ? 'dry-run' : args.includes('--
 if (mode === 'calendar' && named.length) throw new Error('--calendar covers every post, so it takes no post key');
 
 const now = new Date();
-const { errors, calendar } = await syndicate({ source: fileSource, keys: named.length ? named : undefined, mode, notifier: 'console', now });
+const { errors, calendar } = await syndicate({ source: fileSource, keys: named.length ? named : undefined, mode, notifier: 'console', buffer: liveBuffer, now });
 
 if (mode === 'calendar') {
   // Same rule as the cron: an incomplete calendar would show wrong data, so nothing is written.

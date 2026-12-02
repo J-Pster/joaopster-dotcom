@@ -8,6 +8,7 @@
 // channel's slots however many posts go live at once. Buffer pieces are scheduled ahead at their slot, the
 // first run after the post is live; Dev.to, TabNews and Bluesky go out on the run that reaches their slot.
 // What already went out is read from each platform first, so running it again never duplicates.
+// Buffer is the exception to reading every run: bufferSource.ts keeps its last read and asks again only when needed.
 //
 // Credentials (.env locally, `wrangler secret put` on the Worker): DEV_TO_TOKEN, TABNEWS_SESSION_ID (the browser
 // cookie), BLUESKY_HANDLE, BLUESKY_APP_PASSWORD (an app password from Bluesky settings, never the account password),
@@ -15,7 +16,6 @@
 // token with Issues read and write on this repository) for the issues.
 import { blueskyHistory, blueskyTexts, publishBluesky } from './bluesky.ts';
 import {
-  bufferHistory,
   type BufferItem,
   instagramCaption,
   linkedinText,
@@ -26,6 +26,7 @@ import {
   xPostText,
   xThreadTexts,
 } from './buffer.ts';
+import type { BufferSource } from './bufferSource.ts';
 import { devtoHistory, publishDevto } from './devto.ts';
 import type { CalendarEntry, PostCalendar } from './calendar.ts';
 import { announcedIssue, notify, type CalendarLine, type Notifier } from './notice.ts';
@@ -190,7 +191,7 @@ async function load(options: RunOptions, key: string, now: Date): Promise<Entry 
 }
 
 /** Each platform's history; one that fails is reported, and left out without stopping the others. */
-async function readHistory(entries: readonly Entry[], now: Date, fail: (line: string) => void): Promise<History> {
+async function readHistory(entries: readonly Entry[], now: Date, fail: (line: string) => void, source: BufferSource, scheduling: boolean): Promise<History> {
   const since = new Date(now.getTime() - WINDOW_MS - DAY_MS);
   const read = async <T>(name: string, load: () => Promise<T>): Promise<T | undefined> => {
     try {
@@ -209,7 +210,7 @@ async function readHistory(entries: readonly Entry[], now: Date, fail: (line: st
   };
   // X, LinkedIn and Instagram come from one Buffer request, so they are read (or missing) together.
   const loadBuffer = async () => {
-    const { twitter, linkedin, instagram } = await bufferHistory(since);
+    const { twitter, linkedin, instagram } = await source.read(since, now, scheduling);
     return { x: flagStuck(twitter), linkedin: flagStuck(linkedin), instagram: flagStuck(instagram) };
   };
   const [devto, tabnews, bluesky, fromBuffer] = await Promise.all([
@@ -265,6 +266,8 @@ export interface RunOptions {
   readonly keys?: readonly string[];
   readonly mode: RunMode;
   readonly notifier: Notifier;
+  /** Where X, LinkedIn and Instagram history comes from (bufferSource.ts): live for the CLI, kept in KV on the Worker. */
+  readonly buffer: BufferSource;
   readonly now: Date;
 }
 
@@ -319,7 +322,9 @@ export async function syndicate(options: RunOptions): Promise<RunResult> {
   if (dryRun) {
     console.log('dry run: no platform read, so the calendar assumes nothing went out yet\n');
   } else {
-    history = await readHistory(entries, now, fail);
+    // A post not announced yet still has Buffer pieces to schedule, and that needs a fresh read.
+    const scheduling = mode === 'publish' && entries.some((e) => !e.announced && e.jobs.some((j) => delivery(j) === 'buffer'));
+    history = await readHistory(entries, now, fail, options.buffer, scheduling);
   }
 
   const jobs = entries.flatMap((e) => planned(e, history).map((job) => ({ entry: e, job })));
@@ -340,6 +345,7 @@ export async function syndicate(options: RunOptions): Promise<RunResult> {
   const slots = plan({ pieces: jobs.map(({ job }) => job.piece), done, taken, now });
 
   const calendars: PostCalendar[] = [];
+  let bufferForgotten = false;
   for (const entry of entries) {
     console.log(`${entry.post.key}:`);
     const calendar: CalendarLine[] = [];
@@ -367,6 +373,12 @@ export async function syndicate(options: RunOptions): Promise<RunResult> {
         calendar.push({ at, line: `${when} · ${job.label} · ${status}` });
         publicEntries.push({ channel: job.piece.channel, at, state: was?.published ? 'done' : 'upcoming', link: was?.published ? was.link : null });
         continue;
+      }
+      // Even a failed createPost may have created something, so the kept Buffer read is dropped before the first
+      // attempt: a run that throws or is killed later still leaves the next one to read Buffer again.
+      if (d === 'buffer' && mode === 'publish' && !bufferForgotten) {
+        await options.buffer.changed();
+        bufferForgotten = true;
       }
       try {
         const outcome = await job.run(at);
