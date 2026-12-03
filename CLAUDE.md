@@ -21,6 +21,7 @@ Nunca resolva por intuição o que uma ferramenta responde com certeza. Use as f
 ## Estrutura
 
 - `src/content/blog/<lang>/*.md`: posts (`en`, `pt`, `es`); frontmatter validado por `src/content.config.ts`
+- `drafts/<slug>/`: rascunhos de posts versionados no git (seguros pra push), ignorados pelo build do Astro
 - `src/layouts/BlogPost.astro`: layout dos posts
 - `src/components/`: componentes reutilizáveis
 - `src/pages/`: roteamento (arquivo = rota)
