@@ -16,7 +16,7 @@ Decisão do João em 2026-12-01: aprender com os pedidos de alteração dele, de
 | `short-posts.md` | Bluesky e Discord (o Threads saiu em 2026-12-01) | `republish-blog-post` (passo 7) |
 | `tabnews.md` | Resumo do TabNews (o Dev.to é cópia do post, sem feedback próprio) | `republish-blog-post` (passo 5) |
 
-A revisão é uma superfície por vez, na ordem de publicação: carrossel, texto do LinkedIn, Instagram, post do X, fio do X, X Article, posts curtos (Bluesky e Discord), TabNews (pedido do João em 2026-12-01). A próxima só é escrita depois que ele aprova a atual, já lendo estes arquivos, então carrega todo ajuste anterior. Superfície já aprovada não é reescrita sozinha: se um ajuste novo se aplica a ela, a IA diz qual e pergunta.
+A revisão é uma peça por vez, sempre em inglês primeiro quando a peça tem duas línguas, e cada carrossel vem junto com o texto do post (pedido do João em 2026-12-04): carrosséis (1 EN + texto LinkedIn, 1 PT + legenda Instagram, 2 EN + texto LinkedIn, 2 PT + legenda Instagram), depois posts curtos (LinkedIn Texto 1 e 2, X/Bluesky Post 1 e 2), depois fios (X/Bluesky Fio 1 e 2, X Article + legenda) e por fim os textos longos e de comunidade (TabNews, Discord, Dev.to). A próxima só é gerada depois que ele aprova a atual, já lendo estes arquivos, então carrega todo ajuste anterior. Peça já aprovada não é reescrita sozinha: se um ajuste novo se aplica a ela, a IA diz qual e pergunta.
 
 Feedback que vale pra todo texto (não só pra uma superfície) vai na superfície onde apareceu, com a tag `geral`, e a skill de qualquer superfície lê as entradas `geral` dos outros arquivos.
 
@@ -72,6 +72,7 @@ Atualize a contagem ao registrar uma entrada. Com **3 entradas** da mesma tag, p
 | `conclusao-no-fim` | O último ou o penúltimo parágrafo de todo texto de post traz a conclusão do argumento do João, ou um reforço dele | linkedin | 1 | virou regra: `republish-blog-post/references/voice.md` (pedido explícito dele) |
 | `exemplo-amarrado-a-tese` | Cada exemplo se liga de volta à afirmação que o post contesta, em vez de ficar solto | linkedin | 1 | anotado |
 | `experiencia-propria-entre-parenteses` | Caso pessoal contado como exemplo geral, com "(experiência própria)" no fim, em vez de narrar em 1ª pessoa | linkedin | 1 | anotado |
+| `convergir-pro-blog` | Toda peça fora do blog entrega valor real mas segura parte da implementação/mecanismo pra gerar curiosidade genuína e convergir o leitor pro post | geral | 1 | virou regra: `republish-blog-post/SKILL.md` e `references/carousel.md` |
 
 ## Conflitos com as regras atuais
 
