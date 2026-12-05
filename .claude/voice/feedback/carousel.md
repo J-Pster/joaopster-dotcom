@@ -181,3 +181,12 @@ Formato e processo em `README.md`. Vale pro carrossel do LinkedIn (EN) e do Inst
 - por quê (João): "a gente está fazendo uma enumeração"; "esses dois são argumentos, eles não combinam muito bem dentro de uma enumeração"; não achou o texto ruim, só fora de lugar
 - padrão: enumeracao-sem-argumento
 - status: aplicado (o lint `voice-first-person` passou mesmo sem o item em 1ª pessoa)
+
+## 2026-12-04 · escrever-post-com-ia-sem-cara-de-ia · carrossel 1 e texto, propósito de conversão pro blog
+
+- tipo: estrutura
+- antes: carrossel 1 e texto do LinkedIn fechavam todos os loops (entrevista completa, 4 passos, hierarquia de voz inteira e checklist final), sem deixar motivo concreto pra clicar no blog
+- depois: entrega valor real (problema, estudos, virada da entrevista e armadilha de contexto) e segura de propósito a implementação completa (75 regras testadas, hooks, judge calibrado e setup do plugin), abrindo curiosidade genuína pro post antes do CTA
+- por quê (João): "os posts fora do blog tem um objetivo subto, convergir pessoas ao blog, este carrocel eu sinto que ele meio que esta vivendo sem proposuto mesmo que no fim diga do post. Ele tem que ser feito tendendo a mostrar parte do que o post diz e dar curiosidade pqra convergir a pessoa a ler o post"
+- padrão: convergir-pro-blog
+- status: aplicado; virou regra: `republish-blog-post/SKILL.md` e `references/carousel.md`; geral
