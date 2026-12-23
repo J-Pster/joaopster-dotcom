@@ -478,7 +478,7 @@ const aboutCountLabel = t('nav.itemsCount').replace('{count}', String(aboutItems
   .shell-left {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 10px;
     min-width: 0;
   }
 
@@ -527,7 +527,7 @@ const aboutCountLabel = t('nav.itemsCount').replace('{count}', String(aboutItems
   .dir-list {
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: 8px;
     list-style: none;
     margin: 0;
     padding: 0;
@@ -541,9 +541,9 @@ const aboutCountLabel = t('nav.itemsCount').replace('{count}', String(aboutItems
   .dir-link {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     height: 30px;
-    padding: 0 10px;
+    padding: 0 11px;
     border: none;
     background: transparent;
     border-radius: var(--radius-sm);
@@ -753,7 +753,7 @@ const aboutCountLabel = t('nav.itemsCount').replace('{count}', String(aboutItems
   .nav-end {
     display: flex;
     align-items: center;
-    gap: var(--space-xs);
+    gap: 10px;
     margin-left: auto;
     flex-shrink: 0;
   }
@@ -794,7 +794,7 @@ const aboutCountLabel = t('nav.itemsCount').replace('{count}', String(aboutItems
   .nav-socials {
     display: inline-flex;
     align-items: center;
-    gap: 2px;
+    gap: 4px;
   }
   .nav-icon-link {
     display: inline-flex;
@@ -816,7 +816,7 @@ const aboutCountLabel = t('nav.itemsCount').replace('{count}', String(aboutItems
     width: 1px;
     height: 16px;
     background: var(--color-control-border);
-    margin: 0 2px;
+    margin: 0 4px;
     flex-shrink: 0;
   }
 
@@ -1207,6 +1207,7 @@ const aboutCountLabel = t('nav.itemsCount').replace('{count}', String(aboutItems
   /* Tablet: drop icon duplicates (stay in footer) and divider. */
   @media (max-width: 1024px) {
     .nav-bar { padding: 0 var(--space-lg); gap: var(--space-sm); }
+    .dir-list { gap: 4px; }
     .nav-socials,
     .nav-divider { display: none; }
   }
