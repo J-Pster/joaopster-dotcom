@@ -5,7 +5,9 @@
 }
 
 :root {
-  /* Colors */
+  color-scheme: light;
+
+  /* Colors (Light / White Mode) */
   --color-primary: #000000;
   --color-primary-active: #1a1a1a;
   --color-text-link: #0d74ce;
@@ -38,6 +40,7 @@
   /* Terminal and window mockups (hero, blog panel, views info). */
   --color-terminal-bg: #0d0d0d;
   --color-terminal-text: #e0e0e0;
+  --color-terminal-highlight: #cfe7ff;
   --color-terminal-text-muted: #8a8a8a;
   --color-terminal-text-subtle: #777777;
   --color-terminal-text-faint: #555555;
@@ -54,6 +57,26 @@
   --color-text-success: #166534;
   --color-text-warning: #8f5300;
   --color-text-error: #b3322c;
+
+  /* Adaptive terminal header, popovers, and chrome */
+  --color-header-bg: rgba(255, 255, 255, 0.94);
+  --color-header-bg-scrolled: rgba(255, 255, 255, 0.84);
+  --color-header-border: #e6e8ec;
+  --color-header-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+  --color-popover-bg: #ffffff;
+  --color-popover-head: #fafafa;
+  --color-popover-border: rgba(0, 0, 0, 0.08);
+  --color-popover-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.08),
+    0 14px 32px -6px rgba(0, 0, 0, 0.1),
+    0 2px 6px rgba(0, 0, 0, 0.04);
+  --color-control-bg: #f5f6f8;
+  --color-control-hover: #eceef2;
+  --color-control-active: #e7eaef;
+  --color-control-border: #dcdee0;
+  --color-prompt: #0d74ce;
+  --color-drawer-bg: #ffffff;
+  --color-drawer-card: #fafafa;
 
   /* Spacing */
   --space-xxs: 4px;
@@ -74,6 +97,69 @@
   --radius-xl: 16px;
   --radius-xxl: 24px;
   --radius-pill: 9999px;
+}
+
+/* Cool-neutral Dark Mode surface ladder (#0e1013 -> #161a21 -> #20252f, never pure #000) */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-primary: #f3f5f8;
+  --color-primary-active: #dce1e8;
+  --color-text-link: #58b8ff;
+  --color-text-link-secondary: #7ea0ff;
+  --color-ink: #f3f5f8;
+  --color-body: #b6bcc6;
+  --color-muted: #9098a6;
+  --color-muted-soft: #4e5666;
+  --color-hairline: #222732;
+  --color-hairline-soft: #1a1e27;
+  --color-hairline-strong: #303746;
+  --color-canvas: #0e1013;
+  --color-canvas-soft: #14171c;
+  --color-surface-card: #161a21;
+  --color-surface-strong: #20252f;
+  --color-surface-dark: #13161c;
+  --color-surface-dark-elevated: #1b2029;
+  --color-on-primary: #0e1013;
+  --color-on-dark: #f3f5f8;
+  --color-on-dark-soft: #a7b0be;
+  --color-gradient-sky-light: #13253e;
+  --color-gradient-sky-mid: #1a3556;
+  --color-gradient-sky-pale: #101c2e;
+  --color-terminal-bg: #0a0c0f;
+  --color-text-link-on-tint: #7ac7ff;
+  --color-text-success: #4ade80;
+  --color-text-warning: #fbbf24;
+  --color-text-error: #f87171;
+
+  --color-header-bg: rgba(18, 21, 27, 0.94);
+  --color-header-bg-scrolled: rgba(18, 21, 27, 0.86);
+  --color-header-border: rgba(255, 255, 255, 0.09);
+  --color-header-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.45);
+  --color-popover-bg: #0a0c0f;
+  --color-popover-head: #1b2029;
+  --color-popover-border: rgba(255, 255, 255, 0.1);
+  --color-popover-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 18px 40px -8px rgba(0, 0, 0, 0.58);
+  --color-control-bg: rgba(255, 255, 255, 0.06);
+  --color-control-hover: rgba(255, 255, 255, 0.1);
+  --color-control-active: rgba(255, 255, 255, 0.14);
+  --color-control-border: rgba(255, 255, 255, 0.12);
+  --color-prompt: #47c2ff;
+  --color-drawer-bg: #0a0c0f;
+  --color-drawer-card: #1b2029;
+}
+
+/* Three-axis dark-mode typography compensation: prevents optical bloom on dark surfaces. */
+:root[data-theme="dark"] body {
+  letter-spacing: 0.008em;
+}
+
+:root[data-theme="dark"] select {
+  background-color: var(--color-surface-card);
+  color: var(--color-ink);
 }
 
 html {

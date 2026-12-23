@@ -2,6 +2,7 @@
 import { useTranslations, defaultLang, langPrefix, homePath as homePathOf, feedPath, type Lang } from '../i18n/ui';
 import { privacyUrl, termsUrl } from '../lib/legalUrls';
 import { aboutPath } from '../lib/aboutPath';
+import { reposPath } from '../lib/reposPath';
 import CookieConsent from './CookieConsent.astro';
 
 const lang = (Astro.currentLocale ?? defaultLang) as Lang;
@@ -47,6 +48,7 @@ const today = new Date();
       <div class="footer-col">
         <h3 class="footer-col-heading">{t('footer.work')}</h3>
         <ul class="footer-links">
+          <li><a href={reposPath(lang)} class="footer-link">{t('nav.repos')}</a></li>
           <li><a href={`${aboutPath(lang)}#projects`} class="footer-link">{t('footer.projects')}</a></li>
           <li><a href="https://github.com/J-Pster" target="_blank" rel="noopener noreferrer" class="footer-link">{t('footer.allGithub')}</a></li>
         </ul>

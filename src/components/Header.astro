@@ -1,5 +1,4 @@
 ---
-import HeaderLink from './HeaderLink.astro';
 import ContactModal from './ContactModal.astro';
 import LanguageSelector from './LanguageSelector.astro';
 import LanguageFlag from './LanguageFlag.astro';
@@ -7,6 +6,7 @@ import { useTranslations, defaultLang, langPrefix, homePath as homePathOf, type 
 import { getWakatimeData } from '../lib/wakatimeSnapshot';
 import { coursesSection } from '../lib/courses/catalog';
 import { aboutPath } from '../lib/aboutPath';
+import { reposPath } from '../lib/reposPath';
 
 interface Props {
   /** Long reads (posts, course notes): the header slides away while scrolling down. */
@@ -16,107 +16,295 @@ interface Props {
 const { autoHide = false } = Astro.props;
 
 // Every page gets the counter; the fetch is memoized, so the whole build shares one API call.
-const codingTime = (await getWakatimeData())?.totalText;
+const codingTimeFull = (await getWakatimeData())?.totalText;
+const compactHours = (text: string | undefined): string => {
+  if (!text) return '';
+  const match = text.match(/([\d,.\s]+)\s*h(?:rs?|ours?)?/i);
+  return match ? `${match[1].replace(/\s+/g, '')}h` : text;
+};
+const codingTimeCompact = compactHours(codingTimeFull);
+
 const lang = (Astro.currentLocale ?? defaultLang) as Lang;
 const t = useTranslations(lang);
 const prefix = langPrefix(lang);
 const homePath = homePathOf(lang);
 const about = aboutPath(lang);
-
-// Phones get the two content sections as links in the bar itself, next to the menu button. The one the
-// reader is in is marked; when the bar is too narrow for both, it gives way to the other section.
+const repos = reposPath(lang);
 const blogPath = `${prefix}/blog`;
 const coursesPath = coursesSection(lang);
+
 const pathname = Astro.url.pathname;
-const isIn = (root: string) => pathname === root || pathname.startsWith(`${root}/`);
-const section = isIn(blogPath) ? 'blog' : isIn(coursesPath) ? 'courses' : undefined;
+const normalize = (p: string) => (p.length > 1 ? p.replace(/\/+$/, '') : p);
+const isIn = (root: string) => {
+  const current = normalize(pathname);
+  const target = normalize(root);
+  return current === target || current.startsWith(`${target}/`);
+};
+
+const inBlog = isIn(blogPath);
+const inCourses = isIn(coursesPath);
+const inContent = inBlog || inCourses;
+const inAbout = isIn(about);
+const inRepos = isIn(repos);
+
+const currentDirLabel = inBlog
+  ? '~/content/blog'
+  : inCourses
+    ? '~/content/courses'
+    : inAbout
+      ? '~/about'
+      : inRepos
+        ? '~/repos'
+        : '~';
+
+const contentItems = [
+  {
+    cmd: './blog',
+    label: t('nav.blog'),
+    desc: t('nav.blogDesc'),
+    href: blogPath,
+    active: inBlog,
+  },
+  {
+    cmd: './courses',
+    label: t('nav.courses'),
+    desc: t('nav.coursesDesc'),
+    href: coursesPath,
+    active: inCourses,
+  },
+] as const;
+
+const aboutItems = [
+  {
+    cmd: './about',
+    label: t('nav.about'),
+    desc: t('nav.aboutDesc'),
+    href: about,
+    active: inAbout,
+  },
+  {
+    cmd: './experience',
+    label: t('nav.experience'),
+    desc: t('nav.experienceDesc'),
+    href: `${about}#experience`,
+    active: false,
+  },
+  {
+    cmd: './skills',
+    label: t('nav.skills'),
+    desc: t('nav.skillsDesc'),
+    href: `${about}#skills`,
+    active: false,
+  },
+] as const;
+
+const contentCountLabel = t('nav.itemsCount').replace('{count}', String(contentItems.length));
+const aboutCountLabel = t('nav.itemsCount').replace('{count}', String(aboutItems.length));
 ---
 
 <header id="site-header" data-auto-hide={autoHide ? '' : undefined}>
-  <nav class="nav-bar">
-    <a href={homePath} class="logo" aria-label="joaopster home">
-      <svg class="logo-mark" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-        <rect width="32" height="32" rx="5"/>
-        <polyline points="10,9 22,16 10,23" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <nav class="nav-bar" aria-label="Main">
+    {/* Unified terminal prompt root + inline directory switcher (adapts to Light & Dark Mode) */}
+    <div class="shell-left" data-dir-nav>
+      <a href={homePath} class="shell-root" aria-label="joaopster home">
+        <span class="shell-prompt" aria-hidden="true">❯</span>
+        <span class="shell-tilde" aria-hidden="true">~/</span><span class="shell-host">joaopster</span>
+      </a>
+
+      <span class="shell-sep" aria-hidden="true">/</span>
+
+      <ul class="dir-list">
+        <li class="dir-item" data-dropdown="content">
+          <button
+            type="button"
+            class:list={['dir-trigger', { 'is-active': inContent }]}
+            aria-expanded="false"
+            aria-controls="dir-panel-content"
+            data-dropdown-trigger="content"
+          >
+            <span class="dir-token">{t('nav.content')}<span class="dir-slash" aria-hidden="true">/</span></span>
+            <svg class="dir-chevron" viewBox="0 0 10 6" width="10" height="6" fill="none" aria-hidden="true">
+              <path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <div class="dir-panel" id="dir-panel-content" data-dropdown-panel="content" hidden>
+            <div class="dir-panel-head" aria-hidden="true">
+              <span class="dir-panel-cmd"><span class="shell-prompt">❯</span> ls ~/content/</span>
+              <span class="dir-panel-meta">{contentCountLabel}</span>
+            </div>
+            <ul class="dir-panel-list">
+              {contentItems.map((item) => (
+                <li>
+                  <a
+                    href={item.href}
+                    class:list={['dir-row', { 'is-current': item.active }]}
+                    aria-current={item.active ? 'page' : undefined}
+                  >
+                    <span class="dir-row-main">
+                      <span class="dir-row-top">
+                        <span class="dir-row-path" aria-hidden="true">{item.cmd}</span>
+                        <span class="dir-row-label">{item.label}</span>
+                      </span>
+                      <span class="dir-row-desc">{item.desc}</span>
+                    </span>
+                    <span class="dir-row-enter" aria-hidden="true">cd ↵</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </li>
+
+        <li class="dir-item" data-dropdown="about">
+          <button
+            type="button"
+            class:list={['dir-trigger', { 'is-active': inAbout }]}
+            aria-expanded="false"
+            aria-controls="dir-panel-about"
+            data-dropdown-trigger="about"
+          >
+            <span class="dir-token">{t('nav.about')}<span class="dir-slash" aria-hidden="true">/</span></span>
+            <svg class="dir-chevron" viewBox="0 0 10 6" width="10" height="6" fill="none" aria-hidden="true">
+              <path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <div class="dir-panel" id="dir-panel-about" data-dropdown-panel="about" hidden>
+            <div class="dir-panel-head" aria-hidden="true">
+              <span class="dir-panel-cmd"><span class="shell-prompt">❯</span> ls ~/about/</span>
+              <span class="dir-panel-meta">{aboutCountLabel}</span>
+            </div>
+            <ul class="dir-panel-list">
+              {aboutItems.map((item) => (
+                <li>
+                  <a
+                    href={item.href}
+                    class:list={['dir-row', { 'is-current': item.active }]}
+                    aria-current={item.active ? 'page' : undefined}
+                  >
+                    <span class="dir-row-main">
+                      <span class="dir-row-top">
+                        <span class="dir-row-path" aria-hidden="true">{item.cmd}</span>
+                        <span class="dir-row-label">{item.label}</span>
+                      </span>
+                      <span class="dir-row-desc">{item.desc}</span>
+                    </span>
+                    <span class="dir-row-enter" aria-hidden="true">cd ↵</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </li>
+
+        <li class="dir-item">
+          <a
+            href={repos}
+            class:list={['dir-link', { 'is-active': inRepos }]}
+            aria-current={inRepos ? 'page' : undefined}
+          >
+            <span class="dir-token">{t('nav.repos')}</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    {/* Mobile current-directory pill: shows live path and toggles the directory drawer. */}
+    <button
+      type="button"
+      class="mobile-cwd"
+      id="mobile-cwd-trigger"
+      aria-label={`Current path ${currentDirLabel}, toggle navigation`}
+      aria-expanded="false"
+      aria-controls="nav-mobile"
+    >
+      <span class="mobile-cwd-path">{currentDirLabel}</span>
+      <svg class="mobile-cwd-chevron" viewBox="0 0 10 6" width="9" height="6" fill="none" aria-hidden="true">
+        <path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
-      <span class="logo-word">joaopster</span>
-    </a>
-    <div class="nav-center">
-      <HeaderLink href={`${prefix}/blog`}>{t('nav.blog')}</HeaderLink>
-      <HeaderLink href={coursesSection(lang)}>{t('nav.courses')}</HeaderLink>
-      <a href={about} class="nav-text-link">{t('nav.about')}</a>
-      <a href={`${about}#experience`} class="nav-text-link">{t('nav.experience')}</a>
-      <a href={`${about}#skills`} class="nav-text-link">{t('nav.skills')}</a>
-      {/* Always rendered: when the deploy had no number (WakaTime down at build time), it stays hidden
-          until the live one arrives. */}
-      <a href={`${homePath}#opensource`} class="coding-time-pill" title="Total coded" hidden={!codingTime}>
-        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="10"/>
-          <polyline points="12 6 12 12 16 14"/>
-        </svg>
-        <span class="pill-text-wrap">
-          <span class="pill-time" data-waka="total">{codingTime ?? ''}</span>
-          <span class="pill-label">total coded</span>
-        </span>
-      </a>
-    </div>
-    <div class="nav-quick" data-section={section}>
-      <a
-        href={blogPath}
-        class:list={['nav-quick-link', 'nav-quick-link--blog', { current: section === 'blog' }]}
-        aria-current={section === 'blog' ? 'true' : undefined}
-      >{t('nav.blog')}</a>
-      <a
-        href={coursesPath}
-        class:list={['nav-quick-link', 'nav-quick-link--courses', { current: section === 'courses' }]}
-        aria-current={section === 'courses' ? 'true' : undefined}
-      >{t('nav.courses')}</a>
-    </div>
+    </button>
+
+    {/* Right terminal statusline: compact WakaTime readout, GitHub & LinkedIn, Contact, Theme, Locale, Mobile toggle */}
     <div class="nav-end">
+      {/* Always rendered: stays hidden when build has no snapshot until liveWakatime() resolves. */}
       <a
-        href="https://github.com/J-Pster"
-        class="nav-icon-link"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="GitHub"
+        href={`${homePath}#opensource`}
+        class="waka-chip"
+        title={codingTimeFull ? `${codingTimeFull} · WakaTime` : t('nav.wakatimeLabel')}
+        aria-label={codingTimeFull ? `${codingTimeFull} · ${t('nav.wakatimeLabel')}` : t('nav.wakatimeLabel')}
+        hidden={!codingTimeCompact}
+        data-waka-chip
       >
-        <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true">
-          <path
-            fill-rule="evenodd"
-            d="M10 0C4.477 0 0 4.484 0 10.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0110 4.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.203 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.942.359.31.678.921.678 1.856 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0020 10.017C20 4.484 15.522 0 10 0z"
-            clip-rule="evenodd"
-          />
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9.5"/>
+          <polyline points="12 7 12 12 15.5 14"/>
         </svg>
+        <span class="waka-hours" data-waka-compact>{codingTimeCompact}</span>
       </a>
-      <a
-        href="https://www.linkedin.com/in/joaopster/"
-        class="nav-icon-link"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="LinkedIn"
-      >
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
-          <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
-        </svg>
+
+      <div class="nav-socials">
+        <a
+          href="https://github.com/J-Pster"
+          class="nav-icon-link"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="GitHub"
+        >
+          <svg viewBox="0 0 20 20" width="17" height="17" fill="currentColor" aria-hidden="true">
+            <path
+              fill-rule="evenodd"
+              d="M10 0C4.477 0 0 4.484 0 10.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0110 4.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.203 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.942.359.31.678.921.678 1.856 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0020 10.017C20 4.484 15.522 0 10 0z"
+              clip-rule="evenodd"
+            />
+          </svg>
+        </a>
+
+        <a
+          href="https://www.linkedin.com/in/joaopster/"
+          class="nav-icon-link"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="LinkedIn"
+        >
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
+            <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+          </svg>
+        </a>
+      </div>
+
+      <span class="nav-divider" aria-hidden="true"></span>
+
+      <a href="mailto:joao@joaopster.com" class="btn-nav" data-contact-open>
+        <span class="btn-nav-prompt" aria-hidden="true">$</span>
+        <span>{t('nav.getInTouch')}</span>
       </a>
-      <a
-        href="https://wakatime.com/@JoaoPster"
-        class="nav-icon-link"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="WakaTime"
-      >
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
-          <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm0 2c5.523 0 10 4.477 10 10S17.523 22 12 22 2 17.523 2 12 6.477 2 12 2zm0 2a8 8 0 1 0 0 16A8 8 0 0 0 12 4zm.75 3v5.25l4.5 2.25-.75 1.5-5.25-2.625V7h1.5z"/>
-        </svg>
-      </a>
-      <a href="mailto:joao@joaopster.com" class="btn-nav" data-contact-open>{t('nav.getInTouch')}</a>
-      <LanguageSelector />
+
       <button
+        type="button"
+        class="theme-toggle"
+        data-theme-toggle
+        data-label-dark={t('nav.switchToDark')}
+        data-label-light={t('nav.switchToLight')}
+        aria-label={t('nav.switchToDark')}
+        title={t('nav.switchToDark')}
+      >
+        <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+        </svg>
+      </button>
+
+      <LanguageSelector />
+
+      <button
+        type="button"
         class="nav-hamburger"
         id="nav-toggle"
         aria-label="Toggle menu"
         aria-expanded="false"
+        aria-controls="nav-mobile"
       >
         <span class="bar"></span>
         <span class="bar"></span>
@@ -127,41 +315,132 @@ const section = isIn(blogPath) ? 'blog' : isIn(coursesPath) ? 'courses' : undefi
 </header>
 
 <div class="nav-mobile" id="nav-mobile" aria-hidden="true" inert>
-  <nav class="nav-mobile-links" aria-label="Mobile">
-      <a href={`${prefix}/blog`} class="nav-mobile-link">{t('nav.blog')}<span class="nav-mobile-arrow" aria-hidden="true">→</span></a>
-      <a href={coursesSection(lang)} class="nav-mobile-link">{t('nav.courses')}<span class="nav-mobile-arrow" aria-hidden="true">→</span></a>
-      <a href={about} class="nav-mobile-link">{t('nav.about')}<span class="nav-mobile-arrow" aria-hidden="true">→</span></a>
-      <a href={`${about}#experience`} class="nav-mobile-link">{t('nav.experience')}<span class="nav-mobile-arrow" aria-hidden="true">→</span></a>
-      <a href={`${about}#skills`} class="nav-mobile-link">{t('nav.skills')}<span class="nav-mobile-arrow" aria-hidden="true">→</span></a>
-    </nav>
+  <div class="nav-mobile-pwd">
+    <span class="nav-mobile-pwd-left">
+      <span class="shell-prompt" aria-hidden="true">❯</span>
+      <span class="nav-mobile-pwd-cmd">pwd</span>
+      <span class="nav-mobile-pwd-path">{currentDirLabel}</span>
+    </span>
+    <a
+      href={`${homePath}#opensource`}
+      class="nav-mobile-waka"
+      title={codingTimeFull ? `${codingTimeFull} · WakaTime` : t('nav.wakatimeLabel')}
+      hidden={!codingTimeCompact}
+      data-waka-chip
+    >
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9.5"/>
+        <polyline points="12 7 12 12 15.5 14"/>
+      </svg>
+      <span data-waka-compact>{codingTimeCompact}</span>
+    </a>
+  </div>
 
-    <div class="nav-mobile-footer">
-      <a href="mailto:joao@joaopster.com" class="nav-mobile-cta" data-contact-open>{t('nav.getInTouch')}</a>
-
-      <div class="nav-mobile-social">
-        <a href="https://github.com/J-Pster" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
-          <svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true">
-            <path fill-rule="evenodd" d="M10 0C4.477 0 0 4.484 0 10.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0110 4.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.203 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.942.359.31.678.921.678 1.856 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0020 10.017C20 4.484 15.522 0 10 0z" clip-rule="evenodd"/>
-          </svg>
-        </a>
-        <a href="https://www.linkedin.com/in/joaopster/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
-            <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
-          </svg>
-        </a>
-        <a href="https://wakatime.com/@JoaoPster" target="_blank" rel="noopener noreferrer" aria-label="WakaTime">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
-            <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm0 2c5.523 0 10 4.477 10 10S17.523 22 12 22 2 17.523 2 12 6.477 2 12 2zm0 2a8 8 0 1 0 0 16A8 8 0 0 0 12 4zm.75 3v5.25l4.5 2.25-.75 1.5-5.25-2.625V7h1.5z"/>
-          </svg>
-        </a>
-      </div>
-
-      <div class="nav-mobile-lang">
-        <a href={homePathOf('pt')} class="lang-mobile-btn" data-lang-mobile="pt"><LanguageFlag lang="pt" width={20} />PT</a>
-        <a href={homePathOf('en')} class="lang-mobile-btn" data-lang-mobile="en"><LanguageFlag lang="en" width={20} />EN</a>
-        <a href={homePathOf('es')} class="lang-mobile-btn" data-lang-mobile="es"><LanguageFlag lang="es" width={20} />ES</a>
-      </div>
+  <nav class="nav-mobile-tree" aria-label="Mobile">
+    <div class="mobile-dir-group">
+      <p class="mobile-dir-heading">
+        <span class="mobile-dir-prefix" aria-hidden="true">~/</span>{t('nav.content')}<span class="mobile-dir-slash" aria-hidden="true">/</span>
+      </p>
+      <ul class="mobile-dir-branch">
+        {contentItems.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              class:list={['mobile-tree-link', { 'is-current': item.active }]}
+              aria-current={item.active ? 'page' : undefined}
+            >
+              <span class="mobile-tree-text">
+                <span class="mobile-tree-cmd" aria-hidden="true">{item.cmd}</span>
+                <span class="mobile-tree-label">{item.label}</span>
+              </span>
+              <span class="mobile-tree-enter" aria-hidden="true">cd ↵</span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
+
+    <div class="mobile-dir-group">
+      <p class="mobile-dir-heading">
+        <span class="mobile-dir-prefix" aria-hidden="true">~/</span>{t('nav.about')}<span class="mobile-dir-slash" aria-hidden="true">/</span>
+      </p>
+      <ul class="mobile-dir-branch">
+        {aboutItems.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              class:list={['mobile-tree-link', { 'is-current': item.active }]}
+              aria-current={item.active ? 'page' : undefined}
+            >
+              <span class="mobile-tree-text">
+                <span class="mobile-tree-cmd" aria-hidden="true">{item.cmd}</span>
+                <span class="mobile-tree-label">{item.label}</span>
+              </span>
+              <span class="mobile-tree-enter" aria-hidden="true">cd ↵</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="mobile-dir-group">
+      <a
+        href={repos}
+        class:list={['mobile-tree-link', 'mobile-tree-link--root', { 'is-current': inRepos }]}
+        aria-current={inRepos ? 'page' : undefined}
+      >
+        <span class="mobile-tree-text">
+          <span class="mobile-tree-cmd" aria-hidden="true">~/repos</span>
+          <span class="mobile-tree-label">{t('nav.repos')}</span>
+        </span>
+        <span class="mobile-tree-enter" aria-hidden="true">cd ↵</span>
+      </a>
+    </div>
+  </nav>
+
+  <div class="nav-mobile-footer">
+    <a href="mailto:joao@joaopster.com" class="nav-mobile-cta" data-contact-open>
+      <span class="btn-nav-prompt" aria-hidden="true">$</span>
+      <span>{t('nav.getInTouch')}</span>
+    </a>
+
+    <div class="nav-mobile-theme" role="group" aria-label="Theme">
+      <button type="button" class="theme-mobile-btn" data-theme-set="light">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+        </svg>
+        <span>{t('nav.themeLight')}</span>
+      </button>
+      <button type="button" class="theme-mobile-btn" data-theme-set="dark">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <span>{t('nav.themeDark')}</span>
+      </button>
+    </div>
+
+    <div class="nav-mobile-social">
+      <a href="https://github.com/J-Pster" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M10 0C4.477 0 0 4.484 0 10.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0110 4.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.203 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.942.359.31.678.921.678 1.856 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0020 10.017C20 4.484 15.522 0 10 0z" clip-rule="evenodd"/>
+        </svg>
+        <span>GitHub</span>
+      </a>
+      <a href="https://www.linkedin.com/in/joaopster/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+          <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+        </svg>
+        <span>LinkedIn</span>
+      </a>
+    </div>
+
+    <div class="nav-mobile-lang">
+      <a href={homePathOf('pt')} class:list={['lang-mobile-btn', { 'is-active': lang === 'pt' }]} data-lang-mobile="pt" aria-current={lang === 'pt' ? 'true' : undefined}><LanguageFlag lang="pt" width={20} />PT</a>
+      <a href={homePathOf('en')} class:list={['lang-mobile-btn', { 'is-active': lang === 'en' }]} data-lang-mobile="en" aria-current={lang === 'en' ? 'true' : undefined}><LanguageFlag lang="en" width={20} />EN</a>
+      <a href={homePathOf('es')} class:list={['lang-mobile-btn', { 'is-active': lang === 'es' }]} data-lang-mobile="es" aria-current={lang === 'es' ? 'true' : undefined}><LanguageFlag lang="es" width={20} />ES</a>
+    </div>
+  </div>
 </div>
 
 <ContactModal lang={lang} />
@@ -171,136 +450,461 @@ const section = isIn(blogPath) ? 'blog' : isIn(coursesPath) ? 'courses' : undefi
     position: sticky;
     top: 0;
     z-index: 100;
-    background: rgba(255, 255, 255, 0.92);
-    border-bottom: 1px solid var(--color-hairline);
-    transition: transform 0.25s ease, box-shadow 0.2s ease, background 0.2s ease;
+    background: var(--color-header-bg);
+    color: var(--color-ink);
+    border-bottom: 1px solid var(--color-header-border);
+    transition: transform 0.25s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.2s ease, background-color 0.2s ease;
   }
   header.is-hidden { transform: translateY(-100%); box-shadow: none; }
   header.scrolled {
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    background: rgba(255, 255, 255, 0.8);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    background: var(--color-header-bg-scrolled);
+    color: var(--color-ink);
+    box-shadow: var(--color-header-shadow);
   }
-  /* The top bar only: the mobile menu's link list is a <nav> too, and must not get its 64px height. */
+
   .nav-bar {
-    /* A page can line the header up with its own layout (the course reader does). */
     max-width: var(--site-width, 1200px);
     margin: 0 auto;
     padding: 0 var(--site-gutter, var(--space-xl));
-    height: 64px;
+    height: 60px;
     display: flex;
     align-items: center;
-    gap: var(--space-xl);
+    gap: var(--space-md);
   }
-  .logo {
+
+  /* ── Unified terminal prompt + filesystem root nav ───── */
+  .shell-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .shell-root {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-xs);
-    color: var(--color-ink);
-    text-decoration: none;
-    flex-shrink: 0;
-  }
-  .logo:hover { text-decoration: none; color: var(--color-ink); }
-  .logo-mark {
-    width: 24px;
-    height: 24px;
-    flex-shrink: 0;
-    transition: transform 0.15s ease;
-  }
-  .logo-mark rect { fill: var(--color-primary); }
-  .logo-mark polyline { stroke: var(--color-on-primary); }
-  .logo:hover .logo-mark { transform: translateY(-1px); }
-  .logo-word {
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: -0.3px;
-  }
-  /* Blog and Courses in the bar on phones (see the frontmatter); hidden on wider screens, where the
-     full nav shows them. */
-  .nav-quick { display: none; }
-  .nav-quick-link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 40px;
-    padding: 0 var(--space-xs);
-    font-size: 14px;
+    height: 32px;
+    padding: 0 8px 0 6px;
+    margin-left: -6px;
+    border-radius: var(--radius-sm);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13.5px;
     font-weight: 500;
-    color: var(--color-body);
+    letter-spacing: -0.01em;
+    color: var(--color-ink);
     text-decoration: none;
     white-space: nowrap;
+    flex-shrink: 0;
+    transition: background-color 0.14s ease;
   }
-  .nav-quick-link:hover { color: var(--color-ink); text-decoration: none; }
-  .nav-quick-link.current {
-    font-weight: 600;
+  .shell-root:hover {
+    background: var(--color-control-hover);
     color: var(--color-ink);
-    text-decoration: underline;
-    text-underline-offset: 4px;
+    text-decoration: none;
   }
-  .nav-center {
+  .shell-prompt {
+    color: var(--color-prompt);
+    margin-right: 7px;
+    font-weight: 500;
+  }
+  .shell-tilde {
+    color: var(--color-muted);
+  }
+  .shell-host {
+    color: var(--color-ink);
+  }
+
+  .shell-sep {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13.5px;
+    color: var(--color-muted-soft);
+    user-select: none;
+    flex-shrink: 0;
+  }
+
+  .dir-list {
     display: flex;
     align-items: center;
     gap: 2px;
-    flex: 1;
+    list-style: none;
+    margin: 0;
+    padding: 0;
   }
-  .nav-text-link {
-    display: inline-block;
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--color-ink);
-    text-decoration: none;
-    padding: 6px var(--space-xs);
-    border-radius: var(--radius-md);
-    white-space: nowrap;
-    transition: color 0.15s ease;
+  .dir-item {
+    position: relative;
+    margin: 0;
   }
-  .nav-text-link:hover { color: var(--color-text-link); text-decoration: none; }
-  .coding-time-pill {
+
+  .dir-trigger,
+  .dir-link {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 5px 10px;
-    background: var(--color-surface-strong);
-    border-radius: var(--radius-pill);
+    gap: 5px;
+    height: 30px;
+    padding: 0 10px;
+    border: none;
+    background: transparent;
+    border-radius: var(--radius-sm);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--color-body);
     text-decoration: none;
-    transition: background 0.15s;
-    flex-shrink: 0;
-    margin-left: var(--space-xs);
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease, transform 0.1s ease;
   }
-  .coding-time-pill[hidden] { display: none; }
-  .coding-time-pill:hover { background: var(--color-hairline-strong); text-decoration: none; }
-  .pill-text-wrap { display: flex; flex-direction: column; gap: 1px; }
-  .pill-time { font-size: 12px; font-weight: 600; color: var(--color-ink); line-height: 1.2; }
-  .pill-label { font-size: 10px; font-weight: 600; color: var(--color-muted); letter-spacing: 0.5px; text-transform: uppercase; line-height: 1; }
+  .dir-trigger:hover,
+  .dir-link:hover,
+  .dir-trigger[aria-expanded="true"] {
+    color: var(--color-ink);
+    background: var(--color-control-hover);
+    text-decoration: none;
+  }
+  .dir-trigger:active,
+  .dir-link:active {
+    transform: scale(0.97);
+  }
+  .dir-trigger:focus-visible,
+  .dir-link:focus-visible,
+  .dir-row:focus-visible,
+  .shell-root:focus-visible,
+  .waka-chip:focus-visible,
+  .nav-icon-link:focus-visible,
+  .btn-nav:focus-visible,
+  .theme-toggle:focus-visible,
+  .theme-mobile-btn:focus-visible,
+  .mobile-cwd:focus-visible,
+  .nav-hamburger:focus-visible {
+    outline: 2px solid var(--color-prompt);
+    outline-offset: 2px;
+  }
+
+  .dir-trigger.is-active,
+  .dir-link.is-active {
+    color: var(--color-ink);
+    background: var(--color-control-active);
+    box-shadow: inset 0 0 0 1px var(--color-control-border);
+  }
+  .dir-slash {
+    color: var(--color-muted-soft);
+    transition: color 0.14s ease;
+  }
+  .dir-trigger:hover .dir-slash,
+  .dir-trigger[aria-expanded="true"] .dir-slash,
+  .dir-trigger.is-active .dir-slash {
+    color: var(--color-prompt);
+  }
+  .dir-chevron {
+    color: var(--color-muted);
+    transition: transform 0.16s cubic-bezier(0.23, 1, 0.32, 1), color 0.14s ease;
+    flex-shrink: 0;
+  }
+  .dir-trigger[aria-expanded="true"] .dir-chevron {
+    transform: rotate(180deg);
+    color: var(--color-ink);
+  }
+
+  /* ── Origin-aware adaptive terminal `ls` dropdown panel ─ */
+  .dir-panel {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    width: 312px;
+    background: var(--color-popover-bg);
+    color: var(--color-ink);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--color-popover-shadow);
+    z-index: 200;
+    overflow: visible;
+    transform-origin: top left;
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transition: opacity 0.16s cubic-bezier(0.23, 1, 0.32, 1), transform 0.16s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .dir-panel[hidden] {
+    display: none;
+  }
+  @starting-style {
+    .dir-panel:not([hidden]) {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.96);
+    }
+  }
+  /* Pointer-safe vertical bridge across the 10px trigger-to-panel gap */
+  .dir-panel::before {
+    content: "";
+    position: absolute;
+    inset: -12px 0 auto 0;
+    height: 12px;
+  }
+
+  .dir-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    background: var(--color-popover-head);
+    color: var(--color-ink);
+    border-bottom: 1px solid var(--color-popover-border);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    line-height: 1;
+  }
+  .dir-panel-cmd {
+    display: inline-flex;
+    align-items: center;
+    font-weight: 500;
+  }
+  .dir-panel-meta {
+    color: var(--color-muted);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dir-panel-list {
+    list-style: none;
+    margin: 0;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .dir-panel-list li {
+    margin: 0;
+  }
+  .dir-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    padding: 9px 10px;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    color: var(--color-ink);
+    transition: background-color 0.12s ease;
+  }
+  .dir-row:hover {
+    background: var(--color-control-hover);
+    text-decoration: none;
+  }
+  .dir-row.is-current {
+    background: var(--color-control-bg);
+    box-shadow: inset 2px 0 0 var(--color-prompt);
+  }
+  .dir-row-main {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+  .dir-row-top {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .dir-row-path {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-prompt);
+    line-height: 1.2;
+    flex-shrink: 0;
+  }
+  .dir-row-label {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--color-ink);
+    line-height: 1.25;
+  }
+  .dir-row-desc {
+    font-size: 12px;
+    color: var(--color-body);
+    line-height: 1.35;
+  }
+  .dir-row-enter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--color-muted);
+    padding: 2px 6px;
+    border-radius: var(--radius-xs);
+    background: var(--color-popover-head);
+    box-shadow: inset 0 0 0 1px var(--color-control-border);
+    opacity: 0;
+    transform: translateX(-3px);
+    transition: opacity 0.14s ease, transform 0.14s cubic-bezier(0.23, 1, 0.32, 1);
+    flex-shrink: 0;
+  }
+  .dir-row:hover .dir-row-enter,
+  .dir-row:focus-visible .dir-row-enter,
+  .dir-row.is-current .dir-row-enter {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  /* ── Right terminal utility cluster ──────────────────── */
   .nav-end {
     display: flex;
     align-items: center;
-    gap: var(--space-sm);
+    gap: var(--space-xs);
+    margin-left: auto;
     flex-shrink: 0;
   }
-  .nav-icon-link {
-    display: flex;
+
+  /* Compact single-line WakaTime telemetry chip aligned to 30px utility height */
+  .waka-chip {
+    display: inline-flex;
     align-items: center;
+    gap: 5px;
+    height: 30px;
+    padding: 0 9px;
+    background: var(--color-control-bg);
+    box-shadow: inset 0 0 0 1px var(--color-control-border);
+    border-radius: var(--radius-sm);
     color: var(--color-muted);
-    transition: color 0.15s ease;
-    padding: 4px;
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background-color 0.14s ease, color 0.14s ease;
   }
-  .nav-icon-link:hover { color: var(--color-ink); text-decoration: none; }
+  .waka-chip[hidden] { display: none; }
+  .waka-chip:hover {
+    background: var(--color-control-hover);
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+  .waka-hours {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-ink);
+    font-variant-numeric: tabular-nums;
+    min-width: 5ch;
+    text-align: right;
+    line-height: 1;
+  }
+
+  .nav-socials {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .nav-icon-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: var(--radius-sm);
+    color: var(--color-muted);
+    transition: color 0.14s ease, background-color 0.14s ease;
+  }
+  .nav-icon-link:hover {
+    color: var(--color-ink);
+    background: var(--color-control-hover);
+    text-decoration: none;
+  }
+
+  .nav-divider {
+    width: 1px;
+    height: 16px;
+    background: var(--color-control-border);
+    margin: 0 2px;
+    flex-shrink: 0;
+  }
+
   .btn-nav {
     display: inline-flex;
     align-items: center;
+    gap: 6px;
     background: var(--color-primary);
     color: var(--color-on-primary);
-    font-size: 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
     font-weight: 500;
-    padding: 5px 14px;
+    padding: 0 11px;
     height: 30px;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     text-decoration: none;
     white-space: nowrap;
-    transition: background 0.15s ease;
+    touch-action: manipulation;
+    transition: background-color 0.14s ease, transform 0.1s ease;
   }
-  .btn-nav:hover { background: var(--color-primary-active); text-decoration: none; }
+  .btn-nav:hover {
+    background: var(--color-primary-active);
+    color: var(--color-on-primary);
+    text-decoration: none;
+  }
+  .btn-nav:active { transform: scale(0.97); }
+  .btn-nav-prompt {
+    opacity: 0.65;
+    font-weight: 500;
+  }
+
+  /* Desktop Light/Dark mode keycap toggle */
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    background: var(--color-control-bg);
+    border: 1px solid var(--color-control-border);
+    border-radius: var(--radius-sm);
+    color: var(--color-ink);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color 0.14s ease, transform 0.1s ease;
+  }
+  .theme-toggle:hover {
+    background: var(--color-control-hover);
+  }
+  .theme-toggle:active {
+    transform: scale(0.95);
+  }
+  .theme-icon--sun { display: none; }
+  :global(:root[data-theme="dark"]) .theme-icon--moon { display: none; }
+  :global(:root[data-theme="dark"]) .theme-icon--sun { display: block; }
+
+  /* ── Mobile top-bar cwd pill & hamburger ─────────────── */
+  .mobile-cwd {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    max-width: 156px;
+    padding: 0 9px;
+    margin-left: auto;
+    background: var(--color-control-bg);
+    border: 1px solid var(--color-control-border);
+    border-radius: var(--radius-sm);
+    color: var(--color-ink);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    touch-action: manipulation;
+    overflow: hidden;
+    transition: background-color 0.14s ease;
+  }
+  .mobile-cwd:hover { background: var(--color-control-hover); }
+  .mobile-cwd-path {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mobile-cwd-chevron {
+    color: var(--color-muted);
+    flex-shrink: 0;
+  }
 
   .nav-hamburger {
     display: none;
@@ -308,23 +912,25 @@ const section = isIn(blogPath) ? 'blog' : isIn(coursesPath) ? 'courses' : undefi
     justify-content: center;
     align-items: center;
     gap: 5px;
-    width: 36px;
-    height: 36px;
-    padding: 8px;
+    width: 44px;
+    height: 44px;
+    padding: 10px;
+    margin-right: -8px;
     background: transparent;
     border: none;
     cursor: pointer;
-    border-radius: var(--radius-md);
-    transition: background 0.15s;
+    border-radius: var(--radius-sm);
+    touch-action: manipulation;
+    transition: background-color 0.14s ease;
   }
-  .nav-hamburger:hover { background: var(--color-surface-strong); }
+  .nav-hamburger:hover { background: var(--color-control-hover); }
   .bar {
     display: block;
     width: 18px;
     height: 1.5px;
     background: var(--color-ink);
     border-radius: 2px;
-    transition: transform 0.2s ease, opacity 0.2s ease;
+    transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.18s ease;
   }
   .nav-hamburger[aria-expanded="true"] .bar:nth-child(1) {
     transform: translateY(6.5px) rotate(45deg);
@@ -336,128 +942,291 @@ const section = isIn(blogPath) ? 'blog' : isIn(coursesPath) ? 'courses' : undefi
     transform: translateY(-6.5px) rotate(-45deg);
   }
 
-  /* ── Full-screen mobile menu ─────────────────────────── */
+  /* ── Full-screen adaptive terminal directory tree drawer ─ */
   .nav-mobile {
     display: none;
     position: fixed;
     inset: 0;
-    z-index: 99;           /* full-screen overlay, just under the sticky header (z-index: 100) so the X stays tappable */
+    z-index: 99;
     flex-direction: column;
-    background: var(--color-canvas);
-    padding: calc(64px + var(--space-xl)) var(--space-lg) var(--space-xl);
+    gap: var(--space-lg);
+    background: var(--color-drawer-bg);
+    color: var(--color-ink);
+    padding: calc(60px + var(--space-base)) var(--space-base) var(--space-lg);
     overflow-y: auto;
     overscroll-behavior: contain;
     opacity: 0;
     visibility: hidden;
     transform: translateY(-8px);
-    transition: opacity 0.24s ease, transform 0.24s ease, visibility 0.24s ease;
+    transition: opacity 0.2s cubic-bezier(0.23, 1, 0.32, 1), transform 0.2s cubic-bezier(0.23, 1, 0.32, 1), visibility 0.2s ease;
   }
-  /* Links and footer keep their full height; on a short screen the menu scrolls instead of stacking them. */
-  .nav-mobile-links {
-    flex-shrink: 0;
-    display: flex;
-    flex-direction: column;
-  }
-  .nav-mobile-link {
+
+  .nav-mobile-pwd {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 24px;
-    font-weight: 600;
-    letter-spacing: -0.6px;
+    gap: var(--space-xs);
+    padding: 10px 12px;
+    background: var(--color-drawer-card);
+    color: var(--color-ink);
+    border: 1px solid var(--color-control-border);
+    border-radius: var(--radius-md);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+  .nav-mobile-pwd-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .nav-mobile-pwd-cmd {
+    color: var(--color-muted);
+  }
+  .nav-mobile-pwd-path {
+    color: var(--color-ink);
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .nav-mobile-waka {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 7px;
+    border-radius: var(--radius-xs);
+    background: var(--color-control-hover);
+    color: var(--color-ink);
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+  .nav-mobile-waka[hidden] { display: none; }
+
+  .nav-mobile-tree {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-base);
+  }
+  .mobile-dir-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .mobile-dir-heading {
+    margin: 0;
+    padding: 0 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-muted);
+    letter-spacing: 0.02em;
+  }
+  .mobile-dir-prefix,
+  .mobile-dir-slash {
+    color: var(--color-muted-soft);
+  }
+  .mobile-dir-branch {
+    list-style: none;
+    margin: 0 0 0 8px;
+    padding: 0 0 0 12px;
+    border-left: 1px solid var(--color-control-border);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .mobile-dir-branch li {
+    margin: 0;
+  }
+  .mobile-tree-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    min-height: 48px;
+    padding: 8px 12px;
+    border-radius: var(--radius-md);
     color: var(--color-ink);
     text-decoration: none;
-    padding: var(--space-base) 0;
-    border-bottom: 1px solid var(--color-hairline);
-    transition: color 0.15s;
+    transition: background-color 0.14s ease;
   }
-  .nav-mobile-link:hover,
-  .nav-mobile-link:active { color: var(--color-text-link); text-decoration: none; }
-  .nav-mobile-arrow {
-    font-size: 18px;
-    color: var(--color-muted-soft);
-    transition: transform 0.15s ease, color 0.15s ease;
+  .mobile-tree-link:hover,
+  .mobile-tree-link:active {
+    background: var(--color-control-hover);
+    text-decoration: none;
   }
-  .nav-mobile-link:hover .nav-mobile-arrow {
-    color: var(--color-text-link);
-    transform: translateX(3px);
+  .mobile-tree-link.is-current {
+    background: var(--color-control-active);
+    box-shadow: inset 2px 0 0 var(--color-prompt);
+  }
+  .mobile-tree-link--root {
+    border: 1px solid var(--color-control-border);
+    background: var(--color-drawer-card);
+    color: var(--color-ink);
+  }
+  .mobile-tree-text {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    min-width: 0;
+  }
+  .mobile-tree-cmd {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    color: var(--color-prompt);
+    flex-shrink: 0;
+  }
+  .mobile-tree-label {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+  .mobile-tree-enter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--color-muted);
+    flex-shrink: 0;
   }
 
   .nav-mobile-footer {
     flex-shrink: 0;
     margin-top: auto;
-    padding-top: var(--space-xl);
+    padding-top: var(--space-base);
+    border-top: 1px solid var(--color-header-border);
     display: flex;
     flex-direction: column;
-    gap: var(--space-base);
+    gap: var(--space-xs);
   }
   .nav-mobile-cta {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 48px;
+    gap: 8px;
+    height: 46px;
     background: var(--color-primary);
     color: var(--color-on-primary);
-    font-size: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
     font-weight: 500;
     border-radius: var(--radius-md);
     text-decoration: none;
-    transition: background 0.15s ease;
+    transition: background-color 0.14s ease;
   }
-  .nav-mobile-cta:hover { background: var(--color-primary-active); text-decoration: none; }
-  .nav-mobile-social {
-    display: flex;
-    gap: var(--space-sm);
+  .nav-mobile-cta:hover {
+    background: var(--color-primary-active);
+    color: var(--color-on-primary);
+    text-decoration: none;
   }
-  .nav-mobile-social a {
-    flex: 1;
+
+  .nav-mobile-theme {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-xs);
+  }
+  .theme-mobile-btn {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 48px;
-    background: var(--color-surface-strong);
+    gap: 7px;
+    height: 44px;
+    background: var(--color-drawer-card);
+    border: 1px solid var(--color-control-border);
+    border-radius: var(--radius-md);
+    color: var(--color-muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+  }
+  .theme-mobile-btn:hover {
+    background: var(--color-control-hover);
+    color: var(--color-ink);
+  }
+  .theme-mobile-btn.is-active {
+    background: var(--color-control-active);
+    color: var(--color-ink);
+    border-color: var(--color-ink);
+  }
+
+  .nav-mobile-social {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-xs);
+  }
+  .nav-mobile-social a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px;
+    background: var(--color-drawer-card);
+    border: 1px solid var(--color-control-border);
     border-radius: var(--radius-md);
     color: var(--color-ink);
-    transition: background 0.15s ease, color 0.15s ease;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.14s ease;
   }
-  .nav-mobile-social a:hover { background: var(--color-hairline-strong); text-decoration: none; }
+  .nav-mobile-social a:hover { background: var(--color-control-hover); text-decoration: none; }
+
   .nav-mobile-lang {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-xs);
   }
   .lang-mobile-btn {
-    flex: 1;
     display: flex;
     align-items: center;
     gap: var(--space-xs);
     justify-content: center;
-    height: 40px;
-    font-size: 13px;
-    font-weight: 600;
+    height: 44px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    font-weight: 500;
     color: var(--color-muted);
     text-decoration: none;
     border-radius: var(--radius-md);
-    border: 1px solid var(--color-hairline-strong);
-    transition: background 0.12s, color 0.12s;
+    border: 1px solid var(--color-control-border);
+    transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
   }
-  .lang-mobile-btn:hover { background: var(--color-surface-strong); color: var(--color-ink); text-decoration: none; }
+  .lang-mobile-btn:hover { background: var(--color-control-hover); color: var(--color-ink); text-decoration: none; }
+  .lang-mobile-btn.is-active {
+    background: var(--color-control-active);
+    color: var(--color-ink);
+    border-color: var(--color-ink);
+  }
 
-  /* Full desktop nav needs ~885px; between the mobile breakpoint and 1024px
-     drop the social icons (they stay in the footer) and tighten spacing. */
+  /* Tablet: drop icon duplicates (stay in footer) and divider. */
   @media (max-width: 1024px) {
-    .nav-bar { padding: 0 var(--space-lg); gap: var(--space-lg); }
-    .nav-icon-link { display: none; }
+    .nav-bar { padding: 0 var(--space-lg); gap: var(--space-sm); }
+    .nav-socials,
+    .nav-divider { display: none; }
+  }
+
+  @media (max-width: 820px) {
+    .waka-chip { display: none; }
   }
 
   @media (max-width: 768px) {
-    .nav-center { display: none; }
+    .shell-sep,
+    .dir-list,
+    .waka-chip,
+    .nav-socials,
+    .nav-divider,
+    .btn-nav,
+    .theme-toggle { display: none; }
+    .mobile-cwd { display: inline-flex; }
     .nav-hamburger { display: flex; }
-    .btn-nav { display: none; }
-    .nav-icon-link { display: none; }
-    .nav-bar { position: relative; z-index: 2; padding: 0 var(--space-base); gap: var(--space-md); }
-    .nav-end { margin-left: auto; gap: var(--space-xs); }
-    .nav-quick { display: flex; align-items: center; gap: 2px; margin-left: auto; }
-    .nav-quick + .nav-end { margin-left: 0; }
+    .nav-bar { position: relative; z-index: 2; padding: 0 var(--space-base); gap: var(--space-sm); }
+    .nav-end { margin-left: 0; gap: 0; }
     .nav-mobile { display: flex; }
     .nav-mobile.open {
       opacity: 1;
@@ -466,56 +1235,209 @@ const section = isIn(blogPath) ? 'blog' : isIn(coursesPath) ? 'courses' : undefi
     }
   }
 
-  @media (max-width: 640px) {
-    .nav-bar { padding: 0 var(--space-base); }
+  @media (max-width: 359px) {
+    .mobile-cwd { max-width: 104px; padding: 0 7px; font-size: 11.5px; }
   }
 
-  /* Logo, both section links and the menu button need ~318px; below 340px only one link stays: the
-     section the reader is not in, or Blog on pages outside both sections. */
-  @media (max-width: 339px) {
-    .nav-quick-link.current,
-    .nav-quick:not([data-section]) .nav-quick-link--courses { display: none; }
-  }
-
-  /* Short screens (small phones, landscape): tighter rows so the whole menu fits more often. */
   @media (max-width: 768px) and (max-height: 700px) {
-    .nav-mobile { padding-top: calc(64px + var(--space-base)); padding-bottom: var(--space-base); }
-    .nav-mobile-link { font-size: 20px; padding: var(--space-sm) 0; }
-    .nav-mobile-footer { padding-top: var(--space-lg); gap: var(--space-sm); }
+    .nav-mobile { padding-top: calc(60px + var(--space-sm)); gap: var(--space-base); }
+    .mobile-tree-link { min-height: 44px; padding: 6px 10px; }
+    .mobile-tree-label { font-size: 15px; }
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    header,
+    .shell-root,
+    .dir-trigger,
+    .dir-link,
+    .dir-chevron,
+    .dir-panel,
+    .dir-row-enter,
+    .btn-nav,
+    .theme-toggle,
+    .bar,
+    .nav-mobile {
+      transition: none;
+    }
+    .dir-trigger:active,
+    .dir-link:active,
+    .btn-nav:active,
+    .theme-toggle:active {
+      transform: none;
+    }
+  }
 </style>
 
 <script>
   import { isLang, switchLanguage } from '../i18n/switchLocale';
   import { liveWakatime } from '../lib/wakatimeLive';
+  import { applyTheme, getTheme, isTheme, THEME_EVENT, THEME_STORAGE_KEY, toggleTheme, type Theme } from '../lib/theme';
 
-  // The pill ships the number of the last deploy (or hidden, without one); every page swaps in the live one.
-  const codingTimePill = document.querySelector<HTMLElement>('.coding-time-pill');
-  const codingTimeText = codingTimePill?.querySelector('[data-waka="total"]');
-  if (codingTimePill && codingTimeText) {
+  function formatCompactHours(text: string): string {
+    const match = text.match(/([\d,.\s]+)\s*h(?:rs?|ours?)?/i);
+    return match ? `${match[1].replace(/\s+/g, '')}h` : text;
+  }
+
+  // Every page ships the build-time snapshot (or hidden) and swaps in the live hours from /api/wakatime.
+  const wakaChips = document.querySelectorAll<HTMLElement>('[data-waka-chip]');
+  if (wakaChips.length > 0) {
     liveWakatime()
       .then((data) => {
-        codingTimeText.textContent = data.totalText;
-        codingTimePill.hidden = false;
+        const compact = formatCompactHours(data.totalText);
+        wakaChips.forEach((chip) => {
+          const span = chip.querySelector('[data-waka-compact]');
+          if (span) span.textContent = compact;
+          chip.setAttribute('title', `${data.totalText} · WakaTime`);
+          chip.hidden = false;
+        });
       })
       .catch((err) => console.warn('[wakatime] live refresh failed, keeping the deploy snapshot:', err));
   }
 
+  // Theme controls (desktop keycap + mobile segmented toggle + system preference sync).
+  const themeToggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+  const mobileThemeBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-theme-set]'));
+
+  function syncThemeControls(theme: Theme) {
+    if (themeToggle) {
+      const label = theme === 'dark'
+        ? (themeToggle.dataset.labelLight ?? 'Switch to light mode')
+        : (themeToggle.dataset.labelDark ?? 'Switch to dark mode');
+      themeToggle.setAttribute('aria-label', label);
+      themeToggle.setAttribute('title', label);
+      themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
+    }
+    for (const btn of mobileThemeBtns) {
+      const active = btn.dataset.themeSet === theme;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    }
+  }
+
+  syncThemeControls(getTheme());
+
+  themeToggle?.addEventListener('click', () => {
+    syncThemeControls(toggleTheme());
+  });
+
+  for (const btn of mobileThemeBtns) {
+    btn.addEventListener('click', () => {
+      const next = btn.dataset.themeSet;
+      if (!isTheme(next)) return;
+      applyTheme(next, true);
+      syncThemeControls(next);
+    });
+  }
+
+  window.addEventListener(THEME_EVENT, (event) => {
+    syncThemeControls((event as CustomEvent<Theme>).detail);
+  });
+
+  const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+  systemDark.addEventListener('change', (e) => {
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem(THEME_STORAGE_KEY);
+    } catch {}
+    if (isTheme(saved)) return;
+    applyTheme(e.matches ? 'dark' : 'light', false);
+  });
+
   const header = document.getElementById('site-header');
   const toggle = document.getElementById('nav-toggle');
+  const mobileCwd = document.getElementById('mobile-cwd-trigger');
   const mobileNav = document.getElementById('nav-mobile');
+  const dirNav = document.querySelector<HTMLElement>('[data-dir-nav]');
+  const dropdownItems = Array.from(document.querySelectorAll<HTMLElement>('[data-dropdown]'));
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+  let activeDropdown: string | null = null;
+  let openedByHoverAt = 0;
+  let closeTimer: number | undefined;
+
+  function clearCloseTimer() {
+    if (closeTimer !== undefined) {
+      window.clearTimeout(closeTimer);
+      closeTimer = undefined;
+    }
+  }
+
+  function setDropdown(name: string | null, restoreFocus = false, viaHover = false) {
+    clearCloseTimer();
+    const prev = activeDropdown;
+    activeDropdown = name;
+    openedByHoverAt = name && viaHover ? Date.now() : 0;
+    for (const item of dropdownItems) {
+      const key = item.dataset.dropdown;
+      const trigger = item.querySelector<HTMLButtonElement>('[data-dropdown-trigger]');
+      const panel = item.querySelector<HTMLElement>('[data-dropdown-panel]');
+      const isOpen = key === name;
+      trigger?.setAttribute('aria-expanded', String(isOpen));
+      if (panel) panel.hidden = !isOpen;
+    }
+    if (!name && restoreFocus && prev) {
+      const prevTrigger = document.querySelector<HTMLButtonElement>(`[data-dropdown-trigger="${prev}"]`);
+      prevTrigger?.focus();
+    }
+  }
+
+  for (const item of dropdownItems) {
+    const key = item.dataset.dropdown ?? null;
+    const trigger = item.querySelector<HTMLButtonElement>('[data-dropdown-trigger]');
+    if (!key || !trigger) continue;
+
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      // On desktop, pointerenter fires right before click; do not immediately close a just-hovered panel.
+      if (activeDropdown === key && openedByHoverAt > 0 && Date.now() - openedByHoverAt < 450) {
+        openedByHoverAt = 0;
+        return;
+      }
+      setDropdown(activeDropdown === key ? null : key);
+    });
+
+    item.addEventListener('pointerenter', () => {
+      if (!finePointer.matches) return;
+      clearCloseTimer();
+      if (activeDropdown !== key) setDropdown(key, false, true);
+    });
+
+    item.addEventListener('pointerleave', () => {
+      if (!finePointer.matches) return;
+      clearCloseTimer();
+      closeTimer = window.setTimeout(() => {
+        if (activeDropdown === key) setDropdown(null);
+      }, 160);
+    });
+
+    item.querySelectorAll<HTMLAnchorElement>('a').forEach((link) => {
+      link.addEventListener('click', () => setDropdown(null));
+    });
+  }
+
+  dirNav?.addEventListener('focusout', (e) => {
+    const next = e.relatedTarget as Node | null;
+    if (activeDropdown && (!next || !dirNav.contains(next))) {
+      setDropdown(null);
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (activeDropdown && dirNav && !dirNav.contains(e.target as Node)) {
+      setDropdown(null);
+    }
+  });
 
   window.addEventListener('scroll', () => {
     header?.classList.toggle('scrolled', window.scrollY > 8);
   }, { passive: true });
 
-  // Long reads: scrolling down hides the header, any scroll up brings it back. The html class lets
-  // sticky side rails move up into the freed space.
-  const HEADER_HEIGHT = 64;
+  // Long reads: scrolling down hides the header, any scroll up brings it back.
+  const HEADER_HEIGHT = 60;
   const SCROLL_NOISE = 4;
   if (header && header.hasAttribute('data-auto-hide')) {
     const setHidden = (hidden: boolean) => {
+      if (hidden && (activeDropdown !== null || mobileNav?.classList.contains('open'))) return;
       header.classList.toggle('is-hidden', hidden);
       document.documentElement.classList.toggle('header-hidden', hidden);
     };
@@ -530,32 +1452,40 @@ const section = isIn(blogPath) ? 'blog' : isIn(coursesPath) ? 'courses' : undefi
   }
 
   function setMenu(open: boolean) {
+    if (open) setDropdown(null);
     mobileNav?.classList.toggle('open', open);
     toggle?.setAttribute('aria-expanded', String(open));
+    mobileCwd?.setAttribute('aria-expanded', String(open));
     mobileNav?.setAttribute('aria-hidden', String(!open));
     mobileNav?.toggleAttribute('inert', !open);
     document.body.style.overflow = open ? 'hidden' : '';
   }
 
-  toggle?.addEventListener('click', () => {
-    setMenu(!mobileNav?.classList.contains('open'));
-  });
+  const toggleMenu = () => setMenu(!mobileNav?.classList.contains('open'));
+  toggle?.addEventListener('click', toggleMenu);
+  mobileCwd?.addEventListener('click', toggleMenu);
 
-  // Close the menu on any link tap; the contact modal (z-index 200) opens above it
-  mobileNav?.querySelectorAll<HTMLAnchorElement>('a').forEach(link => {
+  mobileNav?.querySelectorAll<HTMLAnchorElement>('a').forEach((link) => {
     link.addEventListener('click', () => setMenu(false));
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && mobileNav?.classList.contains('open')) setMenu(false);
+    if (e.key !== 'Escape') return;
+    if (activeDropdown) {
+      e.preventDefault();
+      setDropdown(null, true);
+    } else if (mobileNav?.classList.contains('open')) {
+      setMenu(false);
+      toggle?.focus();
+    }
   });
 
   window.addEventListener('resize', () => {
     if (window.innerWidth > 768 && mobileNav?.classList.contains('open')) setMenu(false);
+    if (window.innerWidth <= 768 && activeDropdown) setDropdown(null);
   });
 
-  // Mobile language switcher
-  document.querySelectorAll<HTMLAnchorElement>('[data-lang-mobile]').forEach(btn => {
+  document.querySelectorAll<HTMLAnchorElement>('[data-lang-mobile]').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       const newLang = btn.dataset.langMobile;
