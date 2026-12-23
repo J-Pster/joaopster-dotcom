@@ -5,6 +5,7 @@ import { languages, defaultLang, type Lang } from '../i18n/ui';
 const currentLang = (Astro.currentLocale ?? defaultLang) as Lang;
 
 const codes: Record<Lang, string> = { pt: 'PT', en: 'EN', es: 'ES' };
+const locales: Record<Lang, string> = { pt: 'pt_BR', en: 'en_US', es: 'es_ES' };
 ---
 
 <div class="lang-selector" id="lang-selector">
@@ -24,18 +25,25 @@ const codes: Record<Lang, string> = { pt: 'PT', en: 'EN', es: 'ES' };
   </button>
 
   <div class="lang-dropdown" id="lang-dropdown" role="listbox" aria-label="Select language">
-    {(Object.entries(languages) as [Lang, string][]).map(([lang, label]) => (
-      <button
-        type="button"
-        class:list={['lang-option', lang === currentLang && 'lang-option--active']}
-        data-lang={lang}
-        role="option"
-        aria-selected={lang === currentLang}
-      >
-        <LanguageFlag lang={lang} width={18} />
-        <span class="lang-label">{label}</span>
-      </button>
-    ))}
+    <div class="lang-dropdown-head" aria-hidden="true">
+      <span class="lang-prompt">❯</span>
+      <span>LANG={locales[currentLang]}</span>
+    </div>
+    <div class="lang-dropdown-list">
+      {(Object.entries(languages) as [Lang, string][]).map(([lang, label]) => (
+        <button
+          type="button"
+          class:list={['lang-option', lang === currentLang && 'lang-option--active']}
+          data-lang={lang}
+          role="option"
+          aria-selected={lang === currentLang}
+        >
+          <LanguageFlag lang={lang} width={18} />
+          <span class="lang-label">{label}</span>
+          <span class="lang-locale-code" aria-hidden="true">{codes[lang]}</span>
+        </button>
+      ))}
+    </div>
   </div>
 </div>
 
@@ -47,7 +55,7 @@ const codes: Record<Lang, string> = { pt: 'PT', en: 'EN', es: 'ES' };
     align-items: center;
     gap: 6px;
     height: 30px;
-    padding: 0 8px;
+    padding: 0 9px;
     background: var(--color-control-bg);
     border: 1px solid var(--color-control-border);
     border-radius: var(--radius-sm);
@@ -57,11 +65,14 @@ const codes: Record<Lang, string> = { pt: 'PT', en: 'EN', es: 'ES' };
     font-weight: 500;
     color: var(--color-ink);
     touch-action: manipulation;
-    transition: background-color 0.14s ease, border-color 0.14s ease;
+    transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
   }
   .lang-trigger:hover {
     background: var(--color-control-hover);
     border-color: var(--color-muted-soft);
+  }
+  .lang-trigger:active {
+    transform: scale(0.97);
   }
   .lang-trigger:focus-visible,
   .lang-option:focus-visible {
@@ -91,13 +102,45 @@ const codes: Record<Lang, string> = { pt: 'PT', en: 'EN', es: 'ES' };
     color: var(--color-ink);
     border-radius: var(--radius-lg);
     box-shadow: var(--color-popover-shadow);
-    padding: 5px;
-    min-width: 146px;
+    min-width: 184px;
     z-index: 200;
+    overflow: hidden;
     flex-direction: column;
-    gap: 2px;
+    transform-origin: top right;
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transition: opacity 0.15s cubic-bezier(0.23, 1, 0.32, 1), transform 0.15s cubic-bezier(0.23, 1, 0.32, 1);
   }
   .lang-selector.open .lang-dropdown { display: flex; }
+  @starting-style {
+    .lang-selector.open .lang-dropdown {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.96);
+    }
+  }
+
+  .lang-dropdown-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 11px;
+    background: var(--color-popover-head);
+    color: var(--color-ink);
+    border-bottom: 1px solid var(--color-popover-border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .lang-prompt {
+    color: var(--color-prompt);
+  }
+  .lang-dropdown-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 5px;
+  }
 
   .lang-option {
     display: flex;
@@ -123,8 +166,13 @@ const codes: Record<Lang, string> = { pt: 'PT', en: 'EN', es: 'ES' };
   .lang-option--active {
     background: var(--color-control-active);
     color: var(--color-ink);
+    box-shadow: inset 2px 0 0 var(--color-prompt);
   }
   .lang-label { flex: 1; }
+  .lang-locale-code {
+    font-size: 11px;
+    color: var(--color-muted);
+  }
 
   @media (max-width: 768px) {
     .lang-selector { display: none; }
@@ -133,8 +181,12 @@ const codes: Record<Lang, string> = { pt: 'PT', en: 'EN', es: 'ES' };
   @media (prefers-reduced-motion: reduce) {
     .lang-trigger,
     .lang-chevron,
+    .lang-dropdown,
     .lang-option {
       transition: none;
+    }
+    .lang-trigger:active {
+      transform: none;
     }
   }
 </style>
