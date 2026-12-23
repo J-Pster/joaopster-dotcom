@@ -72,7 +72,6 @@ const moreOnGithubLabel = t('reposPage.moreOnGithub').replace('{count}', String(
             <span class="repos-cmd-meta">· {heroMetaLabel}</span>
           </p>
           <h1>{t('reposPage.heading')}</h1>
-          <p class="repos-sub">{t('reposPage.sub')}</p>
         </div>
 
         <a
@@ -172,7 +171,7 @@ const moreOnGithubLabel = t('reposPage.moreOnGithub').replace('{count}', String(
             )}
             {leadRepo.preview.kind === 'image' && (
               <div class:list={['preview-frame', 'preview-frame--lead', leadRepo.preview.fit === 'cover' && 'preview-frame--cover']}>
-                <Image src={leadRepo.preview.src} alt={leadRepo.preview.alt[lang]} widths={[480, 840]} sizes="(max-width: 820px) 100vw, 560px" loading="eager" />
+                <Image src={leadRepo.preview.src} alt={leadRepo.preview.alt[lang]} widths={[560, 1120]} sizes="(max-width: 820px) 100vw, 560px" loading="eager" />
               </div>
             )}
             {leadRepo.preview.kind === 'image-pair' && (
@@ -207,7 +206,7 @@ const moreOnGithubLabel = t('reposPage.moreOnGithub').replace('{count}', String(
               )}
               {repo.preview.kind === 'image' && (
                 <div class:list={['preview-frame', repo.preview.fit === 'cover' && 'preview-frame--cover']}>
-                  <Image src={repo.preview.src} alt={repo.preview.alt[lang]} widths={[400, 720]} sizes="(max-width: 820px) 100vw, 520px" loading="eager" />
+                  <Image src={repo.preview.src} alt={repo.preview.alt[lang]} widths={[520, 1040]} sizes="(max-width: 820px) 100vw, 520px" loading="eager" />
                 </div>
               )}
               {repo.preview.kind === 'terminal' && (
@@ -452,20 +451,13 @@ const moreOnGithubLabel = t('reposPage.moreOnGithub').replace('{count}', String(
     font-weight: 600;
   }
   .repos-hero-copy h1 {
-    margin: 0 0 6px;
+    margin: 0;
     font-family: 'JetBrains Mono', monospace;
     font-size: 36px;
     line-height: 1.1;
     letter-spacing: -0.03em;
     font-weight: 600;
     color: var(--color-ink);
-  }
-  .repos-sub {
-    margin: 0;
-    font-size: 15px;
-    line-height: 1.5;
-    color: var(--color-body);
-    text-wrap: pretty;
   }
 
   .repos-github-cta {
@@ -747,11 +739,12 @@ const moreOnGithubLabel = t('reposPage.moreOnGithub').replace('{count}', String(
   }
   .preview-frame--lead {
     aspect-ratio: 16 / 9;
-    padding: 20px 24px;
+    padding: 0;
     background: var(--color-terminal-bg);
     color: var(--color-terminal-text);
   }
   .preview-frame--cover {
+    aspect-ratio: 16 / 9;
     padding: 0;
     background: var(--color-terminal-bg);
     color: var(--color-terminal-text);

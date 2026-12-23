@@ -1,8 +1,8 @@
 import type { ImageMetadata } from 'astro';
 import type { Lang } from '../i18n/ui';
-import harpiaBannerImg from '../assets/repos/harpia-banner.png';
-import pexLightImg from '../assets/repos/pex-light.png';
-import pexDarkImg from '../assets/repos/pex-dark.png';
+import harpiaCardImg from '../assets/repos/harpia-card.png';
+import psterPluginsCardImg from '../assets/repos/pster-plugins-card.png';
+import pexCardImg from '../assets/repos/pex-card.png';
 import usbDashboardImg from '../assets/repos/usb-dashboard.png';
 import sptLinuxKitImg from '../assets/repos/spt-linux-kit.png';
 import linuxEffectWebcamImg from '../assets/repos/linux-effect-webcam.png';
@@ -83,12 +83,12 @@ export const OPEN_SOURCE_REPOS: readonly OpenSourceRepo[] = [
     },
     preview: {
       kind: 'image',
-      src: harpiaBannerImg,
-      fit: 'contain',
+      src: harpiaCardImg,
+      fit: 'cover',
       alt: {
-        en: 'Harpia Agent Development Environment banner',
-        pt: 'Banner do Harpia, ambiente de desenvolvimento para agentes de IA',
-        es: 'Banner de Harpia, entorno de desarrollo para agentes de IA',
+        en: 'Harpia Agent Development Environment brand banner',
+        pt: 'Banner oficial do Harpia, ambiente de desenvolvimento para agentes de IA',
+        es: 'Banner oficial de Harpia, entorno de desarrollo para agentes de IA',
       },
     },
   },
@@ -113,14 +113,14 @@ export const OPEN_SOURCE_REPOS: readonly OpenSourceRepo[] = [
       es: 'Craft de UI con linter anti-slop, auditorías deterministas de paridad, reglas de escritura y flujos seguros de git para agentes de código.',
     },
     preview: {
-      kind: 'terminal',
-      lines: [
-        { prompt: '$', text: 'npx skills add J-Pster/pster-plugins' },
-        { prompt: '✓', text: 'ui-design, ui-explore, ui-review, ui-qa', tone: 'ok' },
-        { prompt: '✓', text: 'writing-rules, trust-pyramid, break-probe', tone: 'ok' },
-        { prompt: '$', text: 'node scripts/sync-local.mjs --check' },
-        { prompt: '✓', text: '14 skills synced across Claude, Codex, AGY', tone: 'ok' },
-      ],
+      kind: 'image',
+      src: psterPluginsCardImg,
+      fit: 'cover',
+      alt: {
+        en: 'pster-plugins brand banner',
+        pt: 'Banner oficial do pster-plugins',
+        es: 'Banner oficial de pster-plugins',
+      },
     },
   },
   {
@@ -144,14 +144,13 @@ export const OPEN_SOURCE_REPOS: readonly OpenSourceRepo[] = [
       es: 'Transcripción offline con Whisper y Parakeet, burbuja flotante en Android, puente nativo a la GPU del PC, emparejamiento QR Wi-Fi e historial unificado.',
     },
     preview: {
-      kind: 'image-pair',
-      light: pexLightImg,
-      dark: pexDarkImg,
-      fit: 'contain',
+      kind: 'image',
+      src: pexCardImg,
+      fit: 'cover',
       alt: {
-        en: 'pex desktop voice dictation interface',
-        pt: 'Interface desktop do pex para ditado por voz',
-        es: 'Interfaz de escritorio de pex para dictado por voz',
+        en: 'pex local-first voice dictation brand banner',
+        pt: 'Banner oficial do pex, ditado por voz local-first',
+        es: 'Banner oficial de pex, dictado por voz local-first',
       },
     },
   },
