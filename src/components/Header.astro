@@ -1279,7 +1279,7 @@ const aboutCountLabel = t('nav.itemsCount').replace('{count}', String(aboutItems
 <script>
   import { isLang, switchLanguage } from '../i18n/switchLocale';
   import { liveWakatime } from '../lib/wakatimeLive';
-  import { applyTheme, getTheme, isTheme, THEME_EVENT, THEME_STORAGE_KEY, toggleTheme, type Theme } from '../lib/theme';
+  import { applyTheme, getTheme, isTheme, THEME_EVENT, toggleTheme, type Theme } from '../lib/theme';
 
   function formatCompactHours(text: string): string {
     const match = text.match(/([\d,.\s]+)\s*h(?:rs?|ours?)?/i);
@@ -1302,7 +1302,7 @@ const aboutCountLabel = t('nav.itemsCount').replace('{count}', String(aboutItems
       .catch((err) => console.warn('[wakatime] live refresh failed, keeping the deploy snapshot:', err));
   }
 
-  // Theme controls (desktop keycap + mobile segmented toggle + system preference sync).
+  // Theme controls (desktop keycap + mobile segmented toggle; defaults to light, persists user choice).
   const themeToggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
   const mobileThemeBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-theme-set]'));
 
@@ -1339,16 +1339,6 @@ const aboutCountLabel = t('nav.itemsCount').replace('{count}', String(aboutItems
 
   window.addEventListener(THEME_EVENT, (event) => {
     syncThemeControls((event as CustomEvent<Theme>).detail);
-  });
-
-  const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
-  systemDark.addEventListener('change', (e) => {
-    let saved: string | null = null;
-    try {
-      saved = localStorage.getItem(THEME_STORAGE_KEY);
-    } catch {}
-    if (isTheme(saved)) return;
-    applyTheme(e.matches ? 'dark' : 'light', false);
   });
 
   const header = document.getElementById('site-header');

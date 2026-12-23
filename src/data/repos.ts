@@ -3,10 +3,15 @@ import type { Lang } from '../i18n/ui';
 import harpiaCardImg from '../assets/repos/harpia-card.png';
 import psterPluginsCardImg from '../assets/repos/pster-plugins-card.png';
 import pexCardImg from '../assets/repos/pex-card.png';
-import usbDashboardImg from '../assets/repos/usb-dashboard.png';
-import sptLinuxKitImg from '../assets/repos/spt-linux-kit.png';
+import usbDashboardCardImg from '../assets/repos/usb-dashboard-card.png';
+import sptLinuxKitCardImg from '../assets/repos/spt-linux-kit-card.png';
 import linuxEffectWebcamImg from '../assets/repos/linux-effect-webcam.png';
-import screencastToMp4Img from '../assets/repos/screencast-to-mp4.png';
+import screencastToMp4CardImg from '../assets/repos/screencast-to-mp4-card.png';
+import whonixShieldCardImg from '../assets/repos/whonix-shield-card.png';
+import psterSetupCardImg from '../assets/repos/pster-setup-card.png';
+import psterClipingCardImg from '../assets/repos/pster-cliping-card.png';
+import psterLiveAvatarCardImg from '../assets/repos/pster-live-avatar-card.png';
+import ohMyClaudecodeCardImg from '../assets/repos/oh-my-claudecode-card.png';
 
 export type RepoCategory = 'tooling' | 'systems' | 'apps' | 'contributions';
 
@@ -177,8 +182,8 @@ export const OPEN_SOURCE_REPOS: readonly OpenSourceRepo[] = [
     },
     preview: {
       kind: 'image',
-      src: usbDashboardImg,
-      fit: 'contain',
+      src: usbDashboardCardImg,
+      fit: 'cover',
       alt: {
         en: 'usb-dashboard retro GTK4 hardware and AI quota HUD',
         pt: 'HUD retro GTK4 do usb-dashboard com métricas de hardware e IA',
@@ -208,7 +213,7 @@ export const OPEN_SOURCE_REPOS: readonly OpenSourceRepo[] = [
     },
     preview: {
       kind: 'image',
-      src: sptLinuxKitImg,
+      src: sptLinuxKitCardImg,
       fit: 'cover',
       alt: {
         en: 'spt-linux-kit Tauri 2 desktop control panel',
@@ -271,12 +276,12 @@ export const OPEN_SOURCE_REPOS: readonly OpenSourceRepo[] = [
     },
     preview: {
       kind: 'image',
-      src: screencastToMp4Img,
-      fit: 'contain',
+      src: screencastToMp4CardImg,
+      fit: 'cover',
       alt: {
-        en: 'screencast-to-mp4 pipeline visual',
-        pt: 'Fluxo de conversão do screencast-to-mp4',
-        es: 'Flujo de conversión de screencast-to-mp4',
+        en: 'screencast-to-mp4 .webm to .mp4 NVENC ffmpeg pipeline',
+        pt: 'Fluxo .webm para .mp4 com NVENC e ffmpeg do screencast-to-mp4',
+        es: 'Flujo .webm a .mp4 con NVENC y ffmpeg de screencast-to-mp4',
       },
     },
   },
@@ -301,12 +306,14 @@ export const OPEN_SOURCE_REPOS: readonly OpenSourceRepo[] = [
       es: 'Gestor Whonix KVM con autorrecuperación, watchdog por CLI e interfaz nativa GTK 4 / Libadwaita compatible con kill switch de VPN.',
     },
     preview: {
-      kind: 'terminal',
-      lines: [
-        { prompt: '$', text: 'whonix heal' },
-        { prompt: '✓', text: 'Gateway SLIRP isolated', tone: 'ok' },
-        { prompt: '✓', text: 'VPN kill-switch intact', tone: 'ok' },
-      ],
+      kind: 'image',
+      src: whonixShieldCardImg,
+      fit: 'cover',
+      alt: {
+        en: 'whonix-shield KVM workstation to Tor SLIRP gateway isolation diagram',
+        pt: 'Diagrama do whonix-shield isolando Workstation e Gateway Tor com kill switch de VPN',
+        es: 'Diagrama de whonix-shield aislando Workstation y Gateway Tor con kill switch de VPN',
+      },
     },
   },
   {
@@ -387,12 +394,14 @@ export const OPEN_SOURCE_REPOS: readonly OpenSourceRepo[] = [
       es: 'Scripts de configuración y auditoría para Ubuntu 26.04 LTS con LUKS2 + FIDO2, GNOME 50 Wayland, NVIDIA 160Hz VRR y Kernel 7.0.',
     },
     preview: {
-      kind: 'terminal',
-      lines: [
-        { prompt: '$', text: './scripts/audit.sh' },
-        { prompt: '✓', text: 'LUKS2+FIDO2 · Kernel 7.0', tone: 'ok' },
-        { prompt: '✓', text: 'GNOME 50 · 160Hz VRR', tone: 'ok' },
-      ],
+      kind: 'image',
+      src: psterSetupCardImg,
+      fit: 'cover',
+      alt: {
+        en: 'pster-setup Ubuntu 26.04 LTS desktop blueprint covering LUKS2, GNOME 50, NVIDIA 160Hz, and audit script',
+        pt: 'Blueprint Ubuntu 26.04 LTS do pster-setup com LUKS2, GNOME 50, NVIDIA 160Hz e script de auditoria',
+        es: 'Blueprint Ubuntu 26.04 LTS de pster-setup con LUKS2, GNOME 50, NVIDIA 160Hz y script de auditoría',
+      },
     },
   },
   {
@@ -416,12 +425,14 @@ export const OPEN_SOURCE_REPOS: readonly OpenSourceRepo[] = [
       es: 'Aplicación Electron y motor Python para selección de cortes con IA, subtítulos incrustados, miniaturas y metadatos.',
     },
     preview: {
-      kind: 'terminal',
-      lines: [
-        { prompt: '$', text: 'clipador "youtu.be/..."' },
-        { prompt: '✓', text: '6 viral cuts (9:16 + 16:9)', tone: 'ok' },
-        { prompt: '✓', text: 'burned subs + AI thumbs', tone: 'ok' },
-      ],
+      kind: 'image',
+      src: psterClipingCardImg,
+      fit: 'cover',
+      alt: {
+        en: 'pster-cliping pipeline turning 16:9 YouTube videos into 9:16 vertical clips with AI cuts and subtitles',
+        pt: 'Fluxo do pster-cliping transformando vídeos 16:9 do YouTube em cortes verticais 9:16 com IA e legendas',
+        es: 'Flujo de pster-cliping convirtiendo videos 16:9 de YouTube en clips verticales 9:16 con IA y subtítulos',
+      },
     },
   },
   {
@@ -474,12 +485,14 @@ export const OPEN_SOURCE_REPOS: readonly OpenSourceRepo[] = [
       es: 'Avatar 3D procedural con seguimiento facial en tiempo real y overlay de teclado/ratón para OBS Browser Source, 100% offline.',
     },
     preview: {
-      kind: 'terminal',
-      lines: [
-        { prompt: '$', text: 'python avatar/serve.py' },
-        { prompt: '✓', text: 'MediaPipe 468 landmarks', tone: 'ok' },
-        { prompt: '✓', text: 'OBS 60fps · 100% offline', tone: 'ok' },
-      ],
+      kind: 'image',
+      src: psterLiveAvatarCardImg,
+      fit: 'cover',
+      alt: {
+        en: 'pster-live-avatar MediaPipe 468 face landmarks to Three.js 3D OBS 60 FPS offline overlay pipeline',
+        pt: 'Pipeline do pster-live-avatar ligando MediaPipe 468 landmarks ao overlay 3D Three.js 60 FPS offline no OBS',
+        es: 'Pipeline de pster-live-avatar conectando MediaPipe 468 puntos al overlay 3D Three.js 60 FPS offline en OBS',
+      },
     },
   },
   {
@@ -503,10 +516,14 @@ export const OPEN_SOURCE_REPOS: readonly OpenSourceRepo[] = [
       es: 'Orquestación multi-agente para Claude Code. Contribución de 15 mil líneas en 376 archivos con soporte multirrepositorio, aceptada en mayo de 2026.',
     },
     preview: {
-      kind: 'stat',
-      headline: '+15,240 LOC',
-      subline: '376 files · merged May 2026',
-      footer: '★ 41.4k upstream PR',
+      kind: 'image',
+      src: ohMyClaudecodeCardImg,
+      fit: 'cover',
+      alt: {
+        en: 'oh-my-claudecode merged upstream pull request adding +15,240 lines for multi-repo workspaces',
+        pt: 'Pull request upstream mesclado no oh-my-claudecode com +15.240 linhas para workspaces multi-repo',
+        es: 'Pull request upstream fusionado en oh-my-claudecode con +15.240 líneas para workspaces multirrepositorio',
+      },
     },
   },
   {

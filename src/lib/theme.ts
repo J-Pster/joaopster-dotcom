@@ -10,7 +10,7 @@ export function isTheme(value: string | null | undefined): value is Theme {
 export function getTheme(): Theme {
   const attr = document.documentElement.dataset.theme;
   if (isTheme(attr)) return attr;
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  return 'light';
 }
 
 export function applyTheme(theme: Theme, persist = true): void {

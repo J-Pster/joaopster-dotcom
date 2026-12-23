@@ -303,8 +303,8 @@ const moreOnGithubLabel = t('reposPage.moreOnGithub').replace('{count}', String(
                 <Image
                   src={repo.preview.src}
                   alt={repo.preview.alt[lang]}
-                  widths={[360, 560]}
-                  sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 360px"
+                  widths={[380, 760]}
+                  sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 380px"
                   loading="lazy"
                 />
               )}
@@ -924,9 +924,9 @@ const moreOnGithubLabel = t('reposPage.moreOnGithub').replace('{count}', String(
   }
 
   .compact-vis {
-    height: 122px;
-    background: var(--color-frame-matte);
-    color: var(--color-ink);
+    aspect-ratio: 22 / 10;
+    background: var(--color-terminal-bg);
+    color: var(--color-terminal-text);
     border-bottom: 1px solid var(--color-popover-border);
     overflow: hidden;
     display: flex;
