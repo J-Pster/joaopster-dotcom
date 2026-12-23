@@ -1,8 +1,8 @@
 import type { ImageMetadata } from 'astro';
 import type { Lang } from '../i18n/ui';
-import harpiaCardImg from '../assets/repos/harpia-card.png';
-import psterPluginsCardImg from '../assets/repos/pster-plugins-card.png';
-import pexCardImg from '../assets/repos/pex-card.png';
+import harpiaCardImg from '../assets/repos/harpia-showcase.png';
+import psterPluginsCardImg from '../assets/repos/pster-plugins-showcase.png';
+import pexCardImg from '../assets/repos/pex-showcase.png';
 import usbDashboardCardImg from '../assets/repos/usb-dashboard-card.png';
 import sptLinuxKitCardImg from '../assets/repos/spt-linux-kit-card.png';
 import linuxEffectWebcamImg from '../assets/repos/linux-effect-webcam.png';
@@ -11,7 +11,6 @@ import whonixShieldCardImg from '../assets/repos/whonix-shield-card.png';
 import psterSetupCardImg from '../assets/repos/pster-setup-card.png';
 import psterClipingCardImg from '../assets/repos/pster-cliping-card.png';
 import psterLiveAvatarCardImg from '../assets/repos/pster-live-avatar-card.png';
-import ohMyClaudecodeCardImg from '../assets/repos/oh-my-claudecode-card.png';
 
 export type RepoCategory = 'tooling' | 'systems' | 'apps' | 'contributions';
 
@@ -69,8 +68,6 @@ export const OPEN_SOURCE_REPOS: readonly OpenSourceRepo[] = [
     name: 'harpia',
     owner: 'Harpia-Studio',
     url: 'https://github.com/Harpia-Studio/harpia',
-    homepageUrl: 'https://getharpia.dev',
-    homepageLabel: 'getharpia.dev',
     language: 'TypeScript',
     platform: 'Desktop · Web · Mobile',
     category: 'tooling',
@@ -503,6 +500,7 @@ export const OPEN_SOURCE_REPOS: readonly OpenSourceRepo[] = [
     language: 'TypeScript',
     platform: 'Upstream PR',
     category: 'contributions',
+    visible: false,
     stars: '41.4k',
     tags: ['Upstream PR', 'TypeScript'],
     pitch: {
@@ -516,14 +514,10 @@ export const OPEN_SOURCE_REPOS: readonly OpenSourceRepo[] = [
       es: 'Orquestación multi-agente para Claude Code. Contribución de 15 mil líneas en 376 archivos con soporte multirrepositorio, aceptada en mayo de 2026.',
     },
     preview: {
-      kind: 'image',
-      src: ohMyClaudecodeCardImg,
-      fit: 'cover',
-      alt: {
-        en: 'oh-my-claudecode merged upstream pull request adding +15,240 lines for multi-repo workspaces',
-        pt: 'Pull request upstream mesclado no oh-my-claudecode com +15.240 linhas para workspaces multi-repo',
-        es: 'Pull request upstream fusionado en oh-my-claudecode con +15.240 líneas para workspaces multirrepositorio',
-      },
+      kind: 'stat',
+      headline: '+15,240 LOC',
+      subline: '376 files · merged May 2026',
+      footer: '★ 41.4k upstream PR',
     },
   },
   {
