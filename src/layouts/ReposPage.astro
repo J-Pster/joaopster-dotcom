@@ -5,7 +5,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import CTASection from '../components/sections/CTASection.astro';
 import { useTranslations, defaultLang, type Lang } from '../i18n/ui';
-import { getPinnedRepos, getOtherRepos, type RepoCategory } from '../data/repos';
+import { getPinnedRepos, getOtherRepos, getRemainingGithubRepoCount, type RepoCategory } from '../data/repos';
 import { REPOS_PATHS } from '../lib/reposPath';
 
 const lang = (Astro.currentLocale ?? defaultLang) as Lang;
@@ -42,12 +42,14 @@ const rawCategories: readonly { id: 'all' | RepoCategory; label: string; count: 
 const categoryOrder = rawCategories.filter((cat) => cat.id === 'all' || cat.count > 0);
 
 const moreCount = otherRepos.length;
+const remainingGithubCount = getRemainingGithubRepoCount();
 const heroMetaLabel = t('reposPage.heroMeta')
   .replace('{pinned}', '3')
   .replace('{more}', String(moreCount));
 const initialCountLabel = t('reposPage.count')
   .replace('{shown}', String(moreCount))
   .replace('{total}', String(moreCount));
+const moreOnGithubLabel = t('reposPage.moreOnGithub').replace('{count}', String(remainingGithubCount));
 ---
 
 <!doctype html>
@@ -418,6 +420,26 @@ const initialCountLabel = t('reposPage.count')
           {t('reposPage.clearFilter')}
         </button>
       </div>
+
+      {remainingGithubCount > 0 && (
+        <a
+          href="https://github.com/J-Pster?tab=repositories"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="repos-more-gh"
+        >
+          <span class="repos-more-gh-cmd" aria-hidden="true">
+            <span class="repos-prompt">❯</span>
+            <span>github.com/J-Pster?tab=repositories</span>
+          </span>
+          <span class="repos-more-gh-cta">
+            <span>{moreOnGithubLabel}</span>
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+              <path d="M4.5 11.5 11.5 4.5m0 0H6m5.5 0V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </a>
+      )}
     </main>
 
     <CTASection />
@@ -1122,7 +1144,48 @@ const initialCountLabel = t('reposPage.count')
     background: var(--color-control-hover);
   }
 
+  .repos-more-gh {
+    margin-top: var(--space-lg);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    flex-wrap: wrap;
+    padding: 13px 16px;
+    background: var(--color-popover-head);
+    color: var(--color-ink);
+    border: 1px solid var(--color-popover-border);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    transition: background-color 0.14s ease, border-color 0.14s ease;
+  }
+  .repos-more-gh:hover {
+    background: var(--color-control-hover);
+    border-color: var(--color-muted);
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+  .repos-more-gh-cmd {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+  .repos-more-gh-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--color-text-link);
+    font-variant-numeric: tabular-nums;
+  }
+
   .repos-github-cta:focus-visible,
+  .repos-more-gh:focus-visible,
   .pin-path:focus-visible,
   .ext-link:focus-visible,
   .copy-btn:focus-visible,
@@ -1173,6 +1236,7 @@ const initialCountLabel = t('reposPage.count')
 
   @media (prefers-reduced-motion: reduce) {
     .repos-github-cta,
+    .repos-more-gh,
     .copy-btn,
     .folder-tab,
     .compact-card {

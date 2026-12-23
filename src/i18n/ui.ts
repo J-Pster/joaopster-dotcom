@@ -66,6 +66,7 @@ export const ui = {
     'reposPage.empty': 'Nenhum repositório encontrado em ~/repos.',
     'reposPage.clearFilter': 'Limpar filtro',
     'reposPage.count': '{shown} de {total} repos',
+    'reposPage.moreOnGithub': 'Veja mais {count} repositórios no meu GitHub',
 
     'hero.role': `Sócio-fundador e engenheiro de software`,
     'hero.sub': `Sou um dev all-in-one e autodidata, obcecado por produtividade, e o que me dá orgulho é ver meu código rodando em produção e economizando o tempo de quem usa.`,
@@ -372,6 +373,7 @@ export const ui = {
     'reposPage.empty': 'No matching entries in ~/repos.',
     'reposPage.clearFilter': 'Reset filter',
     'reposPage.count': '{shown} of {total} repos',
+    'reposPage.moreOnGithub': 'See {count} more repositories on GitHub',
 
     'hero.role': `Co-founder and software engineer`,
     'hero.sub': `I'm a self-taught, all-in-one developer, obsessed with productivity. What makes me proud is seeing my code run in production and save time for the people who use it.`,
@@ -678,6 +680,7 @@ export const ui = {
     'reposPage.empty': 'No hay repositorios que coincidan en ~/repos.',
     'reposPage.clearFilter': 'Limpiar filtro',
     'reposPage.count': '{shown} de {total} repos',
+    'reposPage.moreOnGithub': 'Ver {count} repositorios más en mi GitHub',
 
     'hero.role': `Socio fundador e ingeniero de software`,
     'hero.sub': `Soy un desarrollador all-in-one y autodidacta, obsesionado con la productividad, y lo que me enorgullece es ver mi código funcionando en producción y ahorrándole tiempo a quien lo usa.`,

@@ -62,6 +62,9 @@ export const PINNED_REPO_SLUGS = [
   'usb-dashboard',
 ] as const satisfies readonly [string, string, string];
 
+/** Total public repositories on github.com/J-Pster (used to compute the "See N more on GitHub" link). */
+export const GITHUB_PUBLIC_REPO_COUNT = 55;
+
 export const OPEN_SOURCE_REPOS: readonly OpenSourceRepo[] = [
   {
     slug: 'pster-plugins',
@@ -216,6 +219,7 @@ export const OPEN_SOURCE_REPOS: readonly OpenSourceRepo[] = [
     language: 'Shell',
     platform: 'Linux',
     category: 'systems',
+    visible: false,
     highlightBadge: '0 MB idle',
     tags: ['Shell', 'v4l2', 'OBS'],
     installCmd: 'git clone https://github.com/J-Pster/linux-effect-webcam.git && cd linux-effect-webcam && ./install.sh',
@@ -313,6 +317,7 @@ export const OPEN_SOURCE_REPOS: readonly OpenSourceRepo[] = [
     language: 'Shell',
     platform: 'Linux',
     category: 'systems',
+    visible: false,
     tags: ['Shell', 'iproute2', 'WireGuard'],
     installCmd: 'git clone https://github.com/J-Pster/tailscale-killswitch-bypass.git && cd tailscale-killswitch-bypass && ./install.sh',
     pitch: {
@@ -343,6 +348,7 @@ export const OPEN_SOURCE_REPOS: readonly OpenSourceRepo[] = [
     language: 'Python',
     platform: 'Wayland',
     category: 'systems',
+    visible: false,
     tags: ['Python', 'Wayland', 'evdev'],
     installCmd: 'git clone https://github.com/J-Pster/mx-master-3s-linux-gestures.git && cd mx-master-3s-linux-gestures && sudo ./install.sh',
     pitch: {
@@ -434,6 +440,7 @@ export const OPEN_SOURCE_REPOS: readonly OpenSourceRepo[] = [
     language: 'TypeScript',
     platform: 'Node + Docker',
     category: 'apps',
+    visible: false,
     tags: ['TypeScript', 'MCP', 'Docker'],
     installCmd: 'git clone https://github.com/J-Pster/LicitaHawk.git && cd LicitaHawk/backend && docker compose up -d',
     pitch: {
@@ -524,6 +531,7 @@ export const OPEN_SOURCE_REPOS: readonly OpenSourceRepo[] = [
     language: 'Dart',
     platform: 'Upstream PR',
     category: 'contributions',
+    visible: false,
     stars: '2.1k',
     tags: ['Upstream PR', 'Dart'],
     installCmd: 'git clone https://github.com/cake-tech/cake_wallet.git',
@@ -571,4 +579,9 @@ export function getPinnedRepos(): readonly [OpenSourceRepo, OpenSourceRepo, Open
 export function getOtherRepos(): readonly OpenSourceRepo[] {
   const pinned = new Set<string>(PINNED_REPO_SLUGS);
   return getVisibleRepos().filter((repo) => !pinned.has(repo.slug));
+}
+
+export function getRemainingGithubRepoCount(): number {
+  const shownOwned = getVisibleRepos().filter((repo) => repo.owner === 'J-Pster').length;
+  return Math.max(0, GITHUB_PUBLIC_REPO_COUNT - shownOwned);
 }
