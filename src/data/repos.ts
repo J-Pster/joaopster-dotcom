@@ -1,5 +1,6 @@
 import type { ImageMetadata } from 'astro';
 import type { Lang } from '../i18n/ui';
+import harpiaBannerImg from '../assets/repos/harpia-banner.png';
 import pexLightImg from '../assets/repos/pex-light.png';
 import pexDarkImg from '../assets/repos/pex-dark.png';
 import usbDashboardImg from '../assets/repos/usb-dashboard.png';
@@ -21,17 +22,13 @@ export type RepoPreview =
   | { readonly kind: 'terminal'; readonly lines: readonly TerminalLine[] }
   | { readonly kind: 'stat'; readonly headline: string; readonly subline: string; readonly footer: string };
 
-export interface InstallMethod {
-  readonly label: string;
-  readonly cmd: string;
-}
-
 export interface OpenSourceRepo {
   readonly slug: string;
   readonly name: string;
   readonly owner: string;
   readonly url: string;
-  readonly cloneUrl: string;
+  readonly homepageUrl?: string;
+  readonly homepageLabel?: string;
   readonly language: string;
   readonly platform: string;
   readonly category: RepoCategory;
@@ -41,10 +38,6 @@ export interface OpenSourceRepo {
   readonly highlightBadge?: string;
   readonly stars?: string;
   readonly tags: readonly string[];
-  /** Real 1-line install or quick-start command (copied verbatim without leading "$ "). */
-  readonly installCmd: string;
-  /** Optional switcher shown when a repo supports multiple install channels (e.g. Release | Cargo). */
-  readonly installMethods?: readonly InstallMethod[];
   /** Concise 2-second scan headline (<= 11 words). */
   readonly pitch: Record<Lang, string>;
   /** Supporting context used on the Lead flagship card and search index. */
@@ -57,9 +50,9 @@ export interface OpenSourceRepo {
  * Swap or reorder any 3 visible slugs here; the build fails if a slug is missing, duplicate, or hidden.
  */
 export const PINNED_REPO_SLUGS = [
+  'harpia',
   'pster-plugins',
   'pex',
-  'usb-dashboard',
 ] as const satisfies readonly [string, string, string];
 
 /** Total public repositories on github.com/J-Pster (used to compute the "See N more on GitHub" link). */
@@ -67,35 +60,66 @@ export const GITHUB_PUBLIC_REPO_COUNT = 55;
 
 export const OPEN_SOURCE_REPOS: readonly OpenSourceRepo[] = [
   {
+    slug: 'harpia',
+    name: 'harpia',
+    owner: 'Harpia-Studio',
+    url: 'https://github.com/Harpia-Studio/harpia',
+    homepageUrl: 'https://getharpia.dev',
+    homepageLabel: 'getharpia.dev',
+    language: 'TypeScript',
+    platform: 'Desktop · Web · Mobile',
+    category: 'tooling',
+    version: 'v0.6.0',
+    tags: ['Multi-Agent', 'Post-Quantum Vault', 'Git Worktrees', 'Collab'],
+    pitch: {
+      en: 'Secure, local-first Agent Development Environment for parallel AI coding agents.',
+      pt: 'Ambiente de desenvolvimento local-first e seguro para agentes de IA em paralelo.',
+      es: 'Entorno de desarrollo local-first y seguro para agentes de IA en paralelo.',
+    },
+    summary: {
+      en: 'Orchestrates Claude Code, Codex, Gemini, Cursor, and more behind one local server with post-quantum secret isolation, policy guardrails, and zero-knowledge team review.',
+      pt: 'Orquestra Claude Code, Codex, Gemini, Cursor e outros atrás de um servidor local com isolamento pós-quântico de segredos, guardrails de política e revisão em equipe zero-knowledge.',
+      es: 'Orquesta Claude Code, Codex, Gemini, Cursor y más detrás de un servidor local con aislamiento poscuántico de secretos, guardrails de políticas y revisión en equipo zero-knowledge.',
+    },
+    preview: {
+      kind: 'image',
+      src: harpiaBannerImg,
+      fit: 'contain',
+      alt: {
+        en: 'Harpia Agent Development Environment banner',
+        pt: 'Banner do Harpia, ambiente de desenvolvimento para agentes de IA',
+        es: 'Banner de Harpia, entorno de desarrollo para agentes de IA',
+      },
+    },
+  },
+  {
     slug: 'pster-plugins',
     name: 'pster-plugins',
     owner: 'J-Pster',
     url: 'https://github.com/J-Pster/pster-plugins',
-    cloneUrl: 'https://github.com/J-Pster/pster-plugins.git',
     language: 'JavaScript',
     platform: 'Agent CLI',
     category: 'tooling',
     highlightBadge: 'Claude · Codex · Cursor',
     tags: ['ui-design', 'trust-pyramid', 'writing-rules', 'performance'],
-    installCmd: 'npx skills add J-Pster/pster-plugins',
     pitch: {
       en: 'Installable AI coding skills, hooks, and deterministic audit CLIs.',
       pt: 'Skills instaláveis, hooks e CLIs determinísticas para agentes de código.',
       es: 'Skills instalables, hooks y CLIs deterministas para agentes de código.',
     },
     summary: {
-      en: 'Studio-grade UI craft and anti-slop linters, deterministic parity checks, blog writing rules, and safe git workflows ready in one command.',
-      pt: 'Craft de UI com linter anti-slop, auditorias determinísticas de paridade, regras de escrita e workflows seguros de git em um único comando.',
-      es: 'Craft de UI con linter anti-slop, auditorías deterministas de paridad, reglas de escritura y flujos seguros de git en un solo comando.',
+      en: 'Studio-grade UI craft and anti-slop linters, deterministic parity checks, blog writing rules, and safe git workflows for coding agents.',
+      pt: 'Craft de UI com linter anti-slop, auditorias determinísticas de paridade, regras de escrita e workflows seguros de git para agentes de código.',
+      es: 'Craft de UI con linter anti-slop, auditorías deterministas de paridad, reglas de escritura y flujos seguros de git para agentes de código.',
     },
     preview: {
       kind: 'terminal',
       lines: [
         { prompt: '$', text: 'npx skills add J-Pster/pster-plugins' },
-        { prompt: '✓', text: 'installed ui-design, ui-explore, ui-review, ui-qa', tone: 'ok' },
-        { prompt: '✓', text: 'installed writing-rules, trust-pyramid, break-probe', tone: 'ok' },
+        { prompt: '✓', text: 'ui-design, ui-explore, ui-review, ui-qa', tone: 'ok' },
+        { prompt: '✓', text: 'writing-rules, trust-pyramid, break-probe', tone: 'ok' },
         { prompt: '$', text: 'node scripts/sync-local.mjs --check' },
-        { prompt: '✓', text: '14 skills synced across Claude, Codex, Antigravity', tone: 'ok' },
+        { prompt: '✓', text: '14 skills synced across Claude, Codex, AGY', tone: 'ok' },
       ],
     },
   },
@@ -104,23 +128,11 @@ export const OPEN_SOURCE_REPOS: readonly OpenSourceRepo[] = [
     name: 'pex',
     owner: 'J-Pster',
     url: 'https://github.com/J-Pster/pex',
-    cloneUrl: 'https://github.com/J-Pster/pex.git',
     language: 'Rust',
     platform: 'Linux + Android',
     category: 'apps',
     version: 'v3.9.1',
     tags: ['Whisper', 'Parakeet', 'QR Wi-Fi Pair'],
-    installCmd: 'curl -LO https://github.com/J-Pster/pex/releases/latest/download/pex-linux-x86_64.tar.gz',
-    installMethods: [
-      {
-        label: 'Release',
-        cmd: 'curl -LO https://github.com/J-Pster/pex/releases/latest/download/pex-linux-x86_64.tar.gz',
-      },
-      {
-        label: 'Cargo',
-        cmd: 'git clone https://github.com/J-Pster/pex.git && cd pex && cargo build --release --bin hex',
-      },
-    ],
     pitch: {
       en: 'Local-first voice dictation linking Android bubble to desktop GPU.',
       pt: 'Ditado por voz local-first ligando bolha Android à GPU do PC.',
@@ -148,14 +160,12 @@ export const OPEN_SOURCE_REPOS: readonly OpenSourceRepo[] = [
     name: 'usb-dashboard',
     owner: 'J-Pster',
     url: 'https://github.com/J-Pster/usb-dashboard',
-    cloneUrl: 'https://github.com/J-Pster/usb-dashboard.git',
     language: 'Python',
     platform: 'Linux GTK4',
     category: 'systems',
     version: 'v2.0.0',
     highlightBadge: '~30 MB RAM',
-    tags: ['GTK4', 'Wayland', 'Claude Quota', 'WakaTime'],
-    installCmd: 'curl -LO https://github.com/J-Pster/usb-dashboard/releases/latest/download/usb-dashboard_2.0.0_all.deb && sudo apt install ./usb-dashboard_2.0.0_all.deb',
+    tags: ['GTK4', 'Wayland', 'Claude Quota'],
     pitch: {
       en: '30 MB GTK4 hardware and AI-quota HUD for mini displays.',
       pt: 'HUD nativo GTK4 de 30 MB com hardware e cotas de IA para mini telas.',
@@ -182,13 +192,11 @@ export const OPEN_SOURCE_REPOS: readonly OpenSourceRepo[] = [
     name: 'spt-linux-kit',
     owner: 'J-Pster',
     url: 'https://github.com/J-Pster/spt-linux-kit',
-    cloneUrl: 'https://github.com/J-Pster/spt-linux-kit.git',
     language: 'Rust',
     platform: 'Linux + Win',
     category: 'apps',
     version: 'v1.0',
     tags: ['Rust', 'Tauri 2', '24 mods'],
-    installCmd: 'curl -fsSL https://raw.githubusercontent.com/J-Pster/spt-linux-kit/main/scripts/install.sh | bash',
     pitch: {
       en: 'Tauri 2 control panel and scripts running SPT 5.0 on Linux.',
       pt: 'Painel desktop Tauri 2 e scripts para rodar SPT 5.0 no Linux.',
@@ -215,14 +223,12 @@ export const OPEN_SOURCE_REPOS: readonly OpenSourceRepo[] = [
     name: 'linux-effect-webcam',
     owner: 'J-Pster',
     url: 'https://github.com/J-Pster/linux-effect-webcam',
-    cloneUrl: 'https://github.com/J-Pster/linux-effect-webcam.git',
     language: 'Shell',
     platform: 'Linux',
     category: 'systems',
     visible: false,
     highlightBadge: '0 MB idle',
     tags: ['Shell', 'v4l2', 'OBS'],
-    installCmd: 'git clone https://github.com/J-Pster/linux-effect-webcam.git && cd linux-effect-webcam && ./install.sh',
     pitch: {
       en: 'On-demand AI webcam blur toggle with Ctrl+Alt+C and zero standby RAM.',
       pt: 'Desfoque de webcam com IA sob demanda (Ctrl+Alt+C) e zero RAM ociosa.',
@@ -249,13 +255,11 @@ export const OPEN_SOURCE_REPOS: readonly OpenSourceRepo[] = [
     name: 'screencast-to-mp4',
     owner: 'J-Pster',
     url: 'https://github.com/J-Pster/screencast-to-mp4',
-    cloneUrl: 'https://github.com/J-Pster/screencast-to-mp4.git',
     language: 'Python',
     platform: 'Linux',
     category: 'systems',
     highlightBadge: 'systemd',
     tags: ['Python', 'NVENC', 'ffmpeg'],
-    installCmd: 'git clone https://github.com/J-Pster/screencast-to-mp4.git && cd screencast-to-mp4 && ./install.sh',
     pitch: {
       en: 'Zero-idle watcher auto-converting GNOME .webm recordings to .mp4.',
       pt: 'Watcher zero-idle que converte gravações .webm do GNOME para .mp4.',
@@ -282,13 +286,11 @@ export const OPEN_SOURCE_REPOS: readonly OpenSourceRepo[] = [
     name: 'whonix-shield',
     owner: 'J-Pster',
     url: 'https://github.com/J-Pster/whonix-shield',
-    cloneUrl: 'https://github.com/J-Pster/whonix-shield.git',
     language: 'Python',
     platform: 'Linux KVM',
     category: 'systems',
     highlightBadge: 'GTK4',
     tags: ['Python', 'QEMU/KVM', 'Security'],
-    installCmd: 'git clone https://github.com/J-Pster/whonix-shield.git && cd whonix-shield && ./install.sh --with-deps',
     pitch: {
       en: 'Hardened Whonix KVM desktop UI compatible with VPN kill switches.',
       pt: 'Gerenciador Whonix KVM endurecido compatível com kill switch de VPN.',
@@ -313,13 +315,11 @@ export const OPEN_SOURCE_REPOS: readonly OpenSourceRepo[] = [
     name: 'tailscale-killswitch-bypass',
     owner: 'J-Pster',
     url: 'https://github.com/J-Pster/tailscale-killswitch-bypass',
-    cloneUrl: 'https://github.com/J-Pster/tailscale-killswitch-bypass.git',
     language: 'Shell',
     platform: 'Linux',
     category: 'systems',
     visible: false,
     tags: ['Shell', 'iproute2', 'WireGuard'],
-    installCmd: 'git clone https://github.com/J-Pster/tailscale-killswitch-bypass.git && cd tailscale-killswitch-bypass && ./install.sh',
     pitch: {
       en: 'Keeps Tailscale online behind active WireGuard VPN kill switches.',
       pt: 'Mantém o Tailscale conectado sem desligar o kill switch da VPN WireGuard.',
@@ -344,13 +344,11 @@ export const OPEN_SOURCE_REPOS: readonly OpenSourceRepo[] = [
     name: 'mx-master-3s-linux-gestures',
     owner: 'J-Pster',
     url: 'https://github.com/J-Pster/mx-master-3s-linux-gestures',
-    cloneUrl: 'https://github.com/J-Pster/mx-master-3s-linux-gestures.git',
     language: 'Python',
     platform: 'Wayland',
     category: 'systems',
     visible: false,
     tags: ['Python', 'Wayland', 'evdev'],
-    installCmd: 'git clone https://github.com/J-Pster/mx-master-3s-linux-gestures.git && cd mx-master-3s-linux-gestures && sudo ./install.sh',
     pitch: {
       en: 'Restores Logitech MX Master 3S thumb gestures on GNOME Wayland.',
       pt: 'Restaura os gestos do botão lateral do MX Master 3S no GNOME Wayland.',
@@ -375,12 +373,10 @@ export const OPEN_SOURCE_REPOS: readonly OpenSourceRepo[] = [
     name: 'pster-setup',
     owner: 'J-Pster',
     url: 'https://github.com/J-Pster/pster-setup',
-    cloneUrl: 'https://github.com/J-Pster/pster-setup.git',
     language: 'Shell',
     platform: 'Ubuntu 26.04',
     category: 'systems',
     tags: ['Shell', 'Ubuntu 26.04', 'LUKS2'],
-    installCmd: 'git clone https://github.com/J-Pster/pster-setup.git && cd pster-setup && ./scripts/audit.sh',
     pitch: {
       en: 'Reproducible Ubuntu 26.04 desktop blueprint: LUKS2, Wayland, audio, dev stack.',
       pt: 'Blueprint reproduzível de Ubuntu 26.04: LUKS2, Wayland, áudio e stack dev.',
@@ -405,13 +401,11 @@ export const OPEN_SOURCE_REPOS: readonly OpenSourceRepo[] = [
     name: 'pster-cliping',
     owner: 'J-Pster',
     url: 'https://github.com/J-Pster/pster-cliping',
-    cloneUrl: 'https://github.com/J-Pster/pster-cliping.git',
     language: 'Python',
     platform: 'Desktop + CLI',
     category: 'apps',
     stars: '1',
     tags: ['Python', 'Electron', 'Video AI'],
-    installCmd: 'git clone https://github.com/J-Pster/pster-cliping.git && cd pster-cliping/engine && pip install -e .',
     pitch: {
       en: 'Turns YouTube videos into subtitled 9:16 & 16:9 clips with AI thumbnails.',
       pt: 'Transforma vídeos do YouTube em cortes 9:16 e 16:9 com legendas e thumbs.',
@@ -436,13 +430,11 @@ export const OPEN_SOURCE_REPOS: readonly OpenSourceRepo[] = [
     name: 'LicitaHawk',
     owner: 'J-Pster',
     url: 'https://github.com/J-Pster/LicitaHawk',
-    cloneUrl: 'https://github.com/J-Pster/LicitaHawk.git',
     language: 'TypeScript',
     platform: 'Node + Docker',
     category: 'apps',
     visible: false,
     tags: ['TypeScript', 'MCP', 'Docker'],
-    installCmd: 'git clone https://github.com/J-Pster/LicitaHawk.git && cd LicitaHawk/backend && docker compose up -d',
     pitch: {
       en: 'REST API and MCP server indexing Brazil public procurement data (PNCP).',
       pt: 'API REST e servidor MCP sobre dados públicos de licitações do PNCP.',
@@ -467,13 +459,11 @@ export const OPEN_SOURCE_REPOS: readonly OpenSourceRepo[] = [
     name: 'pster-live-avatar',
     owner: 'J-Pster',
     url: 'https://github.com/J-Pster/pster-live-avatar',
-    cloneUrl: 'https://github.com/J-Pster/pster-live-avatar.git',
     language: 'HTML',
     platform: 'OBS Offline',
     category: 'apps',
     stars: '2',
     tags: ['Three.js', 'MediaPipe', 'OBS'],
-    installCmd: 'git clone https://github.com/J-Pster/pster-live-avatar.git && python pster-live-avatar/avatar/serve.py',
     pitch: {
       en: 'Offline Three.js + MediaPipe 3D face-tracking avatar overlay for OBS.',
       pt: 'Avatar 3D com face-tracking offline (Three.js + MediaPipe) para OBS.',
@@ -498,13 +488,11 @@ export const OPEN_SOURCE_REPOS: readonly OpenSourceRepo[] = [
     name: 'oh-my-claudecode',
     owner: 'Yeachan-Heo',
     url: 'https://github.com/Yeachan-Heo/oh-my-claudecode',
-    cloneUrl: 'https://github.com/Yeachan-Heo/oh-my-claudecode.git',
     language: 'TypeScript',
     platform: 'Upstream PR',
     category: 'contributions',
     stars: '41.4k',
     tags: ['Upstream PR', 'TypeScript'],
-    installCmd: 'git clone https://github.com/Yeachan-Heo/oh-my-claudecode.git',
     pitch: {
       en: 'Designed and shipped multi-repo workspace orchestration to Claude Code.',
       pt: 'Projetei e entreguei suporte a workspaces multi-repo no Claude Code.',
@@ -527,14 +515,12 @@ export const OPEN_SOURCE_REPOS: readonly OpenSourceRepo[] = [
     name: 'cake_wallet',
     owner: 'cake-tech',
     url: 'https://github.com/cake-tech/cake_wallet',
-    cloneUrl: 'https://github.com/cake-tech/cake_wallet.git',
     language: 'Dart',
     platform: 'Upstream PR',
     category: 'contributions',
     visible: false,
     stars: '2.1k',
     tags: ['Upstream PR', 'Dart'],
-    installCmd: 'git clone https://github.com/cake-tech/cake_wallet.git',
     pitch: {
       en: 'Contributed full Brazilian Portuguese translation to noncustodial wallet.',
       pt: 'Tradução completa para português do Brasil na carteira open source.',
