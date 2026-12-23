@@ -77,6 +77,10 @@
   --color-prompt: #0d74ce;
   --color-drawer-bg: #ffffff;
   --color-drawer-card: #fafafa;
+  --color-frame-matte: #eef1f5;
+  --color-window-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 8px 24px -10px rgba(0, 0, 0, 0.08);
 
   /* Spacing */
   --space-xxs: 4px;
@@ -150,6 +154,10 @@
   --color-prompt: #47c2ff;
   --color-drawer-bg: #0a0c0f;
   --color-drawer-card: #1b2029;
+  --color-frame-matte: #12161d;
+  --color-window-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 14px 32px -10px rgba(0, 0, 0, 0.5);
 }
 
 /* Three-axis dark-mode typography compensation: prevents optical bloom on dark surfaces. */

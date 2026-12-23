@@ -1,38 +1,53 @@
 ---
+import { Image } from 'astro:assets';
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import CTASection from '../components/sections/CTASection.astro';
 import { useTranslations, defaultLang, type Lang } from '../i18n/ui';
-import { OPEN_SOURCE_REPOS, type RepoCategory } from '../data/repos';
+import { getPinnedRepos, getOtherRepos, type RepoCategory } from '../data/repos';
 import { REPOS_PATHS } from '../lib/reposPath';
 
 const lang = (Astro.currentLocale ?? defaultLang) as Lang;
 const t = useTranslations(lang);
 
-const categories: readonly { id: 'all' | RepoCategory; label: string; count: number }[] = [
-  { id: 'all', label: t('reposPage.filterAll'), count: OPEN_SOURCE_REPOS.length },
+const [leadRepo, companionA, companionB] = getPinnedRepos();
+const companions = [companionA, companionB] as const;
+const otherRepos = getOtherRepos();
+
+const rawCategories: readonly { id: 'all' | RepoCategory; label: string; count: number }[] = [
+  { id: 'all', label: t('reposPage.filterAll'), count: otherRepos.length },
   {
     id: 'tooling',
     label: t('reposPage.filterTooling'),
-    count: OPEN_SOURCE_REPOS.filter((r) => r.category === 'tooling').length,
+    count: otherRepos.filter((r) => r.category === 'tooling').length,
   },
   {
     id: 'systems',
     label: t('reposPage.filterSystems'),
-    count: OPEN_SOURCE_REPOS.filter((r) => r.category === 'systems').length,
+    count: otherRepos.filter((r) => r.category === 'systems').length,
+  },
+  {
+    id: 'apps',
+    label: t('reposPage.filterApps'),
+    count: otherRepos.filter((r) => r.category === 'apps').length,
   },
   {
     id: 'contributions',
     label: t('reposPage.filterContributions'),
-    count: OPEN_SOURCE_REPOS.filter((r) => r.category === 'contributions').length,
+    count: otherRepos.filter((r) => r.category === 'contributions').length,
   },
 ];
 
-const totalCount = OPEN_SOURCE_REPOS.length;
+const categoryOrder = rawCategories.filter((cat) => cat.id === 'all' || cat.count > 0);
+
+const moreCount = otherRepos.length;
+const heroMetaLabel = t('reposPage.heroMeta')
+  .replace('{pinned}', '3')
+  .replace('{more}', String(moreCount));
 const initialCountLabel = t('reposPage.count')
-  .replace('{shown}', String(totalCount))
-  .replace('{total}', String(totalCount));
+  .replace('{shown}', String(moreCount))
+  .replace('{total}', String(moreCount));
 ---
 
 <!doctype html>
@@ -48,119 +63,347 @@ const initialCountLabel = t('reposPage.count')
     <Header />
     <main class="repos-main">
       <section class="repos-hero">
-        <p class="repos-cmd" aria-hidden="true">
-          <span class="repos-cmd-prompt">❯</span> ls -la ~/repos
-        </p>
-        <div class="repos-hero-row">
-          <div class="repos-hero-copy">
-            <h1>{t('reposPage.heading')}</h1>
-            <p class="repos-sub">{t('reposPage.sub')}</p>
-          </div>
-          <a
-            href="https://github.com/J-Pster"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="repos-github-cta"
-          >
-            <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
-              <path
-                fill-rule="evenodd"
-                d="M10 0C4.477 0 0 4.484 0 10.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0110 4.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.203 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.942.359.31.678.921.678 1.856 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0020 10.017C20 4.484 15.522 0 10 0z"
-                clip-rule="evenodd"
-              />
-            </svg>
-            <span>github.com/J-Pster</span>
-          </a>
+        <div class="repos-hero-copy">
+          <p class="repos-cmd" aria-hidden="true">
+            <span class="repos-prompt">❯</span>
+            <strong>ls ~/repos</strong>
+            <span class="repos-cmd-meta">· {heroMetaLabel}</span>
+          </p>
+          <h1>{t('reposPage.heading')}</h1>
+          <p class="repos-sub">{t('reposPage.sub')}</p>
         </div>
+
+        <a
+          href="https://github.com/J-Pster"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="repos-github-cta"
+        >
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="currentColor" aria-hidden="true">
+            <path
+              fill-rule="evenodd"
+              d="M10 0C4.477 0 0 4.484 0 10.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0110 4.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.203 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.942.359.31.678.921.678 1.856 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0020 10.017C20 4.484 15.522 0 10 0z"
+              clip-rule="evenodd"
+            />
+          </svg>
+          <span>github.com/J-Pster</span>
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+            <path d="M4.5 11.5 11.5 4.5m0 0H6m5.5 0V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
       </section>
 
-      <section class="repos-controls" aria-label={t('reposPage.searchLabel')}>
-        <div class="repos-filters" role="group" aria-label={t('reposPage.searchLabel')}>
-          {categories.map((cat) => (
+      <div class="sec-head">
+        <h2 class="sec-label">
+          <span class="repos-prompt" aria-hidden="true">❯</span>
+          <span>ls ~/repos/pinned</span>
+        </h2>
+        <span class="sec-meta">{t('reposPage.pinnedMeta')}</span>
+      </div>
+
+      {/* Top 3 Pinned Spotlight Shelf (1 full-width Lead + 2 wide Companions) */}
+      <section class="spotlight-grid" aria-label="Pinned repositories">
+        <article class="pin-card pin-card--lead">
+          <div class="pin-head">
+            <a href={leadRepo.url} target="_blank" rel="noopener noreferrer" class="pin-path">
+              <span class="repos-prompt" aria-hidden="true">❯</span>
+              <span>~/repos/{leadRepo.name}</span>
+            </a>
+            <div class="pin-badges">
+              {leadRepo.stars && (
+                <span class="star-pill" aria-label={`${leadRepo.stars} ${t('projects.stars')}`}>
+                  <svg viewBox="0 0 18 18" width="12" height="12" fill="currentColor" aria-hidden="true">
+                    <path d="M9 1.5l2.06 4.18 4.61.67-3.34 3.25.79 4.6L9 12.2l-4.12 2.17.79-4.6L2.33 6.35l4.61-.67L9 1.5z"/>
+                  </svg>
+                  <span>{leadRepo.stars}</span>
+                </span>
+              )}
+              <span class="meta-pill meta-pill--accent">{leadRepo.platform}</span>
+              <span class="meta-pill">{leadRepo.language}</span>
+              {leadRepo.highlightBadge && <span class="meta-pill">{leadRepo.highlightBadge}</span>}
+            </div>
+          </div>
+
+          <div class="lead-body">
+            <div class="lead-copy">
+              <h3 class="pin-pitch">{leadRepo.pitch[lang]}</h3>
+              <p class="pin-desc">{leadRepo.summary[lang]}</p>
+              <div class="pin-tags">
+                {leadRepo.tags.map((tag) => (
+                  <span class="meta-pill">{tag}</span>
+                ))}
+              </div>
+              <a href={leadRepo.url} target="_blank" rel="noopener noreferrer" class="ext-link">
+                <span>{t('reposPage.openGithub')}</span>
+                <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+                  <path d="M4.5 11.5 11.5 4.5m0 0H6m5.5 0V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </a>
+            </div>
+
+            {leadRepo.preview.kind === 'terminal' && (
+              <div class="term-preview" aria-label={`${leadRepo.name} example terminal output`}>
+                {leadRepo.preview.lines.map((line) => (
+                  <div class="term-line">
+                    {line.prompt && <span class={line.tone === 'ok' ? 't-ok' : 't-p'}>{line.prompt}</span>}
+                    <span class={line.tone === 'muted' ? 't-m' : undefined}>{line.text}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+            {leadRepo.preview.kind === 'image' && (
+              <div class="preview-frame">
+                <Image src={leadRepo.preview.src} alt={leadRepo.preview.alt[lang]} widths={[480, 800]} sizes="(max-width: 820px) 100vw, 560px" loading="eager" />
+              </div>
+            )}
+            {leadRepo.preview.kind === 'image-pair' && (
+              <div class="preview-frame">
+                <Image class="img-light" src={leadRepo.preview.light} alt={leadRepo.preview.alt[lang]} widths={[480, 800]} sizes="(max-width: 820px) 100vw, 560px" loading="eager" />
+                <Image class="img-dark" src={leadRepo.preview.dark} alt={leadRepo.preview.alt[lang]} widths={[480, 800]} sizes="(max-width: 820px) 100vw, 560px" loading="eager" />
+              </div>
+            )}
+          </div>
+
+          <div class="pin-foot">
+            <div class="cmd-dock">
+              <span class="cmd-prompt" aria-hidden="true">$</span>
+              <code class="cmd-code">{leadRepo.installCmd}</code>
+              <button
+                type="button"
+                class="copy-btn"
+                data-copy-cmd={leadRepo.installCmd}
+                data-label-default={t('reposPage.copy')}
+                data-label-copied={t('reposPage.copied')}
+              >
+                <span class="copy-btn-label">{t('reposPage.copy')}</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        {companions.map((repo) => (
+          <article class="pin-card">
+            <div class="pin-head">
+              <a href={repo.url} target="_blank" rel="noopener noreferrer" class="pin-path">
+                <span class="repos-prompt" aria-hidden="true">❯</span>
+                <span>~/repos/{repo.name}</span>
+              </a>
+              <div class="pin-badges">
+                {repo.version && <span class="meta-pill">{repo.version}</span>}
+                <span class="meta-pill">{repo.language}</span>
+                <span class="meta-pill">{repo.highlightBadge ?? repo.platform}</span>
+              </div>
+            </div>
+
+            <div class="comp-body">
+              {repo.preview.kind === 'image-pair' && (
+                <div class="preview-frame">
+                  <Image class="img-light" src={repo.preview.light} alt={repo.preview.alt[lang]} widths={[400, 720]} sizes="(max-width: 820px) 100vw, 520px" loading="eager" />
+                  <Image class="img-dark" src={repo.preview.dark} alt={repo.preview.alt[lang]} widths={[400, 720]} sizes="(max-width: 820px) 100vw, 520px" loading="eager" />
+                </div>
+              )}
+              {repo.preview.kind === 'image' && (
+                <div class="preview-frame">
+                  <Image src={repo.preview.src} alt={repo.preview.alt[lang]} widths={[400, 720]} sizes="(max-width: 820px) 100vw, 520px" loading="eager" />
+                </div>
+              )}
+              {repo.preview.kind === 'terminal' && (
+                <div class="term-preview" aria-label={`${repo.name} example terminal output`}>
+                  {repo.preview.lines.map((line) => (
+                    <div class="term-line">
+                      {line.prompt && <span class={line.tone === 'ok' ? 't-ok' : 't-p'}>{line.prompt}</span>}
+                      <span class={line.tone === 'muted' ? 't-m' : undefined}>{line.text}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div class="comp-copy">
+                <h3 class="pin-pitch">{repo.pitch[lang]}</h3>
+                <div class="pin-tags">
+                  {repo.tags.map((tag) => (
+                    <span class="meta-pill">{tag}</span>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div class="pin-foot">
+              <div class="pin-foot-top">
+                {repo.installMethods && repo.installMethods.length > 1 ? (
+                  <div class="method-tabs" role="group" aria-label={`Install methods for ${repo.name}`} data-method-switcher={repo.slug}>
+                    {repo.installMethods.map((method, idx) => (
+                      <button
+                        type="button"
+                        class:list={['method-tab', { 'is-active': idx === 0 }]}
+                        aria-pressed={idx === 0 ? 'true' : 'false'}
+                        data-method-cmd={method.cmd}
+                      >
+                        {method.label}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <span class="meta-pill">{repo.platform}</span>
+                )}
+                <a href={repo.url} target="_blank" rel="noopener noreferrer" class="ext-link">
+                  <span>{t('reposPage.githubShort')}</span>
+                  <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+                    <path d="M4.5 11.5 11.5 4.5m0 0H6m5.5 0V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </a>
+              </div>
+
+              <div class="cmd-dock">
+                <span class="cmd-prompt" aria-hidden="true">$</span>
+                <code class="cmd-code" data-cmd-target={repo.slug}>{repo.installCmd}</code>
+                <button
+                  type="button"
+                  class="copy-btn"
+                  data-copy-target={repo.slug}
+                  data-copy-cmd={repo.installCmd}
+                  data-label-default={t('reposPage.copy')}
+                  data-label-copied={t('reposPage.copied')}
+                >
+                  <span class="copy-btn-label">{t('reposPage.copy')}</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        ))}
+      </section>
+
+      {/* Secondary repositories: Compact 3-Column Visual Cards */}
+      <div class="sec-head">
+        <h2 class="sec-label">
+          <span class="repos-prompt" aria-hidden="true">❯</span>
+          <span>ls ~/repos/more</span>
+        </h2>
+        <span
+          class="sec-meta"
+          data-repo-count
+          data-template={t('reposPage.count')}
+          data-total={String(moreCount)}
+        >
+          {initialCountLabel}
+        </span>
+      </div>
+
+      <section class="filter-bar" aria-label={t('reposPage.searchLabel')}>
+        <div class="folder-tabs" role="group" aria-label={t('reposPage.searchLabel')}>
+          {categoryOrder.map((cat) => (
             <button
               type="button"
-              class:list={['filter-btn', { 'is-active': cat.id === 'all' }]}
+              class:list={['folder-tab', { 'is-active': cat.id === 'all' }]}
               data-repo-filter={cat.id}
               aria-pressed={cat.id === 'all' ? 'true' : 'false'}
             >
               <span>{cat.label}</span>
-              <span class="filter-count">{cat.count}</span>
+              <span class="folder-count">{cat.count}</span>
             </button>
           ))}
         </div>
 
-        <div class="repos-search-wrap">
+        <div class="search-box">
+          <span class="repos-prompt" aria-hidden="true">/</span>
           <label for="repos-search" class="sr-only">{t('reposPage.searchLabel')}</label>
           <input
             id="repos-search"
             type="search"
-            class="repos-search"
+            class="search-input"
             placeholder={t('reposPage.searchPlaceholder')}
             autocomplete="off"
             data-repo-search
           />
-          <span
-            class="repos-count"
-            data-repo-count
-            data-template={t('reposPage.count')}
-            data-total={String(totalCount)}
-          >
-            {initialCountLabel}
-          </span>
+          <kbd class="kbd-hint" aria-hidden="true">/</kbd>
         </div>
       </section>
 
-      <section class="repos-grid" data-repo-grid>
-        {OPEN_SOURCE_REPOS.map((repo) => (
+      <section class="compact-grid" data-repo-grid>
+        {otherRepos.map((repo) => (
           <article
-            class:list={['repo-card', { 'repo-card--featured': repo.featured }]}
+            class="compact-card"
             data-repo-card
             data-category={repo.category}
-            data-search={`${repo.name} ${repo.owner} ${repo.language} ${repo.summary[lang]}`.toLowerCase()}
+            data-search={`${repo.name} ${repo.owner} ${repo.language} ${repo.platform} ${repo.tags.join(' ')} ${repo.pitch[lang]} ${repo.summary[lang]}`.toLowerCase()}
           >
-            <div class="repo-top">
-              <a
-                href={repo.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="repo-name"
-              >
-                <span class="repo-owner">{repo.owner}/</span>{repo.name}
-              </a>
-              <div class="repo-badges">
-                {repo.featured && <span class="repo-badge repo-badge--featured">{t('reposPage.featured')}</span>}
-                <span class="repo-badge">{repo.language}</span>
-                {repo.stars && (
-                  <span class="repo-stars" aria-label={`${repo.stars} ${t('projects.stars')}`}>
-                    <svg viewBox="0 0 18 18" width="13" height="13" fill="currentColor" aria-hidden="true">
+            <div class:list={['compact-vis', repo.preview.kind === 'image' && repo.preview.fit === 'contain' && 'compact-vis--contain']}>
+              {repo.preview.kind === 'image' && (
+                <Image
+                  src={repo.preview.src}
+                  alt={repo.preview.alt[lang]}
+                  widths={[360, 560]}
+                  sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 360px"
+                  loading="lazy"
+                />
+              )}
+              {repo.preview.kind === 'image-pair' && (
+                <>
+                  <Image class="img-light" src={repo.preview.light} alt={repo.preview.alt[lang]} widths={[360, 560]} sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 360px" loading="lazy" />
+                  <Image class="img-dark" src={repo.preview.dark} alt={repo.preview.alt[lang]} widths={[360, 560]} sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 360px" loading="lazy" />
+                </>
+              )}
+              {repo.preview.kind === 'terminal' && (
+                <div class="mini-spec" aria-hidden="true">
+                  {repo.preview.lines.map((line) => (
+                    <span class="mini-spec-line">
+                      {line.prompt && (
+                        <span class={line.tone === 'ok' ? 't-ok' : 't-p'}>{line.prompt} </span>
+                      )}
+                      <span class={line.tone === 'muted' ? 't-m' : undefined}>{line.text}</span>
+                    </span>
+                  ))}
+                </div>
+              )}
+              {repo.preview.kind === 'stat' && (
+                <div class="mini-spec" aria-hidden="true">
+                  <span class="mini-spec-stat"><span class="t-ok">{repo.preview.headline}</span></span>
+                  <span class="mini-spec-sub">{repo.preview.subline}</span>
+                  <span class="mini-spec-line"><span class="t-warn">{repo.preview.footer}</span></span>
+                </div>
+              )}
+            </div>
+
+            <div class="compact-body">
+              <div class="compact-top">
+                <a href={repo.url} target="_blank" rel="noopener noreferrer" class="compact-name">
+                  {repo.name}
+                </a>
+                {repo.stars ? (
+                  <span class="star-pill" aria-label={`${repo.stars} ${t('projects.stars')}`}>
+                    <svg viewBox="0 0 18 18" width="12" height="12" fill="currentColor" aria-hidden="true">
                       <path d="M9 1.5l2.06 4.18 4.61.67-3.34 3.25.79 4.6L9 12.2l-4.12 2.17.79-4.6L2.33 6.35l4.61-.67L9 1.5z"/>
                     </svg>
                     <span>{repo.stars}</span>
                   </span>
-                )}
+                ) : (repo.version || repo.highlightBadge) ? (
+                  <span class="meta-pill">{repo.version ?? repo.highlightBadge}</span>
+                ) : null}
+              </div>
+
+              <p class="compact-pitch">{repo.pitch[lang]}</p>
+
+              <div class="compact-tags">
+                {repo.tags.map((tag) => (
+                  <span class:list={['meta-pill', { 'meta-pill--accent': tag === 'Upstream PR' }]}>{tag}</span>
+                ))}
               </div>
             </div>
 
-            <p class="repo-summary">{repo.summary[lang]}</p>
-
-            <div class="repo-actions">
+            <div class="compact-foot">
               <button
                 type="button"
-                class="repo-copy"
-                data-copy-clone={`git clone ${repo.cloneUrl}`}
-                data-label-default={t('reposPage.copyClone')}
+                class="copy-btn copy-btn--wide"
+                data-copy-cmd={repo.installCmd}
+                data-label-default={t('reposPage.copyCmd')}
                 data-label-copied={t('reposPage.copied')}
+                title={repo.installCmd}
               >
-                <span class="repo-copy-label">{t('reposPage.copyClone')}</span>
+                <span class="copy-btn-label">{t('reposPage.copyCmd')}</span>
               </button>
-              <a
-                href={repo.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="repo-ext"
-              >
-                {t('reposPage.openGithub')}
-                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+              <a href={repo.url} target="_blank" rel="noopener noreferrer" class="ext-link">
+                <span>{t('reposPage.githubShort')}</span>
+                <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
                   <path d="M4.5 11.5 11.5 4.5m0 0H6m5.5 0V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </a>
@@ -184,359 +427,755 @@ const initialCountLabel = t('reposPage.count')
 
 <style>
   .repos-main {
-    max-width: 1120px;
+    max-width: 1160px;
     margin: 0 auto;
-    padding: var(--space-xxl) var(--space-xl) var(--space-section);
+    padding: var(--space-lg) var(--space-lg) var(--space-section);
   }
 
+  /* ── Compact terminal hero ───────────────────────────── */
   .repos-hero {
-    padding-bottom: var(--space-xl);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+    padding-bottom: var(--space-md);
     border-bottom: 1px solid var(--color-hairline);
+    margin-bottom: var(--space-lg);
+  }
+  .repos-hero-copy {
+    max-width: 660px;
   }
   .repos-cmd {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    margin: 0 0 var(--space-base);
-    padding: 5px 10px;
-    background: var(--color-control-bg);
-    color: var(--color-ink);
-    border: 1px solid var(--color-control-border);
-    border-radius: var(--radius-sm);
+    margin: 0 0 8px;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 12.5px;
+    font-size: 12px;
+    color: var(--color-muted);
     line-height: 1;
   }
-  .repos-cmd-prompt {
+  .repos-cmd strong {
+    color: var(--color-ink);
+    font-weight: 500;
+  }
+  .repos-cmd-meta {
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .repos-prompt {
     color: var(--color-prompt);
-  }
-  .repos-hero-row {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--space-lg);
-    flex-wrap: wrap;
-  }
-  .repos-hero-copy {
-    max-width: 660px;
+    font-weight: 600;
   }
   .repos-hero-copy h1 {
-    font-size: 48px;
-    line-height: 1.08;
-    letter-spacing: -1.44px;
-    margin: 0 0 var(--space-sm);
-    text-wrap: balance;
+    margin: 0 0 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 36px;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    font-weight: 600;
+    color: var(--color-ink);
   }
   .repos-sub {
     margin: 0;
-    font-size: 16px;
+    font-size: 15px;
+    line-height: 1.5;
     color: var(--color-body);
-    line-height: 1.55;
     text-wrap: pretty;
   }
+
   .repos-github-cta {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    height: 40px;
-    padding: 0 16px;
-    background: var(--color-primary);
-    color: var(--color-on-primary);
+    height: 36px;
+    padding: 0 14px;
+    background: var(--color-control-bg);
+    border: 1px solid var(--color-control-border);
     border-radius: var(--radius-md);
+    color: var(--color-ink);
     font-family: 'JetBrains Mono', monospace;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 500;
     text-decoration: none;
     flex-shrink: 0;
-    transition: background-color 0.14s ease, transform 0.1s ease;
+    touch-action: manipulation;
+    transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
   }
   .repos-github-cta:hover {
-    background: var(--color-primary-active);
+    background: var(--color-control-hover);
+    border-color: var(--color-muted);
+    color: var(--color-ink);
     text-decoration: none;
   }
   .repos-github-cta:active {
     transform: scale(0.97);
   }
 
-  .repos-controls {
+  /* ── Section headers ─────────────────────────────────── */
+  .sec-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-base);
-    flex-wrap: wrap;
-    padding: var(--space-lg) 0;
+    gap: var(--space-sm);
+    margin: 0 0 12px;
   }
-  .repos-filters {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-  .filter-btn {
+  .sec-label {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    height: 36px;
-    padding: 0 12px;
-    background: var(--color-canvas-soft);
-    border: 1px solid var(--color-hairline-strong);
-    border-radius: var(--radius-md);
-    color: var(--color-body);
-    font-family: inherit;
-    font-size: 13.5px;
+    gap: 8px;
+    margin: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
     font-weight: 500;
-    cursor: pointer;
-    touch-action: manipulation;
-    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
-  }
-  .filter-btn:hover {
-    background: var(--color-surface-strong);
     color: var(--color-ink);
+    letter-spacing: 0;
+    line-height: 1.2;
   }
-  .filter-btn.is-active {
-    background: var(--color-primary);
-    border-color: var(--color-primary);
-    color: var(--color-on-primary);
-  }
-  .filter-count {
+  .sec-meta {
     font-family: 'JetBrains Mono', monospace;
     font-size: 11.5px;
+    color: var(--color-muted);
     font-variant-numeric: tabular-nums;
-    opacity: 0.75;
   }
 
-  .repos-search-wrap {
-    display: flex;
+  /* ── Shared badges, links, command dock ──────────────── */
+  .meta-pill {
+    display: inline-flex;
     align-items: center;
-    gap: var(--space-sm);
-    flex: 1 1 260px;
-    max-width: 380px;
-  }
-  .repos-search {
-    width: 100%;
-    height: 40px;
-    padding: 0 12px;
-    background: var(--color-surface-card);
-    border: 1px solid var(--color-hairline-strong);
-    border-radius: var(--radius-md);
-    color: var(--color-ink);
-    font-size: 16px;
-    line-height: 1.2;
-    transition: border-color 0.14s ease;
-  }
-  .repos-search:focus-visible,
-  .filter-btn:focus-visible,
-  .repo-copy:focus-visible,
-  .repo-ext:focus-visible,
-  .repos-github-cta:focus-visible,
-  .repos-clear-btn:focus-visible {
-    outline: 2px solid var(--color-ink);
-    outline-offset: 2px;
-  }
-  .repos-count {
+    height: 21px;
+    padding: 0 7px;
+    border-radius: var(--radius-xs);
+    background: var(--color-control-bg);
+    border: 1px solid var(--color-control-border);
+    color: var(--color-body);
     font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    color: var(--color-muted);
+    font-size: 10.5px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .meta-pill--accent {
+    color: var(--color-text-link-on-tint);
+  }
+  .star-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--color-text-warning);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
 
-  .repos-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-base);
-  }
-
-  .repo-card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-sm);
-    padding: var(--space-lg);
-    background: var(--color-surface-card);
-    color: var(--color-ink);
-    border: 1px solid var(--color-hairline-strong);
-    border-radius: var(--radius-lg);
-    min-width: 0;
-    transition: border-color 0.16s ease;
-  }
-  .repo-card:hover {
-    border-color: var(--color-muted);
-  }
-  .repo-card[hidden] {
-    display: none;
-  }
-  .repo-card--featured {
-    background: var(--color-canvas-soft);
-    color: var(--color-ink);
-  }
-
-  .repo-top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--space-sm);
-    flex-wrap: wrap;
-  }
-  .repo-name {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 15px;
-    font-weight: 500;
-    color: var(--color-ink);
-    text-decoration: none;
-    word-break: break-word;
-  }
-  .repo-name:hover {
-    color: var(--color-text-link);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-  .repo-owner {
-    color: var(--color-muted);
-    font-weight: 400;
-  }
-
-  .repo-badges {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-  .repo-badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 3px 8px;
-    border-radius: var(--radius-pill);
-    background: var(--color-surface-strong);
-    color: var(--color-ink);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    font-weight: 500;
-    line-height: 1.2;
-  }
-  .repo-badge--featured {
-    background: var(--color-primary);
-    color: var(--color-on-primary);
-  }
-  .repo-stars {
+  .ext-link {
     display: inline-flex;
     align-items: center;
     gap: 4px;
     font-family: 'JetBrains Mono', monospace;
     font-size: 12px;
     font-weight: 500;
-    color: var(--color-ink);
-    font-variant-numeric: tabular-nums;
+    color: var(--color-text-link);
+    text-decoration: none;
+    white-space: nowrap;
   }
-  .repo-stars svg {
-    color: var(--color-star);
-  }
-
-  .repo-summary {
-    margin: 0;
-    font-size: 14.5px;
-    line-height: 1.55;
-    color: var(--color-body);
-    flex: 1;
+  .ext-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
-  .repo-actions {
+  .cmd-dock {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-sm);
-    padding-top: var(--space-sm);
-    border-top: 1px solid var(--color-hairline);
+    gap: 8px;
+    padding: 5px 5px 5px 10px;
+    background: var(--color-control-bg);
+    color: var(--color-ink);
+    border: 1px solid var(--color-control-border);
+    border-radius: var(--radius-sm);
+    min-width: 0;
   }
-  .repo-copy {
+  .cmd-prompt {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-text-link-on-tint);
+    user-select: none;
+    flex-shrink: 0;
+  }
+  .cmd-code {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    background: transparent;
+    border-radius: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: var(--color-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .copy-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 132px;
-    height: 32px;
-    padding: 0 10px;
+    height: 26px;
+    min-width: 68px;
+    padding: 0 9px;
     background: var(--color-canvas);
-    border: 1px solid var(--color-hairline-strong);
-    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-control-border);
+    border-radius: var(--radius-xs);
     color: var(--color-ink);
     font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 500;
     cursor: pointer;
+    flex-shrink: 0;
     touch-action: manipulation;
-    transition: background-color 0.14s ease, border-color 0.14s ease;
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
   }
-  .repo-copy:hover {
-    background: var(--color-surface-strong);
+  .copy-btn--wide {
+    min-width: 86px;
   }
-  .repo-copy.is-copied {
+  .copy-btn:hover {
+    background: var(--color-control-hover);
+    border-color: var(--color-muted);
+  }
+  .copy-btn.is-copied {
     background: var(--color-primary);
     border-color: var(--color-primary);
     color: var(--color-on-primary);
   }
 
-  .repo-ext {
+  .method-tabs {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    font-size: 13.5px;
+    gap: 3px;
+    padding: 2px;
+    background: var(--color-control-bg);
+    border: 1px solid var(--color-control-border);
+    border-radius: var(--radius-xs);
+  }
+  .method-tab {
+    height: 20px;
+    padding: 0 8px;
+    border: none;
+    border-radius: 3px;
+    background: transparent;
+    color: var(--color-muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
     font-weight: 500;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .method-tab.is-active {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  /* ── Top 3 Spotlight Shelf (1 Lead + 2 Companions) ───── */
+  .spotlight-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-base);
+    margin-bottom: var(--space-xl);
+  }
+  .pin-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--color-popover-bg);
+    color: var(--color-ink);
+    border: 1px solid var(--color-popover-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--color-window-shadow);
+    overflow: hidden;
+    min-width: 0;
+  }
+  .pin-card--lead {
+    grid-column: 1 / -1;
+  }
+  .pin-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 9px 14px;
+    background: var(--color-popover-head);
+    color: var(--color-ink);
+    border-bottom: 1px solid var(--color-popover-border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+  }
+  .pin-path {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-ink);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .pin-path:hover {
     color: var(--color-text-link);
     text-decoration: none;
   }
-  .repo-ext:hover {
+  .pin-badges {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .lead-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: var(--space-md);
+    padding: var(--space-base) 18px 12px;
+    align-items: center;
+  }
+  .comp-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px 16px 10px;
+    flex: 1;
+  }
+  .pin-pitch {
+    margin: 0 0 8px;
+    font-size: 17px;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .pin-card--lead .pin-pitch {
+    font-size: 20px;
+  }
+  .pin-desc {
+    margin: 0 0 12px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--color-body);
+  }
+  .pin-tags {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .comp-copy .pin-tags {
+    margin-bottom: 0;
+  }
+  .pin-foot {
+    padding: 8px 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .pin-foot-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* ── Real screenshot & terminal frames ───────────────── */
+  .preview-frame {
+    position: relative;
+    border-radius: var(--radius-md);
+    background: var(--color-frame-matte);
+    color: var(--color-ink);
+    border: 1px solid var(--color-popover-border);
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+  }
+  .preview-frame :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: var(--radius-xs);
+    display: block;
+  }
+
+  .preview-frame :global(img.img-dark),
+  .compact-vis :global(img.img-dark) {
+    display: none;
+  }
+  :global(:root[data-theme="dark"]) .preview-frame :global(img.img-light),
+  :global(:root[data-theme="dark"]) .compact-vis :global(img.img-light) {
+    display: none;
+  }
+  :global(:root[data-theme="dark"]) .preview-frame :global(img.img-dark),
+  :global(:root[data-theme="dark"]) .compact-vis :global(img.img-dark) {
+    display: block;
+  }
+
+  .term-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin: 0;
+    padding: 13px 15px;
+    border-radius: var(--radius-md);
+    background: var(--color-canvas-soft);
+    color: var(--color-ink);
+    border: 1px solid var(--color-popover-border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-x: auto;
+  }
+  :global(:root[data-theme="dark"]) .term-preview {
+    background: var(--color-terminal-bg);
+    color: var(--color-terminal-text);
+  }
+  .term-line {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    white-space: nowrap;
+  }
+  .t-p {
+    color: var(--color-text-link-on-tint);
+    font-weight: 600;
+  }
+  .t-m {
+    color: var(--color-muted);
+  }
+  .t-ok {
+    color: var(--color-text-success);
+    font-weight: 500;
+  }
+  .t-warn {
+    color: var(--color-text-warning);
+    font-weight: 600;
+  }
+
+  /* ── Filter bar for secondary repos ──────────────────── */
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    flex-wrap: wrap;
+    padding: 9px 12px;
+    background: var(--color-popover-head);
+    color: var(--color-ink);
+    border: 1px solid var(--color-popover-border);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--space-base);
+  }
+  .folder-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .folder-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-body);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+  }
+  .folder-tab:hover {
+    background: var(--color-control-hover);
+    color: var(--color-ink);
+  }
+  .folder-tab.is-active {
+    background: var(--color-control-active);
+    color: var(--color-ink);
+    border-color: var(--color-control-border);
+  }
+  .folder-count {
+    font-size: 11px;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 32px;
+    padding: 0 9px;
+    min-width: 230px;
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    border: 1px solid var(--color-control-border);
+    border-radius: var(--radius-sm);
+  }
+  .search-box:focus-within {
+    border-color: var(--color-prompt);
+  }
+  .search-input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--color-ink);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.2;
+  }
+  .kbd-hint {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--color-muted);
+    padding: 1px 5px;
+    border-radius: 3px;
+    border: 1px solid var(--color-control-border);
+    background: var(--color-control-bg);
+  }
+
+  /* ── Compact 3-Column Visual Cards Grid ──────────────── */
+  .compact-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .compact-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--color-popover-bg);
+    color: var(--color-ink);
+    border: 1px solid var(--color-popover-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    min-width: 0;
+    transition: border-color 0.14s ease;
+  }
+  .compact-card:hover {
+    border-color: var(--color-muted);
+  }
+  .compact-card[hidden] {
+    display: none;
+  }
+
+  .compact-vis {
+    height: 116px;
+    background: var(--color-frame-matte);
+    color: var(--color-ink);
+    border-bottom: 1px solid var(--color-popover-border);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .compact-vis :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .compact-vis--contain {
+    padding: 6px;
+  }
+  .compact-vis--contain :global(img) {
+    object-fit: contain;
+    border-radius: var(--radius-xs);
+  }
+  .mini-spec {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 10px 12px;
+    background: var(--color-canvas-soft);
+    color: var(--color-ink);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    line-height: 1.48;
+    overflow: hidden;
+  }
+  :global(:root[data-theme="dark"]) .mini-spec {
+    background: var(--color-terminal-bg);
+    color: var(--color-terminal-text);
+  }
+  .mini-spec-line {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mini-spec-stat {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .mini-spec-sub {
+    font-size: 10.5px;
+    color: var(--color-muted);
+  }
+
+  .compact-body {
+    padding: 12px 13px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+  .compact-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .compact-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-ink);
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .compact-name:hover {
+    color: var(--color-text-link);
     text-decoration: underline;
     text-underline-offset: 3px;
   }
+  .compact-pitch {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--color-body);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .compact-tags {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-top: auto;
+    padding-top: 4px;
+  }
+  .compact-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--color-popover-head);
+    color: var(--color-ink);
+    border-top: 1px solid var(--color-popover-border);
+  }
 
+  /* ── Empty state & focus outlines ────────────────────── */
   .repos-empty {
     padding: var(--space-xxl) var(--space-lg);
     text-align: center;
     background: var(--color-canvas-soft);
     color: var(--color-body);
-    border: 1px solid var(--color-hairline);
+    border: 1px solid var(--color-popover-border);
     border-radius: var(--radius-lg);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
   }
   .repos-empty[hidden] {
     display: none;
   }
   .repos-empty p {
     margin: 0 0 var(--space-base);
-    color: var(--color-body);
+    color: var(--color-muted);
   }
   .repos-clear-btn {
-    height: 38px;
-    padding: 0 16px;
-    background: var(--color-primary);
-    color: var(--color-on-primary);
-    border: none;
-    border-radius: var(--radius-md);
-    font-size: 14px;
+    height: 34px;
+    padding: 0 14px;
+    background: var(--color-control-bg);
+    color: var(--color-ink);
+    border: 1px solid var(--color-control-border);
+    border-radius: var(--radius-sm);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
     font-weight: 500;
     cursor: pointer;
+  }
+  .repos-clear-btn:hover {
+    background: var(--color-control-hover);
+  }
+
+  .repos-github-cta:focus-visible,
+  .pin-path:focus-visible,
+  .ext-link:focus-visible,
+  .copy-btn:focus-visible,
+  .method-tab:focus-visible,
+  .folder-tab:focus-visible,
+  .compact-name:focus-visible,
+  .repos-clear-btn:focus-visible {
+    outline: 2px solid var(--color-prompt);
+    outline-offset: 2px;
+  }
+
+  /* ── Responsive breakpoints ──────────────────────────── */
+  @media (max-width: 960px) {
+    .compact-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   @media (max-width: 768px) {
     .repos-main {
-      padding: var(--space-xl) var(--space-base) var(--space-xxl);
+      padding: var(--space-lg) var(--space-base) var(--space-xxl);
     }
     .repos-hero-copy h1 {
-      font-size: 36px;
-      letter-spacing: -1.08px;
+      font-size: 30px;
     }
-    .repos-grid {
+    .spotlight-grid,
+    .lead-body {
       grid-template-columns: minmax(0, 1fr);
     }
-    .repos-search-wrap {
-      max-width: none;
+    .search-box {
+      flex: 1 1 100%;
+      min-width: 0;
+      height: 40px;
+    }
+    .search-input {
+      font-size: 16px;
+    }
+    .kbd-hint {
+      display: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .compact-grid {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .repos-github-cta,
-    .filter-btn,
-    .repos-search,
-    .repo-card,
-    .repo-copy {
+    .copy-btn,
+    .folder-tab,
+    .compact-card {
       transition: none;
     }
     .repos-github-cta:active {
@@ -602,24 +1241,64 @@ const initialCountLabel = t('reposPage.count')
     applyFilters();
   });
 
-  document.querySelectorAll<HTMLButtonElement>('[data-copy-clone]').forEach((btn) => {
+  // Keyboard "/" focuses search; Escape clears when focused.
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target as HTMLElement | null)?.isContentEditable) return;
+      e.preventDefault();
+      searchInput?.focus();
+    } else if (e.key === 'Escape' && document.activeElement === searchInput) {
+      if (searchInput?.value) {
+        searchInput.value = '';
+        applyFilters();
+      } else {
+        searchInput?.blur();
+      }
+    }
+  });
+
+  // Install method switcher (e.g. Release | Cargo on pex).
+  document.querySelectorAll<HTMLElement>('[data-method-switcher]').forEach((group) => {
+    const slug = group.dataset.methodSwitcher;
+    if (!slug) return;
+    const btns = Array.from(group.querySelectorAll<HTMLButtonElement>('[data-method-cmd]'));
+    const codeEl = document.querySelector<HTMLElement>(`[data-cmd-target="${slug}"]`);
+    const copyBtn = document.querySelector<HTMLButtonElement>(`[data-copy-target="${slug}"]`);
+    for (const btn of btns) {
+      btn.addEventListener('click', () => {
+        const cmd = btn.dataset.methodCmd;
+        if (!cmd) return;
+        for (const other of btns) {
+          const active = other === btn;
+          other.classList.toggle('is-active', active);
+          other.setAttribute('aria-pressed', String(active));
+        }
+        if (codeEl) codeEl.textContent = cmd;
+        if (copyBtn) copyBtn.dataset.copyCmd = cmd;
+      });
+    }
+  });
+
+  // 1-click command copy with stable button width.
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-cmd]').forEach((btn) => {
     let resetTimer: number | undefined;
     btn.addEventListener('click', async () => {
-      const cmd = btn.dataset.copyClone;
+      const cmd = btn.dataset.copyCmd;
       if (!cmd) return;
       try {
         await navigator.clipboard.writeText(cmd);
       } catch {
         return;
       }
-      const label = btn.querySelector('.repo-copy-label');
+      const label = btn.querySelector('.copy-btn-label');
       if (label) label.textContent = btn.dataset.labelCopied ?? 'Copied';
       btn.classList.add('is-copied');
       window.clearTimeout(resetTimer);
       resetTimer = window.setTimeout(() => {
-        if (label) label.textContent = btn.dataset.labelDefault ?? 'Copy git clone';
+        if (label) label.textContent = btn.dataset.labelDefault ?? 'Copy';
         btn.classList.remove('is-copied');
-      }, 1800);
+      }, 1600);
     });
   });
 </script>
