@@ -19,6 +19,7 @@
     "deploy": "astro build && wrangler deploy",
     "courses:publish": "tsx scripts/courses/publish.ts",
     "carousel": "tsx scripts/carousel/render.ts",
+    "repos:cards": "node scripts/repos/render-cards.mjs",
     "syndicate:build": "node scripts/syndicate/build.ts",
     "syndicate:test": "node --test \"src/lib/syndicate/*.test.ts\"",
     "syndicate:x-article": "tsx scripts/syndicate/x-article.ts",
