@@ -24,10 +24,10 @@ const locales: Record<Lang, string> = { pt: 'pt_BR', en: 'en_US', es: 'es_ES' };
     </svg>
   </button>
 
-  <div class="lang-dropdown" id="lang-dropdown" role="listbox" aria-label="Select language">
+  <div class="lang-dropdown" id="lang-dropdown" role="listbox" aria-label="Select language" hidden>
     <div class="lang-dropdown-head" aria-hidden="true">
-      <span class="lang-prompt">❯</span>
-      <span>LANG={locales[currentLang]}</span>
+      <span class="lang-head-cmd"><span class="lang-prompt">❯</span> locale</span>
+      <span class="lang-head-meta">{locales[currentLang]}</span>
     </div>
     <div class="lang-dropdown-list">
       {(Object.entries(languages) as [Lang, string][]).map(([lang, label]) => (
@@ -41,6 +41,11 @@ const locales: Record<Lang, string> = { pt: 'pt_BR', en: 'en_US', es: 'es_ES' };
           <LanguageFlag lang={lang} width={18} />
           <span class="lang-label">{label}</span>
           <span class="lang-locale-code" aria-hidden="true">{codes[lang]}</span>
+          <span class="lang-check" aria-hidden="true">
+            <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2.25 6.5 4.75 9l5-5.75"/>
+            </svg>
+          </span>
         </button>
       ))}
     </div>
@@ -71,6 +76,10 @@ const locales: Record<Lang, string> = { pt: 'pt_BR', en: 'en_US', es: 'es_ES' };
     background: var(--color-control-hover);
     border-color: var(--color-muted-soft);
   }
+  .lang-trigger[aria-expanded="true"] {
+    background: var(--color-control-active);
+    border-color: var(--color-muted-soft);
+  }
   .lang-trigger:active {
     transform: scale(0.97);
   }
@@ -88,32 +97,37 @@ const locales: Record<Lang, string> = { pt: 'pt_BR', en: 'en_US', es: 'es_ES' };
 
   .lang-chevron {
     color: var(--color-muted);
-    transition: transform 0.15s cubic-bezier(0.23, 1, 0.32, 1);
+    transition: transform 0.16s cubic-bezier(0.23, 1, 0.32, 1), color 0.14s ease;
     flex-shrink: 0;
   }
-  .lang-selector.open .lang-chevron { transform: rotate(180deg); }
+  .lang-trigger[aria-expanded="true"] .lang-chevron {
+    transform: rotate(180deg);
+    color: var(--color-ink);
+  }
 
   .lang-dropdown {
-    display: none;
+    display: flex;
+    flex-direction: column;
     position: absolute;
     top: calc(100% + 10px);
     right: 0;
+    min-width: 216px;
     background: var(--color-popover-bg);
     color: var(--color-ink);
     border-radius: var(--radius-lg);
     box-shadow: var(--color-popover-shadow);
-    min-width: 184px;
     z-index: 200;
     overflow: hidden;
-    flex-direction: column;
     transform-origin: top right;
     opacity: 1;
     transform: translateY(0) scale(1);
-    transition: opacity 0.15s cubic-bezier(0.23, 1, 0.32, 1), transform 0.15s cubic-bezier(0.23, 1, 0.32, 1);
+    transition: opacity 0.16s cubic-bezier(0.23, 1, 0.32, 1), transform 0.16s cubic-bezier(0.23, 1, 0.32, 1);
   }
-  .lang-selector.open .lang-dropdown { display: flex; }
+  .lang-dropdown[hidden] {
+    display: none;
+  }
   @starting-style {
-    .lang-selector.open .lang-dropdown {
+    .lang-dropdown:not([hidden]) {
       opacity: 0;
       transform: translateY(-4px) scale(0.96);
     }
@@ -122,32 +136,45 @@ const locales: Record<Lang, string> = { pt: 'pt_BR', en: 'en_US', es: 'es_ES' };
   .lang-dropdown-head {
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 8px 11px;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 12px;
     background: var(--color-popover-head);
     color: var(--color-ink);
     border-bottom: 1px solid var(--color-popover-border);
     font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    font-weight: 500;
+    font-size: 11.5px;
     line-height: 1;
+  }
+  .lang-head-cmd {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
   }
   .lang-prompt {
     color: var(--color-prompt);
+    font-weight: 500;
   }
+  .lang-head-meta {
+    color: var(--color-muted);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+
   .lang-dropdown-list {
     display: flex;
     flex-direction: column;
     gap: 2px;
-    padding: 5px;
+    padding: 6px;
   }
 
   .lang-option {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 9px;
     width: 100%;
-    padding: 7px 9px;
+    padding: 8px 10px;
     background: transparent;
     border: none;
     border-radius: var(--radius-sm);
@@ -166,12 +193,32 @@ const locales: Record<Lang, string> = { pt: 'pt_BR', en: 'en_US', es: 'es_ES' };
   .lang-option--active {
     background: var(--color-control-active);
     color: var(--color-ink);
-    box-shadow: inset 2px 0 0 var(--color-prompt);
+    box-shadow: inset 0 0 0 1px var(--color-control-border);
   }
-  .lang-label { flex: 1; }
+  .lang-label {
+    flex: 1;
+    min-width: 0;
+  }
   .lang-locale-code {
     font-size: 11px;
     color: var(--color-muted);
+    letter-spacing: 0.03em;
+  }
+  .lang-option--active .lang-locale-code {
+    color: var(--color-ink);
+  }
+  .lang-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    color: var(--color-prompt);
+    opacity: 0;
+    flex-shrink: 0;
+  }
+  .lang-option--active .lang-check {
+    opacity: 1;
   }
 
   @media (max-width: 768px) {
@@ -198,23 +245,36 @@ const locales: Record<Lang, string> = { pt: 'pt_BR', en: 'en_US', es: 'es_ES' };
   const trigger = document.getElementById('lang-trigger');
   const dropdown = document.getElementById('lang-dropdown');
 
+  function setOpen(open: boolean, restoreFocus = false) {
+    if (!selector || !trigger || !dropdown) return;
+    if (open) {
+      window.dispatchEvent(new CustomEvent('header:popover-open', { detail: 'lang' }));
+    }
+    selector.classList.toggle('open', open);
+    trigger.setAttribute('aria-expanded', String(open));
+    dropdown.hidden = !open;
+    if (!open && restoreFocus) trigger.focus();
+  }
+
   trigger?.addEventListener('click', (e) => {
     e.stopPropagation();
-    const isOpen = selector?.classList.contains('open');
-    selector?.classList.toggle('open');
-    trigger.setAttribute('aria-expanded', String(!isOpen));
+    setOpen(Boolean(dropdown?.hidden));
   });
 
-  document.addEventListener('click', () => {
-    selector?.classList.remove('open');
-    trigger?.setAttribute('aria-expanded', 'false');
+  window.addEventListener('header:popover-open', (e) => {
+    if ((e as CustomEvent<string>).detail !== 'lang') setOpen(false);
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!dropdown?.hidden && selector && !selector.contains(e.target as Node)) {
+      setOpen(false);
+    }
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && selector?.classList.contains('open')) {
-      selector.classList.remove('open');
-      trigger?.setAttribute('aria-expanded', 'false');
-      trigger?.focus();
+    if (e.key === 'Escape' && !dropdown?.hidden) {
+      e.preventDefault();
+      setOpen(false, true);
     }
   });
 

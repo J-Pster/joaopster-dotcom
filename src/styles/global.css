@@ -64,8 +64,8 @@
   --color-header-border: #e6e8ec;
   --color-header-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
   --color-popover-bg: #ffffff;
-  --color-popover-head: #fafafa;
-  --color-popover-border: rgba(0, 0, 0, 0.08);
+  --color-popover-head: #f5f6f8;
+  --color-popover-border: #e6e8ec;
   --color-popover-shadow:
     0 0 0 1px rgba(0, 0, 0, 0.08),
     0 14px 32px -6px rgba(0, 0, 0, 0.1),

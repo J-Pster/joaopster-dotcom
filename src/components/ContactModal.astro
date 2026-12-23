@@ -101,7 +101,7 @@ const t = useTranslations(lang);
 
     <div class="modal-foot" aria-hidden="true">
       <span>~/joaopster/contact</span>
-      <span>4 channels</span>
+      <span>{t('nav.itemsCount').replace('{count}', '4')}</span>
     </div>
   </div>
 </div>
@@ -362,6 +362,7 @@ const t = useTranslations(lang);
   let lastTrigger: HTMLElement | null = null;
 
   function openModal(trigger?: HTMLElement | null) {
+    window.dispatchEvent(new CustomEvent('header:popover-open', { detail: 'contact' }));
     lastTrigger = trigger ?? null;
     backdrop?.classList.add('open');
     backdrop?.removeAttribute('aria-hidden');

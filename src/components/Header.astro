@@ -695,8 +695,8 @@ const aboutCountLabel = t('nav.itemsCount').replace('{count}', String(aboutItems
     text-decoration: none;
   }
   .dir-row.is-current {
-    background: var(--color-control-bg);
-    box-shadow: inset 2px 0 0 var(--color-prompt);
+    background: var(--color-control-active);
+    box-shadow: inset 0 0 0 1px var(--color-control-border);
   }
   .dir-row-main {
     display: flex;
@@ -1067,7 +1067,7 @@ const aboutCountLabel = t('nav.itemsCount').replace('{count}', String(aboutItems
   }
   .mobile-tree-link.is-current {
     background: var(--color-control-active);
-    box-shadow: inset 2px 0 0 var(--color-prompt);
+    box-shadow: inset 0 0 0 1px var(--color-control-border);
   }
   .mobile-tree-link--root {
     border: 1px solid var(--color-control-border);
@@ -1375,6 +1375,9 @@ const aboutCountLabel = t('nav.itemsCount').replace('{count}', String(aboutItems
     const prev = activeDropdown;
     activeDropdown = name;
     openedByHoverAt = name && viaHover ? Date.now() : 0;
+    if (name) {
+      window.dispatchEvent(new CustomEvent('header:popover-open', { detail: 'dir' }));
+    }
     for (const item of dropdownItems) {
       const key = item.dataset.dropdown;
       const trigger = item.querySelector<HTMLButtonElement>('[data-dropdown-trigger]');
@@ -1388,6 +1391,12 @@ const aboutCountLabel = t('nav.itemsCount').replace('{count}', String(aboutItems
       prevTrigger?.focus();
     }
   }
+
+  window.addEventListener('header:popover-open', (e) => {
+    const source = (e as CustomEvent<string>).detail;
+    if (source !== 'dir' && activeDropdown) setDropdown(null);
+    if (source !== 'mobile' && mobileNav?.classList.contains('open')) setMenu(false);
+  });
 
   for (const item of dropdownItems) {
     const key = item.dataset.dropdown ?? null;
@@ -1460,7 +1469,10 @@ const aboutCountLabel = t('nav.itemsCount').replace('{count}', String(aboutItems
   }
 
   function setMenu(open: boolean) {
-    if (open) setDropdown(null);
+    if (open) {
+      setDropdown(null);
+      window.dispatchEvent(new CustomEvent('header:popover-open', { detail: 'mobile' }));
+    }
     mobileNav?.classList.toggle('open', open);
     toggle?.setAttribute('aria-expanded', String(open));
     mobileCwd?.setAttribute('aria-expanded', String(open));
