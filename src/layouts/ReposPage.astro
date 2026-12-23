@@ -1,0 +1,625 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import CTASection from '../components/sections/CTASection.astro';
+import { useTranslations, defaultLang, type Lang } from '../i18n/ui';
+import { OPEN_SOURCE_REPOS, type RepoCategory } from '../data/repos';
+import { REPOS_PATHS } from '../lib/reposPath';
+
+const lang = (Astro.currentLocale ?? defaultLang) as Lang;
+const t = useTranslations(lang);
+
+const categories: readonly { id: 'all' | RepoCategory; label: string; count: number }[] = [
+  { id: 'all', label: t('reposPage.filterAll'), count: OPEN_SOURCE_REPOS.length },
+  {
+    id: 'tooling',
+    label: t('reposPage.filterTooling'),
+    count: OPEN_SOURCE_REPOS.filter((r) => r.category === 'tooling').length,
+  },
+  {
+    id: 'systems',
+    label: t('reposPage.filterSystems'),
+    count: OPEN_SOURCE_REPOS.filter((r) => r.category === 'systems').length,
+  },
+  {
+    id: 'contributions',
+    label: t('reposPage.filterContributions'),
+    count: OPEN_SOURCE_REPOS.filter((r) => r.category === 'contributions').length,
+  },
+];
+
+const totalCount = OPEN_SOURCE_REPOS.length;
+const initialCountLabel = t('reposPage.count')
+  .replace('{shown}', String(totalCount))
+  .replace('{total}', String(totalCount));
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <BaseHead
+      title={t('reposPage.metaTitle')}
+      description={t('reposPage.metaDescription')}
+      alternates={REPOS_PATHS}
+    />
+  </head>
+  <body>
+    <Header />
+    <main class="repos-main">
+      <section class="repos-hero">
+        <p class="repos-cmd" aria-hidden="true">
+          <span class="repos-cmd-prompt">❯</span> ls -la ~/repos
+        </p>
+        <div class="repos-hero-row">
+          <div class="repos-hero-copy">
+            <h1>{t('reposPage.heading')}</h1>
+            <p class="repos-sub">{t('reposPage.sub')}</p>
+          </div>
+          <a
+            href="https://github.com/J-Pster"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="repos-github-cta"
+          >
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
+              <path
+                fill-rule="evenodd"
+                d="M10 0C4.477 0 0 4.484 0 10.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0110 4.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.203 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.942.359.31.678.921.678 1.856 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0020 10.017C20 4.484 15.522 0 10 0z"
+                clip-rule="evenodd"
+              />
+            </svg>
+            <span>github.com/J-Pster</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="repos-controls" aria-label={t('reposPage.searchLabel')}>
+        <div class="repos-filters" role="group" aria-label={t('reposPage.searchLabel')}>
+          {categories.map((cat) => (
+            <button
+              type="button"
+              class:list={['filter-btn', { 'is-active': cat.id === 'all' }]}
+              data-repo-filter={cat.id}
+              aria-pressed={cat.id === 'all' ? 'true' : 'false'}
+            >
+              <span>{cat.label}</span>
+              <span class="filter-count">{cat.count}</span>
+            </button>
+          ))}
+        </div>
+
+        <div class="repos-search-wrap">
+          <label for="repos-search" class="sr-only">{t('reposPage.searchLabel')}</label>
+          <input
+            id="repos-search"
+            type="search"
+            class="repos-search"
+            placeholder={t('reposPage.searchPlaceholder')}
+            autocomplete="off"
+            data-repo-search
+          />
+          <span
+            class="repos-count"
+            data-repo-count
+            data-template={t('reposPage.count')}
+            data-total={String(totalCount)}
+          >
+            {initialCountLabel}
+          </span>
+        </div>
+      </section>
+
+      <section class="repos-grid" data-repo-grid>
+        {OPEN_SOURCE_REPOS.map((repo) => (
+          <article
+            class:list={['repo-card', { 'repo-card--featured': repo.featured }]}
+            data-repo-card
+            data-category={repo.category}
+            data-search={`${repo.name} ${repo.owner} ${repo.language} ${repo.summary[lang]}`.toLowerCase()}
+          >
+            <div class="repo-top">
+              <a
+                href={repo.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="repo-name"
+              >
+                <span class="repo-owner">{repo.owner}/</span>{repo.name}
+              </a>
+              <div class="repo-badges">
+                {repo.featured && <span class="repo-badge repo-badge--featured">{t('reposPage.featured')}</span>}
+                <span class="repo-badge">{repo.language}</span>
+                {repo.stars && (
+                  <span class="repo-stars" aria-label={`${repo.stars} ${t('projects.stars')}`}>
+                    <svg viewBox="0 0 18 18" width="13" height="13" fill="currentColor" aria-hidden="true">
+                      <path d="M9 1.5l2.06 4.18 4.61.67-3.34 3.25.79 4.6L9 12.2l-4.12 2.17.79-4.6L2.33 6.35l4.61-.67L9 1.5z"/>
+                    </svg>
+                    <span>{repo.stars}</span>
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <p class="repo-summary">{repo.summary[lang]}</p>
+
+            <div class="repo-actions">
+              <button
+                type="button"
+                class="repo-copy"
+                data-copy-clone={`git clone ${repo.cloneUrl}`}
+                data-label-default={t('reposPage.copyClone')}
+                data-label-copied={t('reposPage.copied')}
+              >
+                <span class="repo-copy-label">{t('reposPage.copyClone')}</span>
+              </button>
+              <a
+                href={repo.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="repo-ext"
+              >
+                {t('reposPage.openGithub')}
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+                  <path d="M4.5 11.5 11.5 4.5m0 0H6m5.5 0V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </a>
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <div class="repos-empty" data-repo-empty hidden>
+        <p>{t('reposPage.empty')}</p>
+        <button type="button" class="repos-clear-btn" data-repo-clear>
+          {t('reposPage.clearFilter')}
+        </button>
+      </div>
+    </main>
+
+    <CTASection />
+    <Footer />
+  </body>
+</html>
+
+<style>
+  .repos-main {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: var(--space-xxl) var(--space-xl) var(--space-section);
+  }
+
+  .repos-hero {
+    padding-bottom: var(--space-xl);
+    border-bottom: 1px solid var(--color-hairline);
+  }
+  .repos-cmd {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 var(--space-base);
+    padding: 5px 10px;
+    background: var(--color-control-bg);
+    color: var(--color-ink);
+    border: 1px solid var(--color-control-border);
+    border-radius: var(--radius-sm);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1;
+  }
+  .repos-cmd-prompt {
+    color: var(--color-prompt);
+  }
+  .repos-hero-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-lg);
+    flex-wrap: wrap;
+  }
+  .repos-hero-copy {
+    max-width: 660px;
+  }
+  .repos-hero-copy h1 {
+    font-size: 48px;
+    line-height: 1.08;
+    letter-spacing: -1.44px;
+    margin: 0 0 var(--space-sm);
+    text-wrap: balance;
+  }
+  .repos-sub {
+    margin: 0;
+    font-size: 16px;
+    color: var(--color-body);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+  .repos-github-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 16px;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    border-radius: var(--radius-md);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    flex-shrink: 0;
+    transition: background-color 0.14s ease, transform 0.1s ease;
+  }
+  .repos-github-cta:hover {
+    background: var(--color-primary-active);
+    text-decoration: none;
+  }
+  .repos-github-cta:active {
+    transform: scale(0.97);
+  }
+
+  .repos-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-base);
+    flex-wrap: wrap;
+    padding: var(--space-lg) 0;
+  }
+  .repos-filters {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 36px;
+    padding: 0 12px;
+    background: var(--color-canvas-soft);
+    border: 1px solid var(--color-hairline-strong);
+    border-radius: var(--radius-md);
+    color: var(--color-body);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+  }
+  .filter-btn:hover {
+    background: var(--color-surface-strong);
+    color: var(--color-ink);
+  }
+  .filter-btn.is-active {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+  .filter-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.75;
+  }
+
+  .repos-search-wrap {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    flex: 1 1 260px;
+    max-width: 380px;
+  }
+  .repos-search {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    background: var(--color-surface-card);
+    border: 1px solid var(--color-hairline-strong);
+    border-radius: var(--radius-md);
+    color: var(--color-ink);
+    font-size: 16px;
+    line-height: 1.2;
+    transition: border-color 0.14s ease;
+  }
+  .repos-search:focus-visible,
+  .filter-btn:focus-visible,
+  .repo-copy:focus-visible,
+  .repo-ext:focus-visible,
+  .repos-github-cta:focus-visible,
+  .repos-clear-btn:focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  .repos-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .repos-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-base);
+  }
+
+  .repo-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    padding: var(--space-lg);
+    background: var(--color-surface-card);
+    color: var(--color-ink);
+    border: 1px solid var(--color-hairline-strong);
+    border-radius: var(--radius-lg);
+    min-width: 0;
+    transition: border-color 0.16s ease;
+  }
+  .repo-card:hover {
+    border-color: var(--color-muted);
+  }
+  .repo-card[hidden] {
+    display: none;
+  }
+  .repo-card--featured {
+    background: var(--color-canvas-soft);
+    color: var(--color-ink);
+  }
+
+  .repo-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    flex-wrap: wrap;
+  }
+  .repo-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--color-ink);
+    text-decoration: none;
+    word-break: break-word;
+  }
+  .repo-name:hover {
+    color: var(--color-text-link);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .repo-owner {
+    color: var(--color-muted);
+    font-weight: 400;
+  }
+
+  .repo-badges {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .repo-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-strong);
+    color: var(--color-ink);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  .repo-badge--featured {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+  .repo-stars {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .repo-stars svg {
+    color: var(--color-star);
+  }
+
+  .repo-summary {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: var(--color-body);
+    flex: 1;
+  }
+
+  .repo-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    padding-top: var(--space-sm);
+    border-top: 1px solid var(--color-hairline);
+  }
+  .repo-copy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 132px;
+    height: 32px;
+    padding: 0 10px;
+    background: var(--color-canvas);
+    border: 1px solid var(--color-hairline-strong);
+    border-radius: var(--radius-sm);
+    color: var(--color-ink);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color 0.14s ease, border-color 0.14s ease;
+  }
+  .repo-copy:hover {
+    background: var(--color-surface-strong);
+  }
+  .repo-copy.is-copied {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
+  .repo-ext {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--color-text-link);
+    text-decoration: none;
+  }
+  .repo-ext:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .repos-empty {
+    padding: var(--space-xxl) var(--space-lg);
+    text-align: center;
+    background: var(--color-canvas-soft);
+    color: var(--color-body);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-lg);
+  }
+  .repos-empty[hidden] {
+    display: none;
+  }
+  .repos-empty p {
+    margin: 0 0 var(--space-base);
+    color: var(--color-body);
+  }
+  .repos-clear-btn {
+    height: 38px;
+    padding: 0 16px;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  @media (max-width: 768px) {
+    .repos-main {
+      padding: var(--space-xl) var(--space-base) var(--space-xxl);
+    }
+    .repos-hero-copy h1 {
+      font-size: 36px;
+      letter-spacing: -1.08px;
+    }
+    .repos-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .repos-search-wrap {
+      max-width: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .repos-github-cta,
+    .filter-btn,
+    .repos-search,
+    .repo-card,
+    .repo-copy {
+      transition: none;
+    }
+    .repos-github-cta:active {
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-repo-filter]'));
+  const searchInput = document.querySelector<HTMLInputElement>('[data-repo-search]');
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-repo-card]'));
+  const countEl = document.querySelector<HTMLElement>('[data-repo-count]');
+  const emptyEl = document.querySelector<HTMLElement>('[data-repo-empty]');
+  const clearBtn = document.querySelector<HTMLButtonElement>('[data-repo-clear]');
+
+  let activeCategory = 'all';
+
+  function applyFilters() {
+    const query = (searchInput?.value ?? '').trim().toLowerCase();
+    let shown = 0;
+
+    for (const card of cards) {
+      const cat = card.dataset.category ?? '';
+      const haystack = card.dataset.search ?? '';
+      const matchesCat = activeCategory === 'all' || cat === activeCategory;
+      const matchesQuery = !query || haystack.includes(query);
+      const visible = matchesCat && matchesQuery;
+      card.hidden = !visible;
+      if (visible) shown += 1;
+    }
+
+    if (countEl) {
+      const template = countEl.dataset.template ?? '{shown} / {total}';
+      const total = countEl.dataset.total ?? String(cards.length);
+      countEl.textContent = template.replace('{shown}', String(shown)).replace('{total}', total);
+    }
+    if (emptyEl) emptyEl.hidden = shown > 0;
+  }
+
+  for (const btn of filterBtns) {
+    btn.addEventListener('click', () => {
+      activeCategory = btn.dataset.repoFilter ?? 'all';
+      for (const other of filterBtns) {
+        const active = other === btn;
+        other.classList.toggle('is-active', active);
+        other.setAttribute('aria-pressed', String(active));
+      }
+      applyFilters();
+    });
+  }
+
+  searchInput?.addEventListener('input', applyFilters);
+
+  clearBtn?.addEventListener('click', () => {
+    activeCategory = 'all';
+    if (searchInput) searchInput.value = '';
+    for (const btn of filterBtns) {
+      const active = btn.dataset.repoFilter === 'all';
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    }
+    applyFilters();
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-clone]').forEach((btn) => {
+    let resetTimer: number | undefined;
+    btn.addEventListener('click', async () => {
+      const cmd = btn.dataset.copyClone;
+      if (!cmd) return;
+      try {
+        await navigator.clipboard.writeText(cmd);
+      } catch {
+        return;
+      }
+      const label = btn.querySelector('.repo-copy-label');
+      if (label) label.textContent = btn.dataset.labelCopied ?? 'Copied';
+      btn.classList.add('is-copied');
+      window.clearTimeout(resetTimer);
+      resetTimer = window.setTimeout(() => {
+        if (label) label.textContent = btn.dataset.labelDefault ?? 'Copy git clone';
+        btn.classList.remove('is-copied');
+      }, 1800);
+    });
+  });
+</script>

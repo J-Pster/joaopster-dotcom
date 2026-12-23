@@ -7,6 +7,7 @@ import '@fontsource/inter/latin-400.css';
 import '@fontsource/inter/latin-500.css';
 import '@fontsource/inter/latin-600.css';
 import '@fontsource/jetbrains-mono/latin-400.css';
+import '@fontsource/jetbrains-mono/latin-500.css';
 import type { ImageMetadata } from 'astro';
 import { SITE_NAME } from '../consts';
 import { CONSENT_STORAGE_KEY, GA_HOST, GA_MEASUREMENT_ID } from '../lib/analytics/consent';
@@ -16,6 +17,7 @@ import LanguagePrompt from './LanguagePrompt.astro';
 import profilePhoto from '../assets/profile-photo.png';
 import { siteOgImage } from '../lib/og/siteCards';
 import { aboutPath } from '../lib/aboutPath';
+import { THEME_STORAGE_KEY } from '../lib/theme';
 
 interface Props {
 	title: string;
@@ -166,6 +168,19 @@ const siteLd = {
 <meta name="author" content="João Pster" />
 <meta name="robots" content={robots} />
 <meta name="theme-color" content="#ffffff" />
+<script is:inline define:vars={{ themeStorageKey: THEME_STORAGE_KEY }}>
+	(() => {
+		let saved = null;
+		try {
+			saved = localStorage.getItem(themeStorageKey);
+		} catch {}
+		const dark = saved === 'dark' || (saved !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+		document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+		const meta = document.querySelector('meta[name="theme-color"]');
+		const bg = getComputedStyle(document.documentElement).getPropertyValue('--color-canvas').trim();
+		if (meta && bg) meta.setAttribute('content', bg);
+	})();
+</script>
 
 <!-- Canonical + language alternates -->
 <link rel="canonical" href={canonicalURL} />
