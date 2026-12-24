@@ -82,6 +82,28 @@
     0 1px 2px rgba(0, 0, 0, 0.04),
     0 8px 24px -10px rgba(0, 0, 0, 0.08);
 
+  /* Interactive ~/skills neural graph canvas and cluster hues */
+  --color-graph-bg: #f8fafc;
+  --color-graph-grid: rgba(15, 23, 42, 0.075);
+  --color-graph-edge: #64748b;
+  --color-graph-glass: rgba(255, 255, 255, 0.9);
+  --color-graph-glass-border: rgba(15, 23, 42, 0.11);
+  --color-graph-glass-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.07),
+    0 14px 36px -8px rgba(15, 23, 42, 0.14),
+    0 2px 6px rgba(15, 23, 42, 0.05);
+  --color-skill-aws: #d97706;
+  --color-skill-architecture: #16a34a;
+  --color-skill-languages: #0284c7;
+  --color-skill-frontend: #7c3aed;
+  --color-skill-ai: #0d74ce;
+  --color-skill-ai-engineering: #2563eb;
+  --color-skill-integrations: #0f766e;
+  --color-skill-security: #dc2626;
+  --color-skill-systems: #475569;
+  --color-skill-leadership: #9333ea;
+  --color-skill-spoken-languages: #64748b;
+
   /* Spacing */
   --space-xxs: 4px;
   --space-xs: 8px;
@@ -158,6 +180,28 @@
   --color-window-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.06),
     0 14px 32px -10px rgba(0, 0, 0, 0.5);
+
+  /* Interactive ~/skills neural graph (Dark Mode) */
+  --color-graph-bg: #0b0d11;
+  --color-graph-grid: rgba(255, 255, 255, 0.065);
+  --color-graph-edge: #94a3b8;
+  --color-graph-glass: rgba(18, 22, 29, 0.88);
+  --color-graph-glass-border: rgba(255, 255, 255, 0.11);
+  --color-graph-glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 18px 40px -10px rgba(0, 0, 0, 0.65);
+  --color-skill-aws: #fbbf24;
+  --color-skill-architecture: #4ade80;
+  --color-skill-languages: #38bdf8;
+  --color-skill-frontend: #a78bfa;
+  --color-skill-ai: #47c2ff;
+  --color-skill-ai-engineering: #60a5fa;
+  --color-skill-integrations: #2dd4bf;
+  --color-skill-security: #f87171;
+  --color-skill-systems: #94a3b8;
+  --color-skill-leadership: #c084fc;
+  --color-skill-spoken-languages: #a1a1aa;
 }
 
 /* Three-axis dark-mode typography compensation: prevents optical bloom on dark surfaces. */

@@ -5,11 +5,13 @@ import profilePhoto from '../../assets/profile-photo.png';
 import { countUniqueSkills } from '../../data/skills';
 import { uptimeText } from '../../lib/lifeUptime';
 import { aboutPath } from '../../lib/aboutPath';
+import { skillsPath } from '../../lib/skillsPath';
 import { SPOKEN_LANGUAGES } from '../../consts';
 
 const lang = (Astro.currentLocale ?? defaultLang) as Lang;
 const t = useTranslations(lang);
 const about = aboutPath(lang);
+const skills = skillsPath(lang);
 const skillCount = countUniqueSkills(lang);
 // Build-time snapshot; the client script below redraws these with today's date.
 const uptime = uptimeText(new Date(), lang);
@@ -45,7 +47,7 @@ const lifeLog = [
         <span class="stat-l">{t('hero.yearsExperience')}</span>
       </a>
       <div class="stat-divider"></div>
-      <a class="stat" href={`${about}#skills`}>
+      <a class="stat" href={skills}>
         <span class="stat-n">{skillCount}</span>
         <span class="stat-l">{t('hero.skills')}</span>
       </a>

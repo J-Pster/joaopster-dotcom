@@ -1,0 +1,2125 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import { useTranslations, defaultLang, type Lang } from '../i18n/ui';
+import { buildSkillGraph, countUniqueSkills, skillGroups, skillName } from '../data/skills';
+import { SKILLS_PATHS } from '../lib/skillsPath';
+
+const lang = (Astro.currentLocale ?? defaultLang) as Lang;
+const t = useTranslations(lang);
+
+const graphData = buildSkillGraph(lang);
+const totalSkills = countUniqueSkills(lang);
+const metaDescription = t('skillsPage.metaDescription').replace('{count}', String(totalSkills));
+
+const clientPayload = {
+  graph: graphData,
+  strings: {
+    verdictFound: t('skillsPage.verdictFound'),
+    verdictFoundOne: t('skillsPage.verdictFoundOne'),
+    verdictFoundMany: t('skillsPage.verdictFoundMany'),
+    verdictCluster: t('skillsPage.verdictCluster'),
+    verdictEmpty: t('skillsPage.verdictEmpty'),
+    allFilter: t('skillsPage.allFilter'),
+    linksCount: t('skillsPage.linksCount'),
+    drawerEmpty: t('skillsPage.drawerEmpty'),
+  },
+};
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <BaseHead
+      title={t('skillsPage.metaTitle')}
+      description={metaDescription}
+      alternates={SKILLS_PATHS}
+    />
+  </head>
+  <body class="skills-body">
+    <Header />
+
+    <main class="skills-stage">
+      <h1 class="sr-only">~/skills - {t('skills.heading')}</h1>
+
+      <canvas
+        id="skill-graph"
+        class="graph-canvas"
+        aria-label={t('skillsPage.canvasLabel')}
+      ></canvas>
+
+      {/* Top-left floating search + contextual verdict pill (hidden when idle) */}
+      <div class="top-left-stack">
+        <div class="search-box glass">
+          <span class="sg-prompt" aria-hidden="true">❯</span>
+          <label for="skills-search" class="sr-only">{t('skillsPage.searchLabel')}</label>
+          <input
+            id="skills-search"
+            class="search-input"
+            type="search"
+            placeholder={t('skillsPage.searchPlaceholder')}
+            autocomplete="off"
+            spellcheck="false"
+            data-skills-input
+          />
+          <button
+            type="button"
+            class="clear-btn"
+            data-skills-clear
+            hidden
+          >
+            esc
+          </button>
+          <kbd class="kbd" aria-hidden="true">/</kbd>
+        </div>
+
+        <div class="verdict-pill" role="status" aria-live="polite" data-skills-verdict hidden>
+          <span class="v-dot" aria-hidden="true"></span>
+          <span class="verdict-text" data-skills-verdict-text></span>
+          <span class="verdict-stepper" data-match-stepper hidden>
+            <button
+              type="button"
+              class="step-btn"
+              data-match-prev
+              aria-label={t('skillsPage.prevMatch')}
+              title={`${t('skillsPage.prevMatch')} (Shift+Enter)`}
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              class="step-btn"
+              data-match-next
+              aria-label={t('skillsPage.nextMatch')}
+              title={`${t('skillsPage.nextMatch')} (Enter)`}
+            >
+              ›
+            </button>
+          </span>
+        </div>
+      </div>
+
+      {/* Top-right floating utility controls */}
+      <div class="top-right-tools">
+        <button
+          type="button"
+          class="tool-btn"
+          data-drawer-toggle
+          aria-expanded="false"
+          aria-controls="skills-drawer"
+        >
+          {t('skillsPage.listBtn')}
+        </button>
+        <button
+          type="button"
+          class="tool-btn tool-btn--icon"
+          data-zoom-out
+          aria-label={t('skillsPage.zoomOut')}
+          title={t('skillsPage.zoomOut')}
+        >
+          -
+        </button>
+        <button
+          type="button"
+          class="tool-btn tool-btn--icon"
+          data-zoom-in
+          aria-label={t('skillsPage.zoomIn')}
+          title={t('skillsPage.zoomIn')}
+        >
+          +
+        </button>
+        <button type="button" class="tool-btn" data-graph-reset>
+          {t('skillsPage.resetBtn')}
+        </button>
+      </div>
+
+      {/* Bottom-center floating cluster filter dock */}
+      <nav
+        class="bottom-center-dock glass"
+        aria-label={t('skills.indexLabel')}
+        data-skills-legend
+      >
+        <button type="button" class="c-pill is-active" data-cluster="">
+          <span>{t('skillsPage.allFilter')}</span>
+          <span class="c-num">{graphData.nodes.length}</span>
+        </button>
+        {graphData.clusters.map((cluster) => (
+          <button type="button" class="c-pill" data-cluster={cluster.id}>
+            <span class="c-dot" style={`background: var(${cluster.colorVar})`} aria-hidden="true"></span>
+            <span>{cluster.shortName}</span>
+          </button>
+        ))}
+      </nav>
+
+      {/* Bottom-right floating Node Inspector HUD */}
+      <aside
+        class="inspector-hud glass pos-hud"
+        aria-live="polite"
+        data-skills-hud
+        hidden
+      >
+        <div class="hud-top">
+          <span class="hud-cluster" data-hud-cluster></span>
+          <span class="hud-right">
+            <span class="hud-degree" data-hud-degree></span>
+            <button
+              type="button"
+              class="hud-close"
+              data-hud-close
+              aria-label={t('skillsPage.close')}
+            >
+              ×
+            </button>
+          </span>
+        </div>
+        <h2 class="hud-title" data-hud-title></h2>
+        <p class="hud-area" data-hud-area></p>
+        <p class="hud-desc" data-hud-desc></p>
+        <div class="hud-links-label">{t('skillsPage.connectedLabel')}</div>
+        <div class="hud-links" data-hud-links></div>
+      </aside>
+
+      {/* Slide-over full index drawer (1-click accessible list + search sync) */}
+      <aside
+        id="skills-drawer"
+        class="drawer glass"
+        aria-label={t('skills.indexLabel')}
+        data-skills-drawer
+        hidden
+      >
+        <div class="drawer-head">
+          <span class="drawer-cmd">
+            <span class="sg-prompt" aria-hidden="true">❯</span>
+            <span>{t('skillsPage.listHeading')}</span>
+          </span>
+          <button
+            type="button"
+            class="hud-close"
+            data-drawer-close
+            aria-label={t('skillsPage.close')}
+          >
+            esc
+          </button>
+        </div>
+        <div class="drawer-body" data-drawer-list>
+          {graphData.clusters.map((cluster) => {
+            const clusterNodes = graphData.nodes.filter((node) => node.cluster === cluster.id);
+            return (
+              <div class="dr-group" data-drawer-group={cluster.id}>
+                <div class="dr-head">
+                  <span class="c-dot" style={`background: var(${cluster.colorVar})`} aria-hidden="true"></span>
+                  <span>{cluster.name} ({clusterNodes.length})</span>
+                </div>
+                <div class="dr-items">
+                  {clusterNodes.map((node) => (
+                    <button type="button" class="dr-item" data-pick-node={node.id}>
+                      {node.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </aside>
+
+      {/* No-JS semantic fallback so crawlers and JS-disabled browsers still see all skills */}
+      <noscript>
+        <div class="noscript-skills">
+          {skillGroups.map((group) => (
+            <section>
+              <h2>{group.title[lang]}</h2>
+              <p>{group.summary[lang]}</p>
+              <ul>
+                {group.areas.flatMap((area) => area.skills).map((skill) => (
+                  <li>{skillName(skill, lang)}</li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </noscript>
+    </main>
+
+    <script
+      id="skills-graph-payload"
+      type="application/json"
+      is:inline
+      set:html={JSON.stringify(clientPayload)}
+    ></script>
+  </body>
+</html>
+
+<script>
+  import { THEME_EVENT } from '../lib/theme';
+  import type { SkillGraphCluster, SkillGraphData, SkillGraphNode } from '../data/skills';
+
+  interface PayloadStrings {
+    verdictFound: string;
+    verdictFoundOne: string;
+    verdictFoundMany: string;
+    verdictCluster: string;
+    verdictEmpty: string;
+    allFilter: string;
+    linksCount: string;
+    drawerEmpty: string;
+  }
+
+  interface SkillsPayload {
+    graph: SkillGraphData;
+    strings: PayloadStrings;
+  }
+
+  interface Territory {
+    id: string;
+    x: number;
+    y: number;
+    rx: number;
+    ry: number;
+    minX: number;
+    maxX: number;
+    minY: number;
+    maxY: number;
+    count: number;
+  }
+
+  interface SimNode extends SkillGraphNode {
+    x: number;
+    y: number;
+    vx: number;
+    vy: number;
+    radius: number;
+    // Unified stable world position (preserves mental map across manual zoom and dock filtering).
+    homeX: number;
+    homeY: number;
+  }
+
+  interface Pulse {
+    a: string;
+    b: string;
+    t: number;
+    speed: number;
+    sameCluster: boolean;
+  }
+
+  const payloadEl = document.getElementById('skills-graph-payload');
+  const canvas = document.getElementById('skill-graph') as HTMLCanvasElement | null;
+
+  if (payloadEl?.textContent && canvas) {
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const payload = JSON.parse(payloadEl.textContent) as SkillsPayload;
+      const { clusters, nodes: rawNodes, edges } = payload.graph;
+      const strings = payload.strings;
+
+      const clusterMap = new Map<string, SkillGraphCluster>(clusters.map((c) => [c.id, c]));
+      const neighbors = new Map<string, Set<string>>(rawNodes.map((n) => [n.id, new Set()]));
+      for (const [a, b] of edges) {
+        neighbors.get(a)?.add(b);
+        neighbors.get(b)?.add(a);
+      }
+
+      // Read all theme colors from CSS custom properties (zero inline hex literals).
+      const palette = {
+        bg: '',
+        grid: '',
+        edge: '',
+        ink: '',
+        muted: '',
+        clusters: new Map<string, string>(),
+      };
+
+      const refreshPalette = () => {
+        const styles = getComputedStyle(document.documentElement);
+        palette.bg = styles.getPropertyValue('--color-graph-bg').trim();
+        palette.grid = styles.getPropertyValue('--color-graph-grid').trim();
+        palette.edge = styles.getPropertyValue('--color-graph-edge').trim();
+        palette.ink = styles.getPropertyValue('--color-ink').trim();
+        palette.muted = styles.getPropertyValue('--color-muted').trim();
+        for (const c of clusters) {
+          palette.clusters.set(c.id, styles.getPropertyValue(c.colorVar).trim());
+        }
+      };
+      refreshPalette();
+
+      const clusterColor = (cid: string): string => palette.clusters.get(cid) || palette.ink;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // ───────────────────────────────────────────────────────────────────────────
+      // 1. Unified Spatial Territory Layout (zero bubbles, zero overlap, mental-map safe)
+      //    Every skill domain occupies a clean non-overlapping region sized generously
+      //    so zooming in OR clicking the bottom dock reveals every skill title cleanly
+      //    in its exact same place.
+      // ───────────────────────────────────────────────────────────────────────────
+      const groupedNodes = new Map<string, SkillGraphNode[]>();
+      for (const node of rawNodes) {
+        const arr = groupedNodes.get(node.cluster) ?? [];
+        arr.push(node);
+        groupedNodes.set(node.cluster, arr);
+      }
+
+      const territorySeeds: Record<string, readonly [number, number]> = {
+        languages: [-40, -420],
+        frontend: [460, -370],
+        architecture: [840, -30],
+        integrations: [680, 360],
+        aws: [160, 420],
+        security: [-340, 390],
+        systems: [-700, 260],
+        ai: [-820, -40],
+        'ai-engineering': [-580, -360],
+        leadership: [-260, -110],
+        'spoken-languages': [210, -70],
+      };
+
+      const territories = new Map<string, Territory>();
+      const territoryList: Territory[] = [];
+
+      for (const cluster of clusters) {
+        const list = groupedNodes.get(cluster.id) ?? [];
+        const count = list.length;
+        const seed = territorySeeds[cluster.id] ?? [0, 0];
+        // Generous territory footprint so all internal skills have label-safe Noverlap spacing.
+        const baseR = Math.max(78, 44 + Math.sqrt(count) * 37);
+        const terr: Territory = {
+          id: cluster.id,
+          x: seed[0],
+          y: seed[1],
+          rx: baseR * 1.32,
+          ry: baseR * 0.92,
+          minX: 0,
+          maxX: 0,
+          minY: 0,
+          maxY: 0,
+          count,
+        };
+        territories.set(cluster.id, terr);
+        territoryList.push(terr);
+      }
+
+      // Macro Noverlap solver between territories (generous breathing channels between domains).
+      const TERRITORY_GAP = 72;
+      for (let iter = 0; iter < 90; iter++) {
+        for (let i = 0; i < territoryList.length; i++) {
+          const a = territoryList[i];
+          for (let j = i + 1; j < territoryList.length; j++) {
+            const b = territoryList[j];
+            const dx = a.x - b.x;
+            const dy = a.y - b.y;
+            const minX = a.rx + b.rx + TERRITORY_GAP;
+            const minY = a.ry + b.ry + TERRITORY_GAP;
+            const ellDist = Math.hypot(dx / minX, dy / minY);
+            if (ellDist < 1) {
+              const dist = Math.hypot(dx, dy) || 1;
+              const overlap = (1 - ellDist) * 0.36;
+              const pushX = (dx / dist) * minX * overlap * 0.45;
+              const pushY = (dy / dist) * minY * overlap * 0.45;
+              a.x += pushX;
+              a.y += pushY;
+              b.x -= pushX;
+              b.y -= pushY;
+            }
+          }
+          a.x *= 0.996;
+          a.y *= 0.996;
+        }
+      }
+
+      // ───────────────────────────────────────────────────────────────────────────
+      // 2. Micro Layout inside each Territory: Sub-Area Sectors + Elliptical Noverlap
+      //    Wide horizontal clearance ensures every single title can be read side-by-side
+      //    when zoomed in or isolated via the bottom dock, without morphing or moving.
+      // ───────────────────────────────────────────────────────────────────────────
+      const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+      const nodes: SimNode[] = [];
+
+      for (const cluster of clusters) {
+        const list = groupedNodes.get(cluster.id) ?? [];
+        const terr = territories.get(cluster.id)!;
+        const count = list.length;
+
+        const areaOrder = new Map<string, number>();
+        for (const item of list) {
+          if (!areaOrder.has(item.area)) areaOrder.set(item.area, areaOrder.size);
+        }
+        const sorted = [...list].sort(
+          (a, b) =>
+            b.core - a.core ||
+            (areaOrder.get(a.area) ?? 0) - (areaOrder.get(b.area) ?? 0) ||
+            a.label.localeCompare(b.label),
+        );
+
+        const localPts = sorted.map((node, idx) => {
+          const areaIdx = areaOrder.get(node.area) ?? 0;
+          const areaCount = Math.max(1, areaOrder.size);
+          const sectorAngle = (areaIdx / areaCount) * Math.PI * 2;
+          const frac = count <= 1 ? 0 : Math.sqrt((idx + 0.55) / count);
+          const angle = idx === 0 ? 0 : sectorAngle + idx * GOLDEN_ANGLE * 0.48;
+          const lx = idx === 0 ? 0 : Math.cos(angle) * frac * (terr.rx - 28);
+          const ly = idx === 0 ? 0 : Math.sin(angle) * frac * (terr.ry - 24);
+          return { node, lx, ly };
+        });
+
+        // Label-aware elliptical Noverlap inside each territory (wider X than Y for horizontal titles).
+        const minNodeX = 76;
+        const minNodeY = 40;
+        for (let iter = 0; iter < 110; iter++) {
+          for (let i = 0; i < localPts.length; i++) {
+            const a = localPts[i];
+            for (let j = i + 1; j < localPts.length; j++) {
+              const b = localPts[j];
+              const dx = a.lx - b.lx;
+              const dy = a.ly - b.ly;
+              const nx = dx / minNodeX;
+              const ny = dy / minNodeY;
+              const ellD = Math.hypot(nx, ny);
+              if (ellD < 1) {
+                const angle = ellD < 0.001 ? i * 1.7 + j : Math.atan2(ny, nx);
+                const push = (1 - ellD) * 0.36;
+                const px = Math.cos(angle) * minNodeX * push;
+                const py = Math.sin(angle) * minNodeY * push;
+                a.lx += px;
+                a.ly += py;
+                b.lx -= px;
+                b.ly -= py;
+              }
+            }
+            // Keep nodes neatly inside their territory footprint
+            const boundX = Math.max(36, terr.rx - 14);
+            const boundY = Math.max(28, terr.ry - 14);
+            const rNorm = Math.hypot(a.lx / boundX, a.ly / boundY);
+            if (rNorm > 1) {
+              a.lx /= rNorm;
+              a.ly /= rNorm;
+            }
+          }
+        }
+
+        // Compute exact bounding box of settled nodes inside this territory
+        let minLx = Infinity;
+        let maxLx = -Infinity;
+        let minLy = Infinity;
+        let maxLy = -Infinity;
+        for (const p of localPts) {
+          minLx = Math.min(minLx, p.lx);
+          maxLx = Math.max(maxLx, p.lx);
+          minLy = Math.min(minLy, p.ly);
+          maxLy = Math.max(maxLy, p.ly);
+        }
+        const midX = (minLx + maxLx) / 2;
+        const midY = (minLy + maxLy) / 2;
+        for (const p of localPts) {
+          p.lx -= midX;
+          p.ly -= midY;
+        }
+        terr.rx = Math.max(54, (maxLx - minLx) / 2 + 42);
+        terr.ry = Math.max(40, (maxLy - minLy) / 2 + 30);
+
+        for (const pt of localPts) {
+          const homeX = terr.x + pt.lx;
+          const homeY = terr.y + pt.ly;
+          nodes.push({
+            ...pt.node,
+            x: homeX,
+            y: homeY,
+            vx: 0,
+            vy: 0,
+            radius: pt.node.core === 3 ? 8.8 : pt.node.core === 2 ? 6.4 : 4.8,
+            homeX,
+            homeY,
+          });
+        }
+      }
+
+      // Recenter whole world around (0, 0) and record exact bounds for overview + dock framing.
+      let worldMinX = Infinity;
+      let worldMaxX = -Infinity;
+      let worldMinY = Infinity;
+      let worldMaxY = -Infinity;
+      for (const terr of territoryList) {
+        worldMinX = Math.min(worldMinX, terr.x - terr.rx);
+        worldMaxX = Math.max(worldMaxX, terr.x + terr.rx);
+        worldMinY = Math.min(worldMinY, terr.y - terr.ry - 34);
+        worldMaxY = Math.max(worldMaxY, terr.y + terr.ry);
+      }
+      const worldCenterX = (worldMinX + worldMaxX) / 2;
+      const worldCenterY = (worldMinY + worldMaxY) / 2;
+      for (const terr of territoryList) {
+        terr.x -= worldCenterX;
+        terr.y -= worldCenterY;
+        terr.minX = terr.x - terr.rx;
+        terr.maxX = terr.x + terr.rx;
+        terr.minY = terr.y - terr.ry;
+        terr.maxY = terr.y + terr.ry;
+      }
+      for (const node of nodes) {
+        node.homeX -= worldCenterX;
+        node.homeY -= worldCenterY;
+        node.x = node.homeX;
+        node.y = node.homeY;
+      }
+      const worldW = worldMaxX - worldMinX;
+      const worldH = worldMaxY - worldMinY;
+
+      const nodeById = new Map<string, SimNode>(nodes.map((n) => [n.id, n]));
+
+      const pulses: Pulse[] = edges.slice(0, 64).map(([a, b], idx) => {
+        const na = nodeById.get(a);
+        const nb = nodeById.get(b);
+        return {
+          a,
+          b,
+          t: (idx * 0.13) % 1,
+          speed: 0.0034 + (idx % 5) * 0.0009,
+          sameCluster: Boolean(na && nb && na.cluster === nb.cluster),
+        };
+      });
+
+      // ───────────────────────────────────────────────────────────────────────────
+      // 3. Camera, Semantic Zoom, and Interaction State
+      // ───────────────────────────────────────────────────────────────────────────
+      let width = 1200;
+      let height = 700;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let baseZoom = 0.56;
+      const cam = { x: 0, y: 0, z: 0.56, tx: 0, ty: 0, tz: 0.56 };
+
+      let query = '';
+      let activeCluster: string | null = null;
+      let hovered: SimNode | null = null;
+      let locked: SimNode | null = null;
+      let rankedMatches: SimNode[] = [];
+      let matchIndex = 0;
+      let draggedNode: SimNode | null = null;
+      let panning = false;
+      let activePointerId: number | null = null;
+      const activePointers = new Map<number, { sx: number; sy: number }>();
+      let pinchStartDist = 0;
+      let pinchStartZoom = 1;
+      let pinchWorldX = 0;
+      let pinchWorldY = 0;
+      let panStart = { sx: 0, sy: 0, cx: 0, cy: 0, moved: false };
+      let mouseWorld = { x: 0, y: 0, inside: false };
+
+      const qInput = document.querySelector<HTMLInputElement>('[data-skills-input]');
+      const clearBtn = document.querySelector<HTMLButtonElement>('[data-skills-clear]');
+      const verdictEl = document.querySelector<HTMLElement>('[data-skills-verdict]');
+      const verdictTextEl = document.querySelector<HTMLElement>('[data-skills-verdict-text]');
+      const stepperEl = document.querySelector<HTMLElement>('[data-match-stepper]');
+      const prevMatchBtn = document.querySelector<HTMLButtonElement>('[data-match-prev]');
+      const nextMatchBtn = document.querySelector<HTMLButtonElement>('[data-match-next]');
+      const legendEl = document.querySelector<HTMLElement>('[data-skills-legend]');
+      const hudEl = document.querySelector<HTMLElement>('[data-skills-hud]');
+      const hudClusterEl = document.querySelector<HTMLElement>('[data-hud-cluster]');
+      const hudDegreeEl = document.querySelector<HTMLElement>('[data-hud-degree]');
+      const hudTitleEl = document.querySelector<HTMLElement>('[data-hud-title]');
+      const hudAreaEl = document.querySelector<HTMLElement>('[data-hud-area]');
+      const hudDescEl = document.querySelector<HTMLElement>('[data-hud-desc]');
+      const hudLinksEl = document.querySelector<HTMLElement>('[data-hud-links]');
+      const drawerEl = document.querySelector<HTMLElement>('[data-skills-drawer]');
+      const drawerToggle = document.querySelector<HTMLButtonElement>('[data-drawer-toggle]');
+      const drawerList = document.querySelector<HTMLElement>('[data-drawer-list]');
+
+      const computeBaseZoom = (w: number, h: number): number => {
+        const padX = w < 640 ? 28 : 84;
+        const padY = w < 640 ? 184 : 152;
+        const fitW = (w - padX) / (worldW + 60);
+        const fitH = (h - padY) / (worldH + 50);
+        return Math.max(0.22, Math.min(0.84, Math.min(fitW, fitH)));
+      };
+
+      const resize = () => {
+        const parent = canvas.parentElement;
+        if (!parent) return;
+        const rect = parent.getBoundingClientRect();
+        width = rect.width || window.innerWidth;
+        height = rect.height || window.innerHeight - 61;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const prevBase = baseZoom;
+        baseZoom = computeBaseZoom(width, height);
+        if (!activeCluster && !query.trim() && Math.abs(cam.tz - prevBase) < 0.05) {
+          cam.z = baseZoom;
+          cam.tz = baseZoom;
+        }
+      };
+
+      const screenToWorld = (sx: number, sy: number) => ({
+        x: (sx - width / 2) / cam.z + cam.x,
+        y: (sy - height / 2) / cam.z + cam.y,
+      });
+
+      const flyToNode = (node: SimNode | null, zoomLevel = 1.68) => {
+        if (!node) return;
+        cam.tx = node.homeX;
+        cam.ty = node.homeY;
+        cam.tz = zoomLevel;
+        if (reducedMotion) {
+          cam.x = cam.tx;
+          cam.y = cam.ty;
+          cam.z = cam.tz;
+          drawFrame();
+        }
+      };
+
+      // Refactored bottom-dock focus: smoothly flies the camera straight into the territory's
+      // real world coordinates so manual zoom and dock filtering share one unified mental map.
+      const focusTerritory = (cid: string) => {
+        const terr = territories.get(cid);
+        if (!terr) return;
+        const isMobile = width < 640;
+        const availW = Math.max(260, width - (isMobile ? 36 : 110));
+        const availH = Math.max(220, height - (isMobile ? 220 : 200));
+        const fitZ = Math.min(availW / ((terr.rx + 36) * 2), availH / ((terr.ry + 36) * 2));
+        cam.tx = terr.x;
+        cam.ty = terr.y - (isMobile ? 16 : 8);
+        cam.tz = Math.max(isMobile ? 0.62 : 1.18, Math.min(2.35, fitZ));
+        if (reducedMotion) {
+          cam.x = cam.tx;
+          cam.y = cam.ty;
+          cam.z = cam.tz;
+          drawFrame();
+        }
+      };
+
+      const resetCamera = () => {
+        cam.tx = 0;
+        cam.ty = 0;
+        cam.tz = baseZoom;
+        if (reducedMotion) {
+          cam.x = cam.tx;
+          cam.y = cam.ty;
+          cam.z = cam.tz;
+          drawFrame();
+        }
+      };
+
+      const matchNodes = (): Set<string> | null => {
+        const q = query.trim().toLowerCase();
+        if (!q && !activeCluster) return null;
+        const matched = new Set<string>();
+        for (const node of nodes) {
+          const hitQuery = !q || node.searchText.includes(q) || node.id.includes(q);
+          const hitCluster = !activeCluster || node.cluster === activeCluster;
+          if (hitQuery && hitCluster) matched.add(node.id);
+        }
+        return matched;
+      };
+
+      const syncLegend = () => {
+        if (!legendEl) return;
+        legendEl.querySelectorAll<HTMLButtonElement>('[data-cluster]').forEach((btn) => {
+          const cid = btn.dataset.cluster || '';
+          const isAll = cid === '';
+          const isActive = isAll ? !activeCluster : activeCluster === cid;
+          const isDim = !isAll && Boolean(activeCluster) && activeCluster !== cid;
+          btn.classList.toggle('is-active', isActive);
+          btn.classList.toggle('is-dim', isDim);
+          btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        });
+      };
+
+      const syncDrawer = (matched: Set<string> | null) => {
+        if (!drawerList) return;
+        let visibleGroups = 0;
+        drawerList.querySelectorAll<HTMLElement>('[data-drawer-group]').forEach((groupEl) => {
+          let visibleCount = 0;
+          groupEl.querySelectorAll<HTMLButtonElement>('[data-pick-node]').forEach((btn) => {
+            const id = btn.dataset.pickNode || '';
+            const show = !matched || matched.has(id);
+            btn.hidden = !show;
+            if (show) visibleCount += 1;
+          });
+          groupEl.hidden = visibleCount === 0;
+          if (visibleCount > 0) visibleGroups += 1;
+        });
+
+        let emptyEl = drawerList.querySelector<HTMLElement>('[data-drawer-empty]');
+        if (visibleGroups === 0) {
+          if (!emptyEl) {
+            emptyEl = document.createElement('p');
+            emptyEl.className = 'dr-empty';
+            emptyEl.dataset.drawerEmpty = '';
+            emptyEl.textContent = strings.drawerEmpty;
+            drawerList.appendChild(emptyEl);
+          }
+          emptyEl.hidden = false;
+        } else if (emptyEl) {
+          emptyEl.hidden = true;
+        }
+      };
+
+      const updateHud = (node: SimNode | null) => {
+        if (!hudEl || !hudClusterEl || !hudDegreeEl || !hudTitleEl || !hudAreaEl || !hudDescEl || !hudLinksEl) return;
+        if (!node) {
+          hudEl.hidden = true;
+          return;
+        }
+        const cluster = clusterMap.get(node.cluster);
+        if (!cluster) return;
+        const nbIds = Array.from(neighbors.get(node.id) ?? []);
+
+        hudEl.hidden = false;
+        hudClusterEl.textContent = cluster.shortName;
+        hudClusterEl.style.color = clusterColor(node.cluster);
+        hudDegreeEl.textContent = strings.linksCount.replace('{count}', String(nbIds.length));
+        hudTitleEl.textContent = node.label;
+        hudAreaEl.textContent = node.area;
+        hudDescEl.textContent = cluster.summary;
+
+        hudLinksEl.replaceChildren();
+        for (const id of nbIds.slice(0, 10)) {
+          const target = nodeById.get(id);
+          if (!target) continue;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'hud-link';
+          btn.dataset.focusNode = id;
+          btn.textContent = target.label;
+          hudLinksEl.appendChild(btn);
+        }
+      };
+
+      const setVerdict = (state: 'idle' | 'hit' | 'miss', strongPrefix: string | null, message: string, showStepper = false) => {
+        if (!verdictEl || !verdictTextEl) return;
+        if (stepperEl) stepperEl.hidden = !showStepper;
+        if (state === 'idle') {
+          verdictEl.hidden = true;
+          verdictEl.classList.remove('is-hit', 'is-miss');
+          verdictTextEl.replaceChildren();
+          return;
+        }
+        verdictEl.hidden = false;
+        verdictEl.classList.toggle('is-hit', state === 'hit');
+        verdictEl.classList.toggle('is-miss', state === 'miss');
+        verdictTextEl.replaceChildren();
+        if (strongPrefix) {
+          const strong = document.createElement('strong');
+          strong.textContent = strongPrefix;
+          verdictTextEl.appendChild(strong);
+          verdictTextEl.appendChild(document.createTextNode(` · ${message}`));
+        } else {
+          verdictTextEl.textContent = message;
+        }
+      };
+
+      const focusActiveMatch = (autoFly = true) => {
+        const current = rankedMatches[matchIndex];
+        if (!current) return;
+        locked = current;
+        updateHud(current);
+        const cluster = clusterMap.get(current.cluster);
+        const linkCount = neighbors.get(current.id)?.size ?? 0;
+        const multi = rankedMatches.length > 1;
+        const detail = multi
+          ? strings.verdictFoundMany
+              .replace('{current}', String(matchIndex + 1))
+              .replace('{total}', String(rankedMatches.length))
+              .replace('{label}', current.label)
+          : strings.verdictFoundOne
+              .replace('{label}', current.label)
+              .replace('{cluster}', cluster?.shortName ?? '')
+              .replace('{links}', String(linkCount));
+        setVerdict('hit', strings.verdictFound, detail, multi);
+        if (autoFly) {
+          const isMobile = width < 640;
+          flyToNode(current, isMobile ? 1.32 : multi ? 1.56 : 1.8);
+        }
+        if (reducedMotion) drawFrame();
+      };
+
+      const stepMatch = (delta: number) => {
+        if (rankedMatches.length <= 1) return;
+        matchIndex = (matchIndex + delta + rankedMatches.length) % rankedMatches.length;
+        focusActiveMatch(true);
+      };
+
+      const updateUI = (autoFly = true) => {
+        const matched = matchNodes();
+        if (clearBtn) clearBtn.hidden = !Boolean(query.trim() || activeCluster);
+        syncDrawer(matched);
+
+        if (!matched) {
+          rankedMatches = [];
+          matchIndex = 0;
+          setVerdict('idle', null, '', false);
+          if (autoFly) resetCamera();
+          if (reducedMotion) drawFrame();
+          return;
+        }
+
+        if (matched.size === 0) {
+          rankedMatches = [];
+          matchIndex = 0;
+          setVerdict('miss', null, strings.verdictEmpty.replace('{query}', query.trim()), false);
+          locked = null;
+          updateHud(null);
+          if (reducedMotion) drawFrame();
+          return;
+        }
+
+        const qLower = query.trim().toLowerCase();
+        const ranked = Array.from(matched)
+          .map((id) => nodeById.get(id))
+          .filter((n): n is SimNode => Boolean(n))
+          .sort((a, b) => {
+            const aExact = a.label.toLowerCase() === qLower || a.id === qLower ? 1 : 0;
+            const bExact = b.label.toLowerCase() === qLower || b.id === qLower ? 1 : 0;
+            if (aExact !== bExact) return bExact - aExact;
+            const aStarts = a.label.toLowerCase().startsWith(qLower) ? 1 : 0;
+            const bStarts = b.label.toLowerCase().startsWith(qLower) ? 1 : 0;
+            if (aStarts !== bStarts) return bStarts - aStarts;
+            return b.core - a.core || a.label.localeCompare(b.label);
+          });
+
+        if (query.trim() && ranked.length > 0) {
+          rankedMatches = ranked;
+          matchIndex = 0;
+          focusActiveMatch(autoFly);
+        } else if (activeCluster) {
+          rankedMatches = [];
+          matchIndex = 0;
+          locked = null;
+          updateHud(null);
+          const cluster = clusterMap.get(activeCluster);
+          setVerdict(
+            'hit',
+            null,
+            strings.verdictCluster
+              .replace('{cluster}', cluster?.name ?? activeCluster)
+              .replace('{count}', String(matched.size)),
+            false,
+          );
+          if (autoFly) focusTerritory(activeCluster);
+        }
+        if (reducedMotion) drawFrame();
+      };
+
+      const setDrawerOpen = (open: boolean) => {
+        if (!drawerEl || !drawerToggle) return;
+        drawerEl.hidden = !open;
+        drawerToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+
+      const resetAll = () => {
+        query = '';
+        activeCluster = null;
+        locked = null;
+        if (qInput) qInput.value = '';
+        syncLegend();
+        updateHud(null);
+        updateUI(true);
+      };
+
+      // Event listeners
+      legendEl?.addEventListener('click', (e) => {
+        const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-cluster]');
+        if (!btn) return;
+        const cid = btn.dataset.cluster || null;
+        activeCluster = activeCluster === cid ? null : cid;
+        syncLegend();
+        updateUI(true);
+      });
+
+      hudEl?.addEventListener('click', (e) => {
+        const targetEl = e.target as HTMLElement;
+        if (targetEl.closest('[data-hud-close]')) {
+          locked = null;
+          updateHud(null);
+          if (reducedMotion) drawFrame();
+          return;
+        }
+        const focusBtn = targetEl.closest<HTMLButtonElement>('[data-focus-node]');
+        if (!focusBtn) return;
+        const target = nodeById.get(focusBtn.dataset.focusNode || '');
+        if (!target) return;
+        locked = target;
+        updateHud(target);
+        flyToNode(target, Math.max(cam.tz, 1.72));
+      });
+
+      drawerList?.addEventListener('click', (e) => {
+        const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-pick-node]');
+        if (!btn) return;
+        const target = nodeById.get(btn.dataset.pickNode || '');
+        if (!target) return;
+        query = target.label;
+        if (qInput) qInput.value = query;
+        activeCluster = null;
+        syncLegend();
+        setDrawerOpen(false);
+        updateUI(true);
+      });
+
+      drawerToggle?.addEventListener('click', () => {
+        setDrawerOpen(Boolean(drawerEl?.hidden));
+      });
+      document.querySelector('[data-drawer-close]')?.addEventListener('click', () => setDrawerOpen(false));
+
+      const applyZoom = (factor: number) => {
+        cam.tz = Math.max(0.22, Math.min(3.6, cam.tz * factor));
+        if (reducedMotion) {
+          cam.z = cam.tz;
+          drawFrame();
+        }
+      };
+
+      document.querySelector('[data-zoom-in]')?.addEventListener('click', () => applyZoom(1.28));
+      document.querySelector('[data-zoom-out]')?.addEventListener('click', () => applyZoom(1 / 1.28));
+      document.querySelector('[data-graph-reset]')?.addEventListener('click', resetAll);
+
+      prevMatchBtn?.addEventListener('click', () => stepMatch(-1));
+      nextMatchBtn?.addEventListener('click', () => stepMatch(1));
+
+      qInput?.addEventListener('input', () => {
+        query = qInput.value;
+        if (query.trim() && activeCluster && (matchNodes()?.size ?? 0) === 0) {
+          activeCluster = null;
+          syncLegend();
+        }
+        updateUI(true);
+      });
+      qInput?.addEventListener('keydown', (e) => {
+        if (rankedMatches.length <= 1) return;
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          stepMatch(e.shiftKey ? -1 : 1);
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          stepMatch(1);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          stepMatch(-1);
+        } else if (e.key === 'ArrowRight' && qInput.selectionStart === qInput.value.length && qInput.selectionEnd === qInput.value.length) {
+          e.preventDefault();
+          stepMatch(1);
+        } else if (e.key === 'ArrowLeft' && qInput.selectionStart === 0 && qInput.selectionEnd === 0) {
+          e.preventDefault();
+          stepMatch(-1);
+        }
+      });
+      clearBtn?.addEventListener('click', resetAll);
+
+      // Global zero-click type-to-search + Enter / Arrow cycling across matches.
+      document.addEventListener('keydown', (e) => {
+        const activeTag = (document.activeElement as HTMLElement | null)?.tagName;
+        if (e.key === 'Escape') {
+          if (drawerEl && !drawerEl.hidden) {
+            setDrawerOpen(false);
+            return;
+          }
+          if (query || activeCluster || locked) {
+            resetAll();
+          }
+          return;
+        }
+        if (document.activeElement === qInput) return;
+        if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
+        if (document.querySelector('dialog[open]')) return;
+
+        if (rankedMatches.length > 1) {
+          if (e.key === 'Enter' || e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            stepMatch(e.shiftKey ? -1 : 1);
+            return;
+          }
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            stepMatch(-1);
+            return;
+          }
+        }
+
+        if (e.key === '/') {
+          e.preventDefault();
+          qInput?.focus();
+          return;
+        }
+        if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          qInput?.focus();
+        }
+      });
+
+      // Pointer pan / node drag / hover / click-outside-to-unfocus
+      const findNodeAt = (wx: number, wy: number): SimNode | null => {
+        let best: SimNode | null = null;
+        let bestDist = 24 / Math.pow(cam.z, 0.78);
+        for (const node of nodes) {
+          const d = Math.hypot(node.x - wx, node.y - wy);
+          if (d < bestDist) {
+            bestDist = d;
+            best = node;
+          }
+        }
+        return best;
+      };
+
+      canvas.addEventListener('pointermove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+
+        if (activePointers.has(e.pointerId)) {
+          activePointers.set(e.pointerId, { sx, sy });
+        }
+
+        // Two-finger mobile pinch-to-zoom anchored to the midpoint between fingers.
+        if (activePointers.size === 2) {
+          const pts = Array.from(activePointers.values());
+          const dist = Math.hypot(pts[0].sx - pts[1].sx, pts[0].sy - pts[1].sy);
+          const midX = (pts[0].sx + pts[1].sx) / 2;
+          const midY = (pts[0].sy + pts[1].sy) / 2;
+          if (pinchStartDist > 0) {
+            const nextZ = Math.max(0.22, Math.min(3.6, pinchStartZoom * (dist / pinchStartDist)));
+            cam.tz = nextZ;
+            cam.z = nextZ;
+            cam.tx = pinchWorldX - (midX - width / 2) / nextZ;
+            cam.ty = pinchWorldY - (midY - height / 2) / nextZ;
+            cam.x = cam.tx;
+            cam.y = cam.ty;
+            if (reducedMotion) drawFrame();
+          }
+          return;
+        }
+
+        const world = screenToWorld(sx, sy);
+        mouseWorld = { ...world, inside: true };
+
+        if (draggedNode && activePointerId === e.pointerId) {
+          draggedNode.x = world.x;
+          draggedNode.y = world.y;
+          draggedNode.vx = 0;
+          draggedNode.vy = 0;
+          if (reducedMotion) drawFrame();
+          return;
+        }
+
+        if (panning && activePointerId === e.pointerId) {
+          if (Math.hypot(sx - panStart.sx, sy - panStart.sy) > 5) {
+            panStart.moved = true;
+          }
+          cam.tx = panStart.cx - (sx - panStart.sx) / cam.z;
+          cam.ty = panStart.cy - (sy - panStart.sy) / cam.z;
+          cam.x = cam.tx;
+          cam.y = cam.ty;
+          if (reducedMotion) drawFrame();
+          return;
+        }
+
+        if (e.pointerType === 'mouse') {
+          const hit = findNodeAt(world.x, world.y);
+          if (hit !== hovered) {
+            hovered = hit;
+            canvas.style.cursor = hovered ? 'pointer' : 'grab';
+            if (reducedMotion) drawFrame();
+          }
+        }
+      });
+
+      canvas.addEventListener('pointerleave', () => {
+        mouseWorld.inside = false;
+        hovered = null;
+        if (reducedMotion) drawFrame();
+      });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        const rect = canvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+        activePointers.set(e.pointerId, { sx, sy });
+        canvas.setPointerCapture(e.pointerId);
+
+        if (activePointers.size === 2) {
+          draggedNode = null;
+          panning = false;
+          const pts = Array.from(activePointers.values());
+          pinchStartDist = Math.hypot(pts[0].sx - pts[1].sx, pts[0].sy - pts[1].sy) || 1;
+          pinchStartZoom = cam.z;
+          const midX = (pts[0].sx + pts[1].sx) / 2;
+          const midY = (pts[0].sy + pts[1].sy) / 2;
+          const midWorld = screenToWorld(midX, midY);
+          pinchWorldX = midWorld.x;
+          pinchWorldY = midWorld.y;
+          return;
+        }
+
+        const world = screenToWorld(sx, sy);
+        const hit = findNodeAt(world.x, world.y);
+        activePointerId = e.pointerId;
+
+        if (hit) {
+          draggedNode = hit;
+          locked = hit;
+          updateHud(hit);
+          if (reducedMotion) drawFrame();
+        } else {
+          panning = true;
+          panStart = { sx, sy, cx: cam.x, cy: cam.y, moved: false };
+        }
+      });
+
+      const endPointer = (e: PointerEvent) => {
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) {
+          pinchStartDist = 0;
+        }
+        if (activePointerId !== e.pointerId) return;
+        const clickedEmptySpace = panning && !panStart.moved;
+        draggedNode = null;
+        panning = false;
+        activePointerId = null;
+
+        // Clicking empty canvas unfocuses the selected node cleanly without breaking drag-panning.
+        if (clickedEmptySpace && locked) {
+          locked = null;
+          updateHud(null);
+          if (reducedMotion) drawFrame();
+        }
+      };
+      canvas.addEventListener('pointerup', endPointer);
+      canvas.addEventListener('pointercancel', endPointer);
+
+      // Exact Figma/Obsidian zoom-to-cursor: world layout remains calm and organized while
+      // viewport space opens smoothly right under the pointer.
+      canvas.addEventListener(
+        'wheel',
+        (e) => {
+          e.preventDefault();
+          const rect = canvas.getBoundingClientRect();
+          const sx = e.clientX - rect.left;
+          const sy = e.clientY - rect.top;
+          const beforeX = (sx - width / 2) / cam.tz + cam.tx;
+          const beforeY = (sy - height / 2) / cam.tz + cam.ty;
+          const factor = e.deltaY < 0 ? 1.16 : 1 / 1.16;
+          const nextZ = Math.max(0.22, Math.min(3.6, cam.tz * factor));
+          cam.tx = beforeX - (sx - width / 2) / nextZ;
+          cam.ty = beforeY - (sy - height / 2) / nextZ;
+          cam.tz = nextZ;
+          if (reducedMotion) {
+            cam.x = cam.tx;
+            cam.y = cam.ty;
+            cam.z = cam.tz;
+            drawFrame();
+          }
+        },
+        { passive: false },
+      );
+
+      // Gentle spring back to homeX/homeY after dragging a node + subtle tactile cursor feel.
+      const stepMotion = (withMagnetic: boolean) => {
+        cam.x += (cam.tx - cam.x) * 0.13;
+        cam.y += (cam.ty - cam.y) * 0.13;
+        cam.z += (cam.tz - cam.z) * 0.13;
+
+        for (let i = 0; i < nodes.length; i++) {
+          const n = nodes[i];
+          if (n === draggedNode) continue;
+
+          n.vx += (n.homeX - n.x) * 0.12;
+          n.vy += (n.homeY - n.y) * 0.12;
+
+          if (withMagnetic && mouseWorld.inside && !draggedNode && !panning) {
+            const dx = mouseWorld.x - n.x;
+            const dy = mouseWorld.y - n.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist > 28 && dist < 110) {
+              n.vx += (dx / dist) * 0.055;
+              n.vy += (dy / dist) * 0.055;
+            }
+          }
+
+          n.vx *= 0.76;
+          n.vy *= 0.76;
+          n.x += n.vx;
+          n.y += n.vy;
+        }
+      };
+
+      // Quadratic Bezier curve helper for bundled cross-cluster edges (reduces hairball crossings).
+      const quadControl = (a: SimNode, b: SimNode) => ({
+        cx: ((a.x + b.x) / 2) * 0.76,
+        cy: ((a.y + b.y) / 2) * 0.76,
+      });
+
+      const drawFrame = () => {
+        const matched = matchNodes();
+        const focus = hovered || locked;
+        const focusNb = focus ? neighbors.get(focus.id) : null;
+        const clusterIsolated = Boolean(activeCluster && !query.trim());
+
+        const zoomRatio = cam.z / Math.max(0.3, baseZoom);
+        const radiusScale = 1 / Math.pow(Math.max(0.6, cam.z), 0.74);
+        const fontScale = 1 / Math.pow(Math.max(0.6, cam.z), 0.84);
+
+        ctx.clearRect(0, 0, width, height);
+        ctx.save();
+        ctx.translate(width / 2, height / 2);
+        ctx.scale(cam.z, cam.z);
+        ctx.translate(-cam.x, -cam.y);
+
+        // World-anchored architectural dot grid
+        const step = 52;
+        const left = Math.floor((cam.x - width / (2 * cam.z)) / step) * step;
+        const right = cam.x + width / (2 * cam.z);
+        const top = Math.floor((cam.y - height / (2 * cam.z)) / step) * step;
+        const bottom = cam.y + height / (2 * cam.z);
+        ctx.fillStyle = palette.grid;
+        const dotSize = 1.35 / cam.z;
+        for (let gx = left; gx < right; gx += step) {
+          for (let gy = top; gy < bottom; gy += step) {
+            ctx.fillRect(gx, gy, dotSize, dotSize);
+          }
+        }
+
+        // 1. Borderless ambient nebula + minimal terminal directory headers (`~/aws  42`)
+        //    No dated oval Venn circles: pure atmospheric depth + crisp editorial labels.
+        for (const terr of territoryList) {
+          const cluster = clusterMap.get(terr.id);
+          if (!cluster) continue;
+          const col = clusterColor(terr.id);
+          const isSelectedTerr = clusterIsolated && activeCluster === terr.id;
+          const isFocusTerr = Boolean(focus && focus.cluster === terr.id);
+          const dimmedTerr = Boolean((clusterIsolated && activeCluster !== terr.id) || (matched && !clusterIsolated));
+
+          // Soft borderless radial glow (fades completely to 0% before any hard edge)
+          const glowR = Math.max(terr.rx, terr.ry) * 1.18;
+          const grad = ctx.createRadialGradient(terr.x, terr.y, 0, terr.x, terr.y, glowR);
+          grad.addColorStop(0, col);
+          grad.addColorStop(1, 'transparent');
+          ctx.fillStyle = grad;
+          ctx.globalAlpha = isSelectedTerr ? 0.085 : isFocusTerr ? 0.08 : dimmedTerr ? 0.014 : 0.055;
+          ctx.beginPath();
+          ctx.arc(terr.x, terr.y, glowR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Minimal terminal-style directory label anchored cleanly above each constellation
+          const titleAlpha = isSelectedTerr
+            ? 0.92
+            : isFocusTerr
+              ? 0.95
+              : dimmedTerr
+                ? 0.14
+                : Math.max(0.28, Math.min(0.86, 1.25 - (zoomRatio - 1) * 0.42));
+          const headerSize = Math.max(9.2, 11.4 / Math.pow(Math.max(0.6, cam.z), 0.78));
+          const titleY = terr.y - terr.ry - 14 / Math.pow(Math.max(0.5, cam.z), 0.6);
+
+          ctx.font = `600 ${headerSize.toFixed(2)}px "JetBrains Mono", monospace`;
+          ctx.textAlign = 'center';
+          ctx.globalAlpha = titleAlpha;
+          ctx.fillStyle = col;
+          ctx.fillText(`~/${terr.id}  ${terr.count}`, terr.x, titleY);
+        }
+
+        // 2. Edges (clean intra-domain constellations + subtle curved cross-domain arcs)
+        for (const [aid, bid] of edges) {
+          const a = nodeById.get(aid);
+          const b = nodeById.get(bid);
+          if (!a || !b) continue;
+          const sameCluster = a.cluster === b.cluster;
+          const isFocusEdge = Boolean(
+            focus && focusNb && ((aid === focus.id && focusNb.has(bid)) || (bid === focus.id && focusNb.has(aid))),
+          );
+          const bothMatched = Boolean(matched && matched.has(aid) && matched.has(bid));
+          const oneMatched = Boolean(matched && (matched.has(aid) || matched.has(bid)));
+
+          if (!sameCluster && !isFocusEdge && !oneMatched && clusterIsolated) continue;
+
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          if (sameCluster) {
+            ctx.lineTo(b.x, b.y);
+          } else {
+            const ctrl = quadControl(a, b);
+            ctx.quadraticCurveTo(ctrl.cx, ctrl.cy, b.x, b.y);
+          }
+
+          if (isFocusEdge && focus) {
+            ctx.strokeStyle = clusterColor(focus.cluster);
+            ctx.globalAlpha = 0.82;
+            ctx.lineWidth = 1.75 / cam.z;
+          } else if (clusterIsolated) {
+            ctx.strokeStyle = bothMatched ? clusterColor(activeCluster!) : palette.edge;
+            ctx.globalAlpha = bothMatched ? 0.24 : 0.02;
+            ctx.lineWidth = (bothMatched ? 1.0 : 0.7) / cam.z;
+          } else if (matched) {
+            ctx.strokeStyle = palette.edge;
+            ctx.globalAlpha = oneMatched ? 0.22 : 0.025;
+            ctx.lineWidth = 0.9 / cam.z;
+          } else if (sameCluster) {
+            ctx.strokeStyle = clusterColor(a.cluster);
+            ctx.globalAlpha = 0.19;
+            ctx.lineWidth = 0.9 / cam.z;
+          } else {
+            ctx.strokeStyle = palette.edge;
+            ctx.globalAlpha = 0.06;
+            ctx.lineWidth = 0.75 / cam.z;
+          }
+          ctx.stroke();
+        }
+
+        // 3. Synaptic light pulses
+        if (!reducedMotion) {
+          for (const p of pulses) {
+            p.t = (p.t + p.speed) % 1;
+            const a = nodeById.get(p.a);
+            const b = nodeById.get(p.b);
+            if (!a || !b) continue;
+            if (matched && !matched.has(p.a) && !matched.has(p.b)) continue;
+            if (clusterIsolated && (!matched?.has(p.a) || !matched?.has(p.b))) continue;
+            const isFocusPulse = Boolean(focus && (p.a === focus.id || p.b === focus.id));
+            if (!p.sameCluster && !isFocusPulse && !matched) continue;
+
+            let px: number;
+            let py: number;
+            if (p.sameCluster) {
+              px = a.x + (b.x - a.x) * p.t;
+              py = a.y + (b.y - a.y) * p.t;
+            } else {
+              const ctrl = quadControl(a, b);
+              const inv = 1 - p.t;
+              px = inv * inv * a.x + 2 * inv * p.t * ctrl.cx + p.t * p.t * b.x;
+              py = inv * inv * a.y + 2 * inv * p.t * ctrl.cy + p.t * p.t * b.y;
+            }
+            ctx.beginPath();
+            ctx.arc(px, py, (isFocusPulse ? 3.0 : 1.9) / cam.z, 0, Math.PI * 2);
+            ctx.fillStyle = clusterColor(isFocusPulse && focus ? focus.cluster : a.cluster);
+            ctx.globalAlpha = isFocusPulse ? 0.95 : 0.58;
+            ctx.fill();
+          }
+        }
+
+        // 4. Nodes + Semantic LoD label selection
+        const labelCandidates: { node: SimNode; priority: number; alpha: number; emphasis: boolean; drawR: number }[] = [];
+        const drawNodeCircle = (n: SimNode) => {
+          const isMatch = matched ? matched.has(n.id) : true;
+          const isFocus = Boolean(focus && n.id === focus.id);
+          const isNeighbor = Boolean(focusNb && focusNb.has(n.id));
+          const alpha = matched
+            ? isMatch
+              ? focus && !isFocus && !isNeighbor && clusterIsolated
+                ? 0.48
+                : 1
+              : isNeighbor && (query.trim() || Boolean(locked))
+                ? 0.58
+                : clusterIsolated
+                  ? 0.05
+                  : 0.08
+            : focus && !isFocus && !isNeighbor
+              ? 0.34
+              : 1;
+          const col = clusterColor(n.cluster);
+          const drawR = (isFocus ? n.radius + 2.2 : n.radius) * radiusScale;
+
+          ctx.globalAlpha = alpha;
+          if (isFocus || (matched && isMatch && !clusterIsolated && matched.size <= 6)) {
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, drawR + 6.5 * radiusScale, 0, Math.PI * 2);
+            ctx.fillStyle = col;
+            ctx.globalAlpha = 0.22;
+            ctx.fill();
+            ctx.globalAlpha = alpha;
+          }
+
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, drawR, 0, Math.PI * 2);
+          ctx.fillStyle = col;
+          ctx.fill();
+
+          // Semantic LoD:
+          //   Overview (< 1.3x): flagship hubs only
+          //   Meso (1.3x - 1.95x): core 2 + core 3 appear cleanly
+          //   Micro (> 1.95x) or Dock-filtered territory: ALL skills show their titles
+          const showLabel =
+            isFocus ||
+            isNeighbor ||
+            (clusterIsolated && isMatch) ||
+            (matched && isMatch && matched.size <= 24) ||
+            (!matched && (n.core === 3 || (zoomRatio > 1.3 && n.core >= 2) || zoomRatio > 1.95));
+
+          if (showLabel) {
+            const priority = isFocus
+              ? 5
+              : clusterIsolated && isMatch
+                ? 4
+                : matched && isMatch
+                  ? 4
+                  : isNeighbor
+                    ? 3
+                    : n.core === 3
+                      ? 2
+                      : n.core === 2
+                        ? 1
+                        : 0;
+            labelCandidates.push({
+              node: n,
+              priority,
+              alpha,
+              emphasis: isFocus || Boolean(matched && isMatch && !clusterIsolated),
+              drawR,
+            });
+          }
+        };
+
+        for (const n of nodes) {
+          if (focus && n.id === focus.id) continue;
+          drawNodeCircle(n);
+        }
+        if (focus) drawNodeCircle(focus);
+
+        // 5. Prioritized collision-free labels with background halo stroke
+        labelCandidates.sort((a, b) => b.priority - a.priority || b.node.core - a.node.core);
+        const placedBoxes: { x1: number; y1: number; x2: number; y2: number }[] = [];
+        ctx.textAlign = 'center';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = palette.bg;
+
+        for (const item of labelCandidates) {
+          const { node: n, priority, alpha, emphasis, drawR } = item;
+          const basePx = emphasis ? 12.2 : clusterIsolated ? 11.2 : 10.6;
+          const fontSize = Math.max(6.2, basePx * fontScale);
+          ctx.font = `${emphasis || (clusterIsolated && n.core === 3) ? '600 ' : '500 '}${fontSize.toFixed(2)}px "JetBrains Mono", monospace`;
+
+          const textW = ctx.measureText(n.label).width;
+          const padX = 4.5 / cam.z;
+          const padY = 2.5 / cam.z;
+          const lx = n.x;
+          const ly = n.y - drawR - 5.5 / cam.z;
+          const box = {
+            x1: lx - textW / 2 - padX,
+            y1: ly - fontSize - padY,
+            x2: lx + textW / 2 + padX,
+            y2: ly + padY,
+          };
+
+          if (priority < 4) {
+            const collides = placedBoxes.some(
+              (b) => !(box.x2 < b.x1 || box.x1 > b.x2 || box.y2 < b.y1 || box.y1 > b.y2),
+            );
+            if (collides) continue;
+          }
+          placedBoxes.push(box);
+
+          ctx.globalAlpha = Math.max(0.92, alpha);
+          ctx.lineWidth = 3.8 / cam.z;
+          ctx.strokeText(n.label, lx, ly);
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = palette.ink;
+          ctx.fillText(n.label, lx, ly);
+        }
+
+        ctx.restore();
+        ctx.globalAlpha = 1;
+      };
+
+      resize();
+      cam.z = baseZoom;
+      cam.tz = baseZoom;
+
+      // Apply ?q= or ?cluster= URL deep links (e.g. from /about/#skills teaser pills)
+      const params = new URLSearchParams(window.location.search);
+      const initialQ = params.get('q');
+      const initialCluster = params.get('cluster');
+      if (initialCluster && clusterMap.has(initialCluster)) {
+        activeCluster = initialCluster;
+      }
+      if (initialQ) {
+        query = initialQ;
+        if (qInput) qInput.value = initialQ;
+      }
+
+      syncLegend();
+      updateUI(Boolean(initialQ || initialCluster));
+
+      window.addEventListener('resize', () => {
+        resize();
+        if (activeCluster && !query.trim()) focusTerritory(activeCluster);
+        if (reducedMotion) drawFrame();
+      });
+
+      window.addEventListener(THEME_EVENT, () => {
+        refreshPalette();
+        if (locked) updateHud(locked);
+        drawFrame();
+      });
+
+      if (reducedMotion) {
+        drawFrame();
+      } else {
+        const tick = () => {
+          stepMotion(true);
+          drawFrame();
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }
+    }
+  }
+</script>
+
+<style>
+  :global(body.skills-body) {
+    background: var(--color-graph-bg);
+    color: var(--color-ink);
+    overflow: hidden;
+  }
+
+  main.skills-stage {
+    position: relative;
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    height: calc(100vh - 61px);
+    height: calc(100dvh - 61px);
+    min-height: 500px;
+    background: var(--color-graph-bg);
+    color: var(--color-ink);
+    overflow: hidden;
+  }
+
+  .graph-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+  }
+  .graph-canvas:active {
+    cursor: grabbing;
+  }
+
+  .glass {
+    background: var(--color-graph-glass);
+    color: var(--color-ink);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--color-graph-glass-border);
+    box-shadow: var(--color-graph-glass-shadow);
+  }
+
+  .sg-prompt {
+    color: var(--color-prompt);
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ── Top-left floating search + contextual verdict ───── */
+  .top-left-stack {
+    position: absolute;
+    top: 18px;
+    left: 20px;
+    z-index: 12;
+    width: 340px;
+    max-width: calc(100% - 40px);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding: 0 14px;
+    border-radius: var(--radius-lg);
+    transition: border-color 0.14s ease;
+  }
+  .search-box:focus-within {
+    border-color: var(--color-prompt);
+  }
+
+  .search-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--color-ink);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13.5px;
+  }
+  .search-input::placeholder {
+    color: var(--color-muted);
+  }
+  .search-input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+  }
+
+  .kbd {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--color-muted);
+    padding: 2px 6px;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-control-border);
+    background: var(--color-control-bg);
+    line-height: 1.2;
+  }
+
+  .clear-btn {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--color-control-border);
+    background: var(--color-control-bg);
+    color: var(--color-body);
+    border-radius: var(--radius-xs);
+    padding: 3px 7px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .clear-btn[hidden] {
+    display: none;
+  }
+  .clear-btn:hover {
+    color: var(--color-ink);
+    border-color: var(--color-prompt);
+  }
+
+  .verdict-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    align-self: flex-start;
+    max-width: 100%;
+    padding: 5px 8px 5px 12px;
+    border-radius: var(--radius-pill);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    line-height: 1.3;
+    color: var(--color-body);
+    background: var(--color-graph-glass);
+    border: 1px solid var(--color-graph-glass-border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .verdict-pill[hidden] {
+    display: none;
+  }
+  .verdict-pill.is-hit {
+    border-color: var(--color-prompt);
+    color: var(--color-ink);
+  }
+  .verdict-pill.is-miss {
+    border-color: var(--color-text-error);
+    color: var(--color-ink);
+  }
+  .verdict-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .verdict-stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: 2px;
+    padding-left: 6px;
+    border-left: 1px solid var(--color-control-border);
+    flex-shrink: 0;
+  }
+  .verdict-stepper[hidden] {
+    display: none;
+  }
+  .step-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--color-ink);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  }
+  .step-btn:hover {
+    background: var(--color-control-hover);
+    border-color: var(--color-control-border);
+    color: var(--color-prompt);
+  }
+  .step-btn:focus-visible {
+    outline: 2px solid var(--color-prompt);
+    outline-offset: 1px;
+  }
+
+  .v-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: var(--radius-pill);
+    background: var(--color-semantic-success);
+    flex-shrink: 0;
+  }
+  .verdict-pill.is-miss .v-dot {
+    background: var(--color-text-error);
+  }
+
+  /* ── Top-right floating tools ────────────────────────── */
+  .top-right-tools {
+    position: absolute;
+    top: 18px;
+    right: 20px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tool-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-graph-glass-border);
+    background: var(--color-graph-glass);
+    color: var(--color-ink);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    touch-action: manipulation;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: border-color 0.12s ease, background-color 0.12s ease;
+  }
+  .tool-btn--icon {
+    min-width: 32px;
+    padding: 0;
+  }
+  .tool-btn:hover {
+    border-color: var(--color-prompt);
+    background: var(--color-surface-card);
+  }
+
+  /* ── Bottom-center floating cluster dock ─────────────── */
+  .bottom-center-dock {
+    position: absolute;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 5px 6px;
+    border-radius: var(--radius-lg);
+    max-width: calc(100% - 40px);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .bottom-center-dock::-webkit-scrollbar {
+    display: none;
+  }
+
+  .c-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 9px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--color-body);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    touch-action: manipulation;
+    transition: background-color 0.12s ease, color 0.12s ease, opacity 0.12s ease, border-color 0.12s ease;
+  }
+  .c-pill:hover {
+    background: var(--color-control-hover);
+    color: var(--color-ink);
+  }
+  .c-pill.is-active {
+    background: var(--color-control-active);
+    border-color: var(--color-control-border);
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+  .c-pill.is-dim {
+    opacity: 0.42;
+  }
+  .c-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: var(--radius-pill);
+    flex-shrink: 0;
+  }
+  .c-num {
+    color: var(--color-muted);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── Floating Node Inspector HUD ─────────────────────── */
+  .pos-hud {
+    position: absolute;
+    right: 20px;
+    bottom: 72px;
+    z-index: 12;
+  }
+  .inspector-hud {
+    width: 304px;
+    padding: 14px 16px;
+    border-radius: var(--radius-lg);
+  }
+  .inspector-hud[hidden] {
+    display: none;
+  }
+  .hud-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .hud-cluster {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .hud-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hud-degree {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .hud-close {
+    border: none;
+    background: transparent;
+    color: var(--color-muted);
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    padding: 2px 5px;
+    border-radius: var(--radius-xs);
+    touch-action: manipulation;
+  }
+  .hud-close:hover {
+    color: var(--color-ink);
+    background: var(--color-control-hover);
+  }
+  .hud-title {
+    margin: 0 0 2px;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    color: var(--color-ink);
+  }
+  .hud-area {
+    margin: 0 0 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--color-muted);
+  }
+  .hud-desc {
+    margin: 0 0 10px;
+    font-size: 12.5px;
+    color: var(--color-body);
+    line-height: 1.45;
+  }
+  .hud-links-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--color-muted);
+    margin-bottom: 6px;
+    letter-spacing: 0.04em;
+  }
+  .hud-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .hud-links :global(.hud-link) {
+    border: 1px solid var(--color-control-border);
+    background: var(--color-control-bg);
+    color: var(--color-ink);
+    border-radius: var(--radius-sm);
+    padding: 3px 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: border-color 0.12s ease, color 0.12s ease;
+  }
+  .hud-links :global(.hud-link:hover) {
+    border-color: var(--color-prompt);
+    color: var(--color-prompt);
+  }
+
+  /* ── Slide-over ls --list drawer ─────────────────────── */
+  .drawer {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    bottom: 14px;
+    width: 350px;
+    max-width: calc(100% - 28px);
+    z-index: 25;
+    border-radius: var(--radius-lg);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .drawer[hidden] {
+    display: none;
+  }
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--color-graph-glass-border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .drawer-cmd {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .dr-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+  .dr-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .dr-item {
+    border: 1px solid var(--color-control-border);
+    background: var(--color-control-bg);
+    color: var(--color-ink);
+    border-radius: var(--radius-sm);
+    padding: 4px 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: border-color 0.12s ease, color 0.12s ease;
+  }
+  .dr-item:hover {
+    border-color: var(--color-prompt);
+    color: var(--color-prompt);
+  }
+  .dr-item[hidden],
+  .dr-group[hidden] {
+    display: none;
+  }
+  .drawer-body :global(.dr-empty) {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--color-muted);
+    text-align: center;
+    margin-top: 24px;
+  }
+
+  .tool-btn:focus-visible,
+  .c-pill:focus-visible,
+  .clear-btn:focus-visible,
+  .hud-close:focus-visible,
+  .dr-item:focus-visible,
+  .hud-links :global(.hud-link:focus-visible) {
+    outline: 2px solid var(--color-prompt);
+    outline-offset: 2px;
+  }
+
+  .noscript-skills {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    padding: var(--space-xl);
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    z-index: 40;
+  }
+
+  @media (max-width: 780px) {
+    .top-left-stack {
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      width: auto;
+      max-width: none;
+    }
+    .kbd {
+      display: none;
+    }
+    .step-btn {
+      width: 28px;
+      height: 28px;
+      font-size: 16px;
+    }
+    .top-right-tools {
+      top: auto;
+      right: 12px;
+      bottom: 66px;
+    }
+    .bottom-center-dock {
+      bottom: 12px;
+      max-width: calc(100% - 24px);
+    }
+    .pos-hud {
+      left: 12px;
+      right: 12px;
+      bottom: 108px;
+      width: auto;
+      max-height: 36dvh;
+      overflow-y: auto;
+    }
+    .drawer {
+      inset: 12px;
+      width: auto;
+      max-width: none;
+    }
+  }
+
+  @media (max-height: 580px) {
+    :global(body.skills-body) {
+      overflow: auto;
+    }
+  }
+</style>

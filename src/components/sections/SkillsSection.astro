@@ -1,79 +1,197 @@
 ---
 import { useTranslations, defaultLang, type Lang } from '../../i18n/ui';
-import { skillGroups, skillName, countUniqueSkills } from '../../data/skills';
+import { skillGroups, countUniqueSkills } from '../../data/skills';
+import { skillsPath } from '../../lib/skillsPath';
 
 const lang = (Astro.currentLocale ?? defaultLang) as Lang;
 const t = useTranslations(lang);
+const skillsHref = skillsPath(lang);
 
+const totalCount = countUniqueSkills(lang);
 const sub = t('skills.sub')
-  .replace('{count}', String(countUniqueSkills(lang)))
+  .replace('{count}', String(totalCount))
   .replace('{groups}', String(skillGroups.length));
 ---
 <section id="skills" class="skills-section">
   <div class="sk-inner">
-    <p class="sk-label">{t('skills.label')}</p>
-    <h2 class="sk-heading">{t('skills.heading')}</h2>
-    <p class="sk-sub">{sub}</p>
+    <div class="sk-teaser">
+      <div class="sk-copy">
+        <p class="sk-label">{t('skills.label')}</p>
+        <h2 class="sk-heading">{t('skills.heading')}</h2>
+        <p class="sk-sub">{sub}</p>
+      </div>
+
+      <a href={skillsHref} class="sk-cta">
+        <span class="sk-cta-prompt" aria-hidden="true">❯</span>
+        <span class="sk-cta-path" aria-hidden="true">~/skills</span>
+        <span class="sk-cta-sep" aria-hidden="true">·</span>
+        <span>{t('skills.exploreCta')}</span>
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+          <path d="M3.5 8h9m0 0L8.5 4m4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </div>
 
     <nav class="sk-index" aria-label={t('skills.indexLabel')}>
-      {skillGroups.map((group) => (
-        <a href={`#skills-${group.id}`} class="sk-index-link">{group.title[lang]}</a>
-      ))}
+      {skillGroups.map((group) => {
+        const count = new Set(group.areas.flatMap((area) => area.skills)).size;
+        return (
+          <a href={`${skillsHref}?cluster=${group.id}`} class="sk-index-link">
+            <span class="sk-dot" style={`background: var(--color-skill-${group.id})`} aria-hidden="true"></span>
+            <span>{group.title[lang]}</span>
+            <span class="sk-count">{count}</span>
+          </a>
+        );
+      })}
     </nav>
-
-    <div class="sk-groups">
-      {skillGroups.map((group) => (
-        <article id={`skills-${group.id}`} class="sk-group">
-          <header class="sk-group-head">
-            <h3 class="sk-group-title">{group.title[lang]}</h3>
-            <p class="sk-group-summary">{group.summary[lang]}</p>
-          </header>
-          <div class="sk-areas">
-            {group.areas.map((area) => (
-              <div class="sk-area">
-                <h4 class="sk-area-label">{area.label[lang]}</h4>
-                <ul class="sk-list">
-                  {area.skills.map((skill) => <li class="sk-item">{skillName(skill, lang)}</li>)}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </article>
-      ))}
-    </div>
   </div>
 </section>
 
 <style>
-  .skills-section { padding: var(--space-section) var(--space-xl); background: var(--color-canvas); border-top: 1px solid var(--color-hairline); }
-  .sk-inner { max-width: 1200px; margin: 0 auto; }
-  .sk-label { font-size: 11px; font-weight: 600; letter-spacing: 0.88px; text-transform: uppercase; color: var(--color-muted); margin-bottom: var(--space-md); }
-  .sk-heading { font-size: 36px; font-weight: 600; color: var(--color-ink); letter-spacing: -1.08px; line-height: 1.15; margin-bottom: var(--space-sm); }
-  .sk-sub { font-size: 16px; color: var(--color-body); line-height: 1.6; max-width: 640px; margin-bottom: var(--space-xl); }
-
-  .sk-index { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-bottom: var(--space-xxl); }
-  .sk-index-link { font-size: 13px; font-weight: 500; color: var(--color-ink); background: var(--color-surface-strong); border-radius: var(--radius-sm); padding: 6px 12px; text-decoration: none; transition: background 0.15s; }
-  .sk-index-link:hover { background: var(--color-hairline-strong); text-decoration: none; }
-
-  .sk-groups { display: flex; flex-direction: column; }
-  .sk-group { display: grid; grid-template-columns: 280px 1fr; gap: var(--space-xl); padding: var(--space-xxl) 0; border-top: 1px solid var(--color-hairline); scroll-margin-top: 80px; }
-  .sk-group:last-child { border-bottom: 1px solid var(--color-hairline); }
-  .sk-group-head { align-self: start; position: sticky; top: 88px; }
-  .sk-group-title { font-size: 22px; font-weight: 600; color: var(--color-ink); letter-spacing: -0.5px; line-height: 1.25; margin: 0 0 var(--space-sm); }
-  .sk-group-summary { font-size: 14px; color: var(--color-body); line-height: 1.6; margin: 0; }
-
-  .sk-areas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xl) var(--space-lg); }
-  .sk-area-label { font-size: 11px; font-weight: 600; letter-spacing: 0.88px; text-transform: uppercase; color: var(--color-muted); margin: 0 0 var(--space-sm); }
-  .sk-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-  .sk-item { font-size: 13px; line-height: 1.4; color: var(--color-ink); background: var(--color-surface-card); border: 1px solid var(--color-hairline-strong); border-radius: var(--radius-sm); padding: 5px 10px; }
-
-  @media (max-width: 900px) {
-    .sk-group { grid-template-columns: 1fr; gap: var(--space-lg); }
-    .sk-group-head { position: static; }
+  .skills-section {
+    padding: var(--space-section) var(--space-xl);
+    background: var(--color-canvas);
+    color: var(--color-body);
+    border-top: 1px solid var(--color-hairline);
   }
+  .sk-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .sk-teaser {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-lg);
+    flex-wrap: wrap;
+    margin-bottom: var(--space-xl);
+  }
+  .sk-copy {
+    max-width: 640px;
+  }
+  .sk-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.88px;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    margin: 0 0 var(--space-md);
+  }
+  .sk-heading {
+    font-size: 36px;
+    font-weight: 600;
+    color: var(--color-ink);
+    letter-spacing: -1.08px;
+    line-height: 1.15;
+    margin: 0 0 var(--space-sm);
+  }
+  .sk-sub {
+    font-size: 16px;
+    color: var(--color-body);
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  .sk-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 18px;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    border-radius: var(--radius-md);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    flex-shrink: 0;
+    touch-action: manipulation;
+    transition: background-color 0.14s ease, transform 0.1s ease;
+  }
+  .sk-cta:hover {
+    background: var(--color-primary-active);
+    color: var(--color-on-primary);
+    text-decoration: none;
+  }
+  .sk-cta:active {
+    transform: scale(0.97);
+  }
+  .sk-cta-prompt {
+    color: var(--color-accent-link-bright);
+    font-weight: 700;
+  }
+  .sk-cta-path {
+    font-weight: 600;
+  }
+  .sk-cta-sep {
+    opacity: 0.45;
+  }
+
+  .sk-index {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+  .sk-index-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-ink);
+    background: var(--color-surface-card);
+    border: 1px solid var(--color-hairline-strong);
+    border-radius: var(--radius-sm);
+    padding: 7px 12px;
+    text-decoration: none;
+    transition: border-color 0.14s ease, background-color 0.14s ease;
+  }
+  .sk-index-link:hover {
+    border-color: var(--color-prompt);
+    background: var(--color-control-hover);
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+  .sk-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: var(--radius-pill);
+    flex-shrink: 0;
+  }
+  .sk-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sk-cta:focus-visible,
+  .sk-index-link:focus-visible {
+    outline: 2px solid var(--color-prompt);
+    outline-offset: 2px;
+  }
+
   @media (max-width: 640px) {
-    .skills-section { padding: var(--space-section) var(--space-base); }
-    .sk-heading { font-size: 28px; }
-    .sk-areas { grid-template-columns: 1fr; }
+    .skills-section {
+      padding: var(--space-section) var(--space-base);
+    }
+    .sk-heading {
+      font-size: 28px;
+    }
+    .sk-cta {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sk-cta,
+    .sk-index-link {
+      transition: none;
+    }
+    .sk-cta:active {
+      transform: none;
+    }
   }
 </style>

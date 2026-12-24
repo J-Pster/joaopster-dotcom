@@ -3,6 +3,7 @@ import { useTranslations, defaultLang, langPrefix, homePath as homePathOf, feedP
 import { privacyUrl, termsUrl } from '../lib/legalUrls';
 import { aboutPath } from '../lib/aboutPath';
 import { reposPath } from '../lib/reposPath';
+import { skillsPath } from '../lib/skillsPath';
 import CookieConsent from './CookieConsent.astro';
 
 const lang = (Astro.currentLocale ?? defaultLang) as Lang;
@@ -49,6 +50,7 @@ const today = new Date();
         <h3 class="footer-col-heading">{t('footer.work')}</h3>
         <ul class="footer-links">
           <li><a href={reposPath(lang)} class="footer-link">{t('nav.repos')}</a></li>
+          <li><a href={skillsPath(lang)} class="footer-link">{t('nav.skills')}</a></li>
           <li><a href={`${aboutPath(lang)}#projects`} class="footer-link">{t('footer.projects')}</a></li>
           <li><a href="https://github.com/J-Pster" target="_blank" rel="noopener noreferrer" class="footer-link">{t('footer.allGithub')}</a></li>
         </ul>

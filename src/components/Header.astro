@@ -7,6 +7,7 @@ import { getWakatimeData } from '../lib/wakatimeSnapshot';
 import { coursesSection } from '../lib/courses/catalog';
 import { aboutPath } from '../lib/aboutPath';
 import { reposPath } from '../lib/reposPath';
+import { skillsPath } from '../lib/skillsPath';
 
 interface Props {
   /** Long reads (posts, course notes): the header slides away while scrolling down. */
@@ -30,6 +31,7 @@ const prefix = langPrefix(lang);
 const homePath = homePathOf(lang);
 const about = aboutPath(lang);
 const repos = reposPath(lang);
+const skills = skillsPath(lang);
 const blogPath = `${prefix}/blog`;
 const coursesPath = coursesSection(lang);
 
@@ -45,17 +47,21 @@ const inBlog = isIn(blogPath);
 const inCourses = isIn(coursesPath);
 const inContent = inBlog || inCourses;
 const inAbout = isIn(about);
+const inSkills = isIn(skills);
+const inAboutMenu = inAbout || inSkills;
 const inRepos = isIn(repos);
 
 const currentDirLabel = inBlog
   ? '~/content/blog'
   : inCourses
     ? '~/content/courses'
-    : inAbout
-      ? '~/about'
-      : inRepos
-        ? '~/repos'
-        : '~';
+    : inSkills
+      ? '~/skills'
+      : inAbout
+        ? '~/about'
+        : inRepos
+          ? '~/repos'
+          : '~';
 
 const contentItems = [
   {
@@ -93,8 +99,8 @@ const aboutItems = [
     cmd: './skills',
     label: t('nav.skills'),
     desc: t('nav.skillsDesc'),
-    href: `${about}#skills`,
-    active: false,
+    href: skills,
+    active: inSkills,
   },
 ] as const;
 
@@ -158,7 +164,7 @@ const aboutCountLabel = t('nav.itemsCount').replace('{count}', String(aboutItems
         <li class="dir-item" data-dropdown="about">
           <button
             type="button"
-            class:list={['dir-trigger', { 'is-active': inAbout }]}
+            class:list={['dir-trigger', { 'is-active': inAboutMenu }]}
             aria-expanded="false"
             aria-controls="dir-panel-about"
             data-dropdown-trigger="about"
