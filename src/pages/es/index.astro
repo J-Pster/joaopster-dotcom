@@ -7,6 +7,7 @@ import DarkAboutSection from '../../components/sections/DarkAboutSection.astro';
 import ExperienceSection from '../../components/sections/ExperienceSection.astro';
 import FeaturesGridSection from '../../components/sections/FeaturesGridSection.astro';
 import WorkflowSection from '../../components/sections/WorkflowSection.astro';
+import CodingTimeSection from '../../components/sections/CodingTimeSection.astro';
 import RecentPosts from '../../components/RecentPosts.astro';
 import NewsletterSignup from '../../components/NewsletterSignup.astro';
 import CTASection from '../../components/sections/CTASection.astro';
@@ -14,13 +15,14 @@ import { DATE_LOCALES, useTranslations, defaultLang, langPrefix, type Lang } fro
 import { getRecentPosts } from '../../lib/getLatestPost';
 import { buildAddendum } from '../../lib/getWakatimeData';
 import { getWakatimeData } from '../../lib/wakatimeSnapshot';
+import { getGithubActivity } from '../../lib/githubSnapshot';
 
 const lang = (Astro.currentLocale ?? defaultLang) as Lang;
 const t = useTranslations(lang);
 const prefix = langPrefix(lang);
 
 const [latestPost, ...morePosts] = await getRecentPosts(lang, 4);
-const wakatimeData = await getWakatimeData();
+const [wakatimeData, githubData] = await Promise.all([getWakatimeData(), getGithubActivity()]);
 const writeCard = latestPost && {
   pill: t('blog.latestPost'),
   title: latestPost.title,
@@ -55,15 +57,12 @@ const writeCard = latestPost && {
         <RecentPosts posts={morePosts} />
         <NewsletterSignup />
       </WorkflowSection>
-      <WorkflowSection
-        variant="opensource"
-        label={t('workflow.opensource.label')}
-        heading={t('workflow.opensource.heading')}
-        body={t('workflow.opensource.body')}
+      <CodingTimeSection
+        locale="es"
         addendum={buildAddendum(t('workflow.opensource.addendum'), wakatimeData, 'es')}
         addendumBase={t('workflow.opensource.addendum')}
-        locale="es"
-        cta={{ text: t('workflow.opensource.cta'), href: 'https://github.com/J-Pster' }}
+        wakatimeData={wakatimeData}
+        githubData={githubData}
       />
       <CTASection />
     </main>

@@ -822,8 +822,8 @@ details.callout[open] > summary.callout-title::after { transform: rotate(45deg);
 .courses-cta p { margin: 0 0 var(--space-lg); font-size: 16px; line-height: 1.65; color: var(--color-body); }
 .courses-cta .courses-cta-note { margin: var(--space-sm) 0 0; font-size: 13px; color: var(--color-muted); }
 
-/* Closing band of the landing: dark inversion, full width, so the call to create stands out. */
-.courses-cta-band { margin-top: var(--space-section); padding: 0 var(--space-base); background: var(--color-surface-dark); }
+/* Closing band of the landing: dark inversion (Midnight-Blue Bookend in dark mode), full width, so the call to create stands out. */
+.courses-cta-band { margin-top: var(--space-section); padding: 0 var(--space-base); background: var(--color-contrast-band-bg); border-top: 1px solid var(--color-contrast-band-border); border-bottom: 1px solid var(--color-contrast-band-border); }
 .courses-cta-band h2 { color: var(--color-on-dark); }
 .courses-cta-band p { color: var(--color-on-dark-soft); }
 .course-btn--inverse { color: var(--color-ink); background: var(--color-on-dark); border-color: var(--color-on-dark); }

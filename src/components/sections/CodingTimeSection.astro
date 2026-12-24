@@ -1,0 +1,991 @@
+---
+import { useTranslations, defaultLang, type Lang } from '../../i18n/ui';
+import { fmtSeconds, type WakatimeData } from '../../lib/getWakatimeData';
+import type { GithubActivityData } from '../../lib/githubActivity';
+import { buildFlightRecorderTelemetry } from '../../lib/codingTelemetry';
+
+interface Props {
+  locale: string;
+  addendum: string;
+  addendumBase: string;
+  wakatimeData?: WakatimeData;
+  githubData?: GithubActivityData;
+}
+
+const { locale, addendum, addendumBase, wakatimeData, githubData } = Astro.props;
+const lang = (Astro.currentLocale ?? defaultLang) as Lang;
+const t = useTranslations(lang);
+
+const telemetry = buildFlightRecorderTelemetry(wakatimeData, githubData, locale);
+const numFmt = new Intl.NumberFormat(locale);
+const bestDayText = telemetry.bestDay ? fmtSeconds(telemetry.bestDay.seconds) : '---';
+
+const clientStrings = {
+  hint: t('coding.readout.hint'),
+  coded: t('coding.readout.coded'),
+  contribs: t('coding.readout.contribs'),
+  avgDay: t('coding.readout.avgDay'),
+  daysActive: t('coding.readout.daysActive'),
+  locked: t('coding.readout.locked'),
+  weekdays: t('coding.kpi.weekdays'),
+  bestDay: t('coding.kpi.bestDay'),
+  daysUnit: t('coding.kpi.daysUnit'),
+  peak: t('coding.axis.peak'),
+  tracked: t('coding.lifetime.tracked'),
+  empty: t('coding.empty'),
+};
+
+const seedPayload = JSON.stringify({
+  locale,
+  addendumBase,
+  wakatime: wakatimeData ?? null,
+  github: githubData ?? null,
+  strings: clientStrings,
+});
+---
+
+<section id="opensource" class="flight-section" data-flight-recorder>
+  <div class="flight-inner">
+    <div class="flight-top">
+      <div class="flight-intro">
+        <span class="flight-kicker">{t('workflow.opensource.label')}</span>
+        <h2 class="flight-heading">{t('workflow.opensource.heading')}</h2>
+        <p class="flight-body">{t('workflow.opensource.body')}</p>
+      </div>
+      <div class="flight-links">
+        <a
+          class="flight-btn flight-btn--primary"
+          href="https://wakatime.com/@JoaoPster"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>{t('workflow.opensource.cta')}</span>
+          <svg width="13" height="13" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M3 9L9 3M9 3H4.2M9 3V7.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
+        <a
+          class="flight-btn"
+          href="https://github.com/J-Pster"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>{t('workflow.opensource.ctaGithub')}</span>
+          <svg width="13" height="13" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M3 9L9 3M9 3H4.2M9 3V7.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="flight-deck">
+      <div class="flight-hud">
+        <div class="flight-kpi">
+          <span class="flight-kpi-label">
+            <span class="flight-swatch flight-swatch--cyan" aria-hidden="true"></span>
+            {t('coding.kpi.total')}
+          </span>
+          <div class="flight-kpi-value" data-fr="total">{telemetry.totalText}</div>
+          <div class="flight-kpi-sub">{t('coding.kpi.totalSub')}</div>
+        </div>
+
+        <div class="flight-kpi">
+          <span class="flight-kpi-label">{t('coding.kpi.daily')}</span>
+          <div class="flight-kpi-value" data-fr="daily">{telemetry.dailyAvgText}</div>
+          <div class="flight-kpi-sub" data-fr="weekdays">
+            {t('coding.kpi.weekdays')}: {telemetry.weekdayAvgText}
+          </div>
+        </div>
+
+        <div class="flight-kpi">
+          <span class="flight-kpi-label">
+            <span class="flight-swatch flight-swatch--green" aria-hidden="true"></span>
+            {t('coding.kpi.github')}
+          </span>
+          <div class="flight-kpi-value" data-fr="commits">
+            {telemetry.hasGithub ? numFmt.format(telemetry.totalCommits) : '---'}
+          </div>
+          <div class="flight-kpi-sub">{t('coding.kpi.githubSub')}</div>
+        </div>
+
+        <div class="flight-kpi">
+          <span class="flight-kpi-label">{t('coding.kpi.streak')}</span>
+          <div class="flight-kpi-value" data-fr="streak">
+            {telemetry.weeks.length > 0 ? `${telemetry.currentStreakDays} ${t('coding.kpi.daysUnit')}` : '---'}
+          </div>
+          <div class="flight-kpi-sub" data-fr="bestDay">
+            {t('coding.kpi.bestDay')}: {bestDayText}
+          </div>
+        </div>
+      </div>
+
+      <div class="flight-toolbar">
+        <div class="flight-readout" data-fr="readout" aria-live="polite">
+          <span class="flight-readout-muted">{t('coding.readout.hint')}</span>
+        </div>
+
+        <div class="flight-controls">
+          <div class="flight-seg-group" role="group" aria-label="Channel">
+            <button type="button" class="flight-seg is-on" data-fr-channel="both">{t('coding.channel.both')}</button>
+            <button type="button" class="flight-seg" data-fr-channel="hours">{t('coding.channel.hours')}</button>
+            <button type="button" class="flight-seg" data-fr-channel="github">{t('coding.channel.github')}</button>
+          </div>
+          <div class="flight-seg-group" role="group" aria-label="Time window">
+            <button type="button" class="flight-seg is-on" data-fr-range="52">52W</button>
+            <button type="button" class="flight-seg" data-fr-range="26">6M</button>
+            <button type="button" class="flight-seg" data-fr-range="12">90D</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flight-stage" data-fr="stage" data-channel="both" hidden={telemetry.weeks.length === 0}>
+        <div class="flight-axis-row flight-axis-row--hours">
+          <span>{t('coding.axis.hours')}</span>
+          <span data-fr="peakHours">{t('coding.axis.peak')} {telemetry.maxWeekHours}h</span>
+        </div>
+
+        <div class="flight-bars" data-fr="bars" style={`--cols:${telemetry.weeks.length || 52}`}>
+          {telemetry.weeks.map((week, idx) => {
+            const hPct = week.hours > 0 ? Math.max(4, Math.round((week.hours / telemetry.maxWeekHours) * 100)) : 0;
+            const cPct = week.commits > 0 ? Math.max(4, Math.round((week.commits / telemetry.maxWeekCommits) * 100)) : 0;
+            return (
+              <button
+                type="button"
+                class="flight-col"
+                data-fr-idx={idx}
+                aria-label={`${week.rangeLabel}: ${week.hours}h, ${week.commits}`}
+              >
+                <span class="flight-upper">
+                  <span class="flight-bar-hrs" style={`height:${hPct}%`}></span>
+                </span>
+                <span class="flight-horizon"></span>
+                <span class="flight-lower">
+                  <span class="flight-bar-com" style={`height:${cPct}%`}></span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div class="flight-axis-row flight-axis-row--github">
+          <span>{t('coding.axis.github')}</span>
+          <span data-fr="peakCommits">{t('coding.axis.peak')} {numFmt.format(telemetry.maxWeekCommits)}</span>
+        </div>
+
+        <div class="flight-months" data-fr="months" aria-hidden="true"></div>
+      </div>
+
+      <div class="flight-empty" data-fr="empty" hidden={telemetry.weeks.length > 0}>
+        {t('coding.empty')}
+      </div>
+
+      <div class="flight-lifetime">
+        <div class="flight-life-top">
+          <span class="flight-life-total">
+            <strong data-fr="lifetimeTotal">~{numFmt.format(telemetry.lifetimeHours)}h</strong>
+            <span>{t('coding.lifetime.label')}</span>
+          </span>
+          <div class="flight-life-track" aria-hidden="true">
+            <div class="flight-life-est" data-fr="estBar" style={`width:${(100 - telemetry.trackedPct).toFixed(1)}%`}></div>
+            <div class="flight-life-trk" data-fr="trkBar" style={`width:${telemetry.trackedPct.toFixed(1)}%`}></div>
+          </div>
+          <span class="flight-life-meta" data-fr="trackedMeta">
+            {numFmt.format(telemetry.totalHoursRounded)}h {t('coding.lifetime.tracked')}
+          </span>
+        </div>
+        <p class="flight-addendum" data-fr="addendum">{addendum}</p>
+      </div>
+    </div>
+  </div>
+
+  <script type="application/json" data-flight-seed set:html={seedPayload}></script>
+</section>
+
+<style>
+  .flight-section {
+    background: var(--color-canvas);
+    border-top: 1px solid var(--color-hairline);
+  }
+
+  .flight-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: var(--space-section) var(--space-xl);
+  }
+
+  .flight-top {
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 36px;
+    align-items: end;
+    margin-bottom: 28px;
+  }
+
+  .flight-kicker {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.88px;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    margin-bottom: 10px;
+  }
+
+  .flight-heading {
+    font-size: 36px;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -1.08px;
+    color: var(--color-ink);
+    margin: 0 0 12px;
+    text-wrap: balance;
+  }
+
+  .flight-body {
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--color-body);
+    margin: 0;
+    max-width: 580px;
+  }
+
+  .flight-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
+    align-items: center;
+  }
+
+  .flight-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    color: var(--color-ink);
+    background: var(--color-surface-card);
+    border: 1px solid var(--color-hairline-strong);
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+
+  .flight-btn:hover {
+    border-color: var(--color-ink);
+    background: var(--color-surface-strong);
+  }
+
+  .flight-btn--primary {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    border-color: var(--color-primary);
+  }
+
+  .flight-btn--primary:hover {
+    background: var(--color-primary-active);
+    border-color: var(--color-primary-active);
+  }
+
+  .flight-deck {
+    background: var(--color-surface-dark);
+    color: var(--color-on-dark);
+    border-radius: var(--radius-xl);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    overflow: hidden;
+  }
+
+  .flight-hud {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .flight-kpi {
+    padding: 18px 20px;
+    border-right: 1px solid rgba(255, 255, 255, 0.07);
+    min-width: 0;
+  }
+
+  .flight-kpi:last-child {
+    border-right: none;
+  }
+
+  .flight-kpi-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    color: var(--color-on-dark-soft);
+  }
+
+  .flight-swatch {
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .flight-swatch--cyan {
+    background: var(--color-accent-link-bright);
+  }
+
+  .flight-swatch--green {
+    background: var(--color-terminal-green);
+  }
+
+  .flight-kpi-value {
+    margin-top: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 21px;
+    font-weight: 600;
+    color: var(--color-on-dark);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .flight-kpi-sub {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--color-on-dark-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .flight-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px;
+    background: rgba(255, 255, 255, 0.025);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    min-height: 48px;
+  }
+
+  .flight-readout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--color-on-dark);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .flight-readout-muted {
+    color: var(--color-on-dark-soft);
+  }
+
+  .flight-readout :global(.fr-date) {
+    color: var(--color-on-dark);
+    font-weight: 600;
+  }
+
+  .flight-readout :global(.fr-cyan) {
+    color: var(--color-accent-link-bright);
+    font-weight: 600;
+  }
+
+  .flight-readout :global(.fr-green) {
+    color: var(--color-telemetry-green);
+    font-weight: 600;
+  }
+
+  .flight-readout :global(.fr-meta) {
+    color: var(--color-on-dark-soft);
+  }
+
+  .flight-readout :global(.fr-lock) {
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background: rgba(71, 194, 255, 0.16);
+    color: var(--color-accent-link-bright);
+    border: 1px solid rgba(71, 194, 255, 0.35);
+  }
+
+  .flight-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .flight-seg-group {
+    display: inline-flex;
+    gap: 4px;
+  }
+
+  .flight-seg {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--color-on-dark-soft);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 5px 9px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+  }
+
+  .flight-seg:hover {
+    color: var(--color-on-dark);
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+
+  .flight-seg.is-on {
+    background: rgba(71, 194, 255, 0.16);
+    border-color: var(--color-accent-link-bright);
+    color: var(--color-on-dark);
+  }
+
+  .flight-stage {
+    padding: 18px 20px 14px;
+    user-select: none;
+  }
+
+  .flight-axis-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.65px;
+    color: var(--color-on-dark-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .flight-axis-row--hours {
+    margin-bottom: 8px;
+  }
+
+  .flight-axis-row--github {
+    margin-top: 8px;
+  }
+
+  .flight-bars {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: 3px;
+    align-items: stretch;
+  }
+
+  .flight-bars :global(.flight-col) {
+    appearance: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    position: relative;
+    height: 184px;
+    cursor: crosshair;
+  }
+
+  .flight-bars :global(.flight-col:focus-visible) {
+    outline: 1px solid var(--color-accent-link-bright);
+    outline-offset: 1px;
+    border-radius: 3px;
+  }
+
+  .flight-bars :global(.flight-upper) {
+    height: 108px;
+    display: flex;
+    align-items: flex-end;
+    padding-bottom: 3px;
+  }
+
+  .flight-bars :global(.flight-bar-hrs) {
+    width: 100%;
+    border-radius: 2px 2px 0 0;
+    background: rgba(71, 194, 255, 0.72);
+    transition: opacity 110ms ease, background-color 110ms ease;
+  }
+
+  .flight-bars :global(.flight-horizon) {
+    height: 1px;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.14);
+    flex-shrink: 0;
+  }
+
+  .flight-bars :global(.flight-lower) {
+    height: 75px;
+    display: flex;
+    align-items: flex-start;
+    padding-top: 3px;
+  }
+
+  .flight-bars :global(.flight-bar-com) {
+    width: 100%;
+    border-radius: 0 0 2px 2px;
+    background: rgba(74, 222, 128, 0.7);
+    transition: opacity 110ms ease, background-color 110ms ease;
+  }
+
+  .flight-stage[data-channel='hours'] .flight-bars :global(.flight-bar-com),
+  .flight-stage[data-channel='hours'] .flight-axis-row--github {
+    opacity: 0.14;
+  }
+
+  .flight-stage[data-channel='github'] .flight-bars :global(.flight-bar-hrs),
+  .flight-stage[data-channel='github'] .flight-axis-row--hours {
+    opacity: 0.14;
+  }
+
+  .flight-bars :global(.flight-col.is-dim .flight-bar-hrs),
+  .flight-bars :global(.flight-col.is-dim .flight-bar-com) {
+    opacity: 0.24;
+  }
+
+  .flight-bars :global(.flight-col.is-active::after) {
+    content: '';
+    position: absolute;
+    inset: -3px -1px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    pointer-events: none;
+  }
+
+  .flight-bars :global(.flight-col.is-active .flight-bar-hrs) {
+    background: var(--color-telemetry-cyan-active);
+  }
+
+  .flight-bars :global(.flight-col.is-active .flight-bar-com) {
+    background: var(--color-telemetry-green-active);
+  }
+
+  .flight-months {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--color-on-dark-soft);
+  }
+
+  .flight-empty {
+    padding: 40px 20px;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--color-on-dark-soft);
+  }
+
+  .flight-lifetime {
+    padding: 16px 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .flight-life-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    font-size: 12px;
+    color: var(--color-on-dark-soft);
+  }
+
+  .flight-life-total {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .flight-life-total strong {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: var(--color-on-dark);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .flight-life-track {
+    flex: 1;
+    min-width: 160px;
+    height: 7px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+    display: flex;
+  }
+
+  .flight-life-est {
+    background: rgba(255, 255, 255, 0.22);
+    height: 100%;
+  }
+
+  .flight-life-trk {
+    background: var(--color-accent-link-bright);
+    height: 100%;
+  }
+
+  .flight-life-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--color-on-dark-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .flight-addendum {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--color-on-dark-soft);
+  }
+
+  @media (max-width: 900px) {
+    .flight-top {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .flight-links {
+      justify-content: flex-start;
+    }
+
+    .flight-hud {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .flight-kpi:nth-child(2n) {
+      border-right: none;
+    }
+
+    .flight-kpi:nth-child(-n + 2) {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .flight-inner {
+      padding: 64px var(--space-base);
+    }
+
+    .flight-heading {
+      font-size: 28px;
+    }
+
+    .flight-kpi {
+      padding: 14px 16px;
+    }
+
+    .flight-kpi-value {
+      font-size: 18px;
+    }
+
+    .flight-toolbar,
+    .flight-stage,
+    .flight-lifetime {
+      padding-left: 14px;
+      padding-right: 14px;
+    }
+
+    .flight-bars {
+      gap: 2px;
+    }
+  }
+</style>
+
+<script>
+  import { buildAddendum, fmtSeconds, type WakatimeData } from '../../lib/getWakatimeData';
+  import type { GithubActivityData } from '../../lib/githubActivity';
+  import { buildFlightRecorderTelemetry, type FlightRecorderTelemetry, type TelemetryWeek } from '../../lib/codingTelemetry';
+  import { liveWakatime } from '../../lib/wakatimeLive';
+  import { liveGithubActivity } from '../../lib/githubLive';
+
+  interface ClientStrings {
+    hint: string;
+    coded: string;
+    contribs: string;
+    avgDay: string;
+    daysActive: string;
+    locked: string;
+    weekdays: string;
+    bestDay: string;
+    daysUnit: string;
+    peak: string;
+    tracked: string;
+    empty: string;
+  }
+
+  interface SeedPayload {
+    locale: string;
+    addendumBase: string;
+    wakatime: WakatimeData | null;
+    github: GithubActivityData | null;
+    strings: ClientStrings;
+  }
+
+  function initFlightRecorder(root: HTMLElement): void {
+    const seedEl = root.querySelector<HTMLScriptElement>('[data-flight-seed]');
+    if (!seedEl?.textContent) return;
+
+    const seed = JSON.parse(seedEl.textContent) as SeedPayload;
+    const { locale, addendumBase, strings } = seed;
+    const numFmt = new Intl.NumberFormat(locale);
+
+    let currentWaka: WakatimeData | undefined = seed.wakatime ?? undefined;
+    let currentGithub: GithubActivityData | undefined = seed.github ?? undefined;
+    let rangeWeeks = 52;
+    let channel: 'both' | 'hours' | 'github' = 'both';
+    let lockedIdx: number | null = null;
+    let activeSlice: readonly TelemetryWeek[] = [];
+
+    const totalEl = root.querySelector<HTMLElement>('[data-fr="total"]');
+    const dailyEl = root.querySelector<HTMLElement>('[data-fr="daily"]');
+    const weekdaysEl = root.querySelector<HTMLElement>('[data-fr="weekdays"]');
+    const commitsEl = root.querySelector<HTMLElement>('[data-fr="commits"]');
+    const streakEl = root.querySelector<HTMLElement>('[data-fr="streak"]');
+    const bestDayEl = root.querySelector<HTMLElement>('[data-fr="bestDay"]');
+    const readoutEl = root.querySelector<HTMLElement>('[data-fr="readout"]');
+    const stageEl = root.querySelector<HTMLElement>('[data-fr="stage"]');
+    const emptyEl = root.querySelector<HTMLElement>('[data-fr="empty"]');
+    const barsEl = root.querySelector<HTMLElement>('[data-fr="bars"]');
+    const monthsEl = root.querySelector<HTMLElement>('[data-fr="months"]');
+    const peakHoursEl = root.querySelector<HTMLElement>('[data-fr="peakHours"]');
+    const peakCommitsEl = root.querySelector<HTMLElement>('[data-fr="peakCommits"]');
+    const lifetimeTotalEl = root.querySelector<HTMLElement>('[data-fr="lifetimeTotal"]');
+    const estBarEl = root.querySelector<HTMLElement>('[data-fr="estBar"]');
+    const trkBarEl = root.querySelector<HTMLElement>('[data-fr="trkBar"]');
+    const trackedMetaEl = root.querySelector<HTMLElement>('[data-fr="trackedMeta"]');
+    const addendumEl = root.querySelector<HTMLElement>('[data-fr="addendum"]');
+
+    function renderReadout(week: TelemetryWeek | null, isLocked: boolean): void {
+      if (!readoutEl) return;
+      if (!week) {
+        readoutEl.textContent = '';
+        const span = document.createElement('span');
+        span.className = 'flight-readout-muted';
+        span.textContent = strings.hint;
+        readoutEl.appendChild(span);
+        return;
+      }
+
+      readoutEl.textContent = '';
+
+      const dateSpan = document.createElement('span');
+      dateSpan.className = 'fr-date';
+      dateSpan.textContent = week.rangeLabel;
+      readoutEl.appendChild(dateSpan);
+
+      const hrsSpan = document.createElement('span');
+      hrsSpan.className = 'fr-cyan';
+      hrsSpan.textContent = `${week.hours}h ${strings.coded}`;
+      readoutEl.appendChild(hrsSpan);
+
+      const comSpan = document.createElement('span');
+      comSpan.className = 'fr-green';
+      comSpan.textContent = `${numFmt.format(week.commits)} ${strings.contribs}`;
+      readoutEl.appendChild(comSpan);
+
+      const metaSpan = document.createElement('span');
+      metaSpan.className = 'fr-meta';
+      const avgText = week.dailyAvgSeconds > 0 ? fmtSeconds(week.dailyAvgSeconds) : '0m';
+      metaSpan.textContent = `${strings.avgDay} ${avgText}/d · ${week.activeDays}/7 ${strings.daysActive}`;
+      readoutEl.appendChild(metaSpan);
+
+      if (isLocked) {
+        const lockSpan = document.createElement('span');
+        lockSpan.className = 'fr-lock';
+        lockSpan.textContent = strings.locked;
+        readoutEl.appendChild(lockSpan);
+      }
+    }
+
+    function highlight(activeI: number | null, isLocked: boolean): void {
+      if (!barsEl) return;
+      const cols = barsEl.querySelectorAll<HTMLElement>('.flight-col');
+      cols.forEach((col, idx) => {
+        col.classList.toggle('is-active', activeI === idx);
+        col.classList.toggle('is-dim', activeI !== null && activeI !== idx);
+      });
+      renderReadout(activeI !== null ? activeSlice[activeI] ?? null : null, isLocked);
+    }
+
+    function renderMonths(slice: readonly TelemetryWeek[]): void {
+      if (!monthsEl) return;
+      const labels: string[] = [];
+      let prev = '';
+      for (const week of slice) {
+        if (week.monthLabel !== prev) {
+          labels.push(week.monthLabel);
+          prev = week.monthLabel;
+        }
+      }
+      monthsEl.replaceChildren(
+        ...labels.map((label) => {
+          const span = document.createElement('span');
+          span.textContent = label;
+          return span;
+        }),
+      );
+    }
+
+    function renderAll(telemetry: FlightRecorderTelemetry): void {
+      if (totalEl) totalEl.textContent = telemetry.totalText;
+      if (dailyEl) dailyEl.textContent = telemetry.dailyAvgText;
+      if (weekdaysEl) weekdaysEl.textContent = `${strings.weekdays}: ${telemetry.weekdayAvgText}`;
+      if (commitsEl) commitsEl.textContent = telemetry.hasGithub ? numFmt.format(telemetry.totalCommits) : '---';
+      if (streakEl) {
+        streakEl.textContent =
+          telemetry.weeks.length > 0 ? `${telemetry.currentStreakDays} ${strings.daysUnit}` : '---';
+      }
+      if (bestDayEl) {
+        const best = telemetry.bestDay ? fmtSeconds(telemetry.bestDay.seconds) : '---';
+        bestDayEl.textContent = `${strings.bestDay}: ${best}`;
+      }
+      if (lifetimeTotalEl) lifetimeTotalEl.textContent = `~${numFmt.format(telemetry.lifetimeHours)}h`;
+      if (estBarEl) estBarEl.style.width = `${(100 - telemetry.trackedPct).toFixed(1)}%`;
+      if (trkBarEl) trkBarEl.style.width = `${telemetry.trackedPct.toFixed(1)}%`;
+      if (trackedMetaEl) {
+        trackedMetaEl.textContent = `${numFmt.format(telemetry.totalHoursRounded)}h ${strings.tracked}`;
+      }
+      if (addendumEl && currentWaka) {
+        addendumEl.textContent = buildAddendum(addendumBase, currentWaka, locale);
+      }
+
+      const hasWeeks = telemetry.weeks.length > 0;
+      if (stageEl) stageEl.hidden = !hasWeeks;
+      if (emptyEl) emptyEl.hidden = hasWeeks;
+      if (!hasWeeks || !barsEl) return;
+
+      activeSlice = telemetry.weeks.slice(-rangeWeeks);
+      const maxH = Math.max(1, ...activeSlice.map((w) => w.hours));
+      const maxC = Math.max(1, ...activeSlice.map((w) => w.commits));
+
+      if (peakHoursEl) peakHoursEl.textContent = `${strings.peak} ${maxH}h`;
+      if (peakCommitsEl) peakCommitsEl.textContent = `${strings.peak} ${numFmt.format(maxC)}`;
+
+      barsEl.style.setProperty('--cols', String(activeSlice.length));
+      const nodes = activeSlice.map((week, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'flight-col';
+        btn.dataset.frIdx = String(idx);
+        btn.setAttribute('aria-label', `${week.rangeLabel}: ${week.hours}h, ${week.commits}`);
+
+        const hPct = week.hours > 0 ? Math.max(4, Math.round((week.hours / maxH) * 100)) : 0;
+        const cPct = week.commits > 0 ? Math.max(4, Math.round((week.commits / maxC) * 100)) : 0;
+
+        const upper = document.createElement('span');
+        upper.className = 'flight-upper';
+        const barH = document.createElement('span');
+        barH.className = 'flight-bar-hrs';
+        barH.style.height = `${hPct}%`;
+        upper.appendChild(barH);
+
+        const horizon = document.createElement('span');
+        horizon.className = 'flight-horizon';
+
+        const lower = document.createElement('span');
+        lower.className = 'flight-lower';
+        const barC = document.createElement('span');
+        barC.className = 'flight-bar-com';
+        barC.style.height = `${cPct}%`;
+        lower.appendChild(barC);
+
+        btn.append(upper, horizon, lower);
+
+        btn.addEventListener('mouseenter', () => {
+          if (lockedIdx === null) highlight(idx, false);
+        });
+        btn.addEventListener('focus', () => {
+          if (lockedIdx === null) highlight(idx, false);
+        });
+        btn.addEventListener('click', () => {
+          lockedIdx = lockedIdx === idx ? null : idx;
+          highlight(lockedIdx, lockedIdx !== null);
+        });
+        btn.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && lockedIdx !== null) {
+            lockedIdx = null;
+            highlight(null, false);
+          } else if (e.key === 'ArrowRight' && idx + 1 < activeSlice.length) {
+            e.preventDefault();
+            barsEl.querySelector<HTMLElement>(`[data-fr-idx="${idx + 1}"]`)?.focus();
+          } else if (e.key === 'ArrowLeft' && idx > 0) {
+            e.preventDefault();
+            barsEl.querySelector<HTMLElement>(`[data-fr-idx="${idx - 1}"]`)?.focus();
+          }
+        });
+
+        return btn;
+      });
+
+      barsEl.replaceChildren(...nodes);
+      barsEl.onmouseleave = () => {
+        if (lockedIdx !== null) highlight(lockedIdx, true);
+        else highlight(null, false);
+      };
+
+      renderMonths(activeSlice);
+
+      if (lockedIdx !== null && lockedIdx >= activeSlice.length) {
+        lockedIdx = null;
+      }
+      if (lockedIdx !== null) {
+        highlight(lockedIdx, true);
+      } else {
+        renderReadout(null, false);
+      }
+    }
+
+    root.querySelectorAll<HTMLButtonElement>('[data-fr-range]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        root.querySelectorAll('[data-fr-range]').forEach((b) => b.classList.remove('is-on'));
+        btn.classList.add('is-on');
+        rangeWeeks = Number(btn.dataset.frRange) || 52;
+        lockedIdx = null;
+        renderAll(buildFlightRecorderTelemetry(currentWaka, currentGithub, locale));
+      });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-fr-channel]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        root.querySelectorAll('[data-fr-channel]').forEach((b) => b.classList.remove('is-on'));
+        btn.classList.add('is-on');
+        channel = (btn.dataset.frChannel as 'both' | 'hours' | 'github') || 'both';
+        if (stageEl) stageEl.dataset.channel = channel;
+      });
+    });
+
+    renderAll(buildFlightRecorderTelemetry(currentWaka, currentGithub, locale));
+
+    Promise.allSettled([liveWakatime(), liveGithubActivity()]).then(([wakaRes, ghRes]) => {
+      let updated = false;
+      if (wakaRes.status === 'fulfilled') {
+        currentWaka = wakaRes.value;
+        updated = true;
+      }
+      if (ghRes.status === 'fulfilled') {
+        currentGithub = ghRes.value;
+        updated = true;
+      }
+      if (updated) {
+        renderAll(buildFlightRecorderTelemetry(currentWaka, currentGithub, locale));
+      }
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-flight-recorder]').forEach(initFlightRecorder);
+</script>

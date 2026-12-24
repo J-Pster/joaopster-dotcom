@@ -25,6 +25,12 @@
   --color-surface-strong: #f0f0f3;
   --color-surface-dark: #171717;
   --color-surface-dark-elevated: #1a1a1a;
+  /* Full-bleed contrast bands (CTA, DarkAbout, StatsBand, Courses closing band). */
+  --color-contrast-band-bg: #171717;
+  --color-contrast-band-border: rgba(255, 255, 255, 0.08);
+  --color-contrast-band-card: rgba(255, 255, 255, 0.04);
+  --color-contrast-band-card-hover: rgba(255, 255, 255, 0.08);
+  --color-contrast-band-card-border: rgba(255, 255, 255, 0.09);
   --color-on-primary: #ffffff;
   --color-on-dark: #ffffff;
   --color-on-dark-soft: #b0b4ba;
@@ -48,6 +54,10 @@
   --color-terminal-window-close: #ff5f57;
   --color-terminal-window-minimize: #ffbd2e;
   --color-terminal-green: #28c840;
+  /* Flight Recorder telemetry highlights on dark deck */
+  --color-telemetry-green: #4ade80;
+  --color-telemetry-cyan-active: #7dd3fc;
+  --color-telemetry-green-active: #86efac;
   /* Courses: failed offline status, danger callout stripe, print rules. */
   --color-offline-failed: #b42318;
   --color-callout-danger: #c2413b;
@@ -146,6 +156,12 @@
   --color-surface-strong: #20252f;
   --color-surface-dark: #13161c;
   --color-surface-dark-elevated: #1b2029;
+  /* Midnight-Blue Bookend: echoes the Hero sky wash so contrast bands pop in Dark Mode without flashbang. */
+  --color-contrast-band-bg: linear-gradient(180deg, #13253e 0%, #0d1726 100%);
+  --color-contrast-band-border: rgba(71, 194, 255, 0.22);
+  --color-contrast-band-card: rgba(255, 255, 255, 0.05);
+  --color-contrast-band-card-hover: rgba(71, 194, 255, 0.1);
+  --color-contrast-band-card-border: rgba(71, 194, 255, 0.18);
   --color-on-primary: #0e1013;
   --color-on-dark: #f3f5f8;
   --color-on-dark-soft: #a7b0be;
