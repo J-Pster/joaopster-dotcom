@@ -395,7 +395,12 @@ const clientPayload = {
         groupedNodes.set(node.cluster, arr);
       }
 
-      const territorySeeds: Record<string, readonly [number, number]> = {
+      const initialRect = canvas.parentElement?.getBoundingClientRect();
+      const initW = initialRect?.width || window.innerWidth;
+      const initH = initialRect?.height || window.innerHeight - 61;
+      const isPortraitLayout = initH > initW * 1.05;
+
+      const landscapeTerritorySeeds: Record<string, readonly [number, number]> = {
         languages: [-40, -420],
         frontend: [460, -370],
         architecture: [840, -30],
@@ -408,6 +413,22 @@ const clientPayload = {
         leadership: [-260, -110],
         'spoken-languages': [210, -70],
       };
+
+      const portraitTerritorySeeds: Record<string, readonly [number, number]> = {
+        aws: [-240, -680],
+        architecture: [260, -640],
+        frontend: [-260, -240],
+        languages: [240, -280],
+        ai: [-250, 140],
+        'ai-engineering': [240, 120],
+        integrations: [-230, 500],
+        security: [240, 480],
+        systems: [-220, 820],
+        leadership: [210, 800],
+        'spoken-languages': [0, 1020],
+      };
+
+      const territorySeeds = isPortraitLayout ? portraitTerritorySeeds : landscapeTerritorySeeds;
 
       const territories = new Map<string, Territory>();
       const territoryList: Territory[] = [];
@@ -422,8 +443,8 @@ const clientPayload = {
           id: cluster.id,
           x: seed[0],
           y: seed[1],
-          rx: baseR * 1.32,
-          ry: baseR * 0.92,
+          rx: baseR * (isPortraitLayout ? 1.12 : 1.32),
+          ry: baseR * (isPortraitLayout ? 1.04 : 0.92),
           minX: 0,
           maxX: 0,
           minY: 0,
@@ -435,7 +456,7 @@ const clientPayload = {
       }
 
       // Macro Noverlap solver between territories (generous breathing channels between domains).
-      const TERRITORY_GAP = 72;
+      const TERRITORY_GAP = isPortraitLayout ? 56 : 72;
       for (let iter = 0; iter < 90; iter++) {
         for (let i = 0; i < territoryList.length; i++) {
           const a = territoryList[i];
@@ -457,8 +478,8 @@ const clientPayload = {
               b.y -= pushY;
             }
           }
-          a.x *= 0.996;
-          a.y *= 0.996;
+          a.x *= isPortraitLayout ? 0.992 : 0.996;
+          a.y *= isPortraitLayout ? 0.998 : 0.996;
         }
       }
 
@@ -756,6 +777,18 @@ const clientPayload = {
       let pinchStartZoom = 1;
       let pinchWorldX = 0;
       let pinchWorldY = 0;
+      let gestureHadMultiTouch = false;
+      let lastMultiTouchEndTs = 0;
+      let pendingTouchTap: {
+        pointerId: number;
+        sx: number;
+        sy: number;
+        time: number;
+        hit: SimNode | null;
+      } | null = null;
+      const TOUCH_TAP_SLOP_PX = 9;
+      const TOUCH_TAP_MAX_MS = 420;
+      const POST_PINCH_GUARD_MS = 220;
       let panStart = { sx: 0, sy: 0, cx: 0, cy: 0, moved: false };
       let mouseWorld = { x: 0, y: 0, inside: false };
 
@@ -784,8 +817,8 @@ const clientPayload = {
       const drawerList = document.querySelector<HTMLElement>('[data-drawer-list]');
 
       const computeBaseZoom = (w: number, h: number): number => {
-        const padX = w < 640 ? 28 : 84;
-        const padY = w < 640 ? 184 : 152;
+        const padX = w < 640 ? 22 : 84;
+        const padY = w < 640 ? 128 : 152;
         const fitW = (w - padX) / (worldW + 60);
         const fitH = (h - padY) / (worldH + 50);
         return Math.max(0.22, Math.min(0.84, Math.min(fitW, fitH)));
@@ -1352,13 +1385,15 @@ const clientPayload = {
           activePointers.set(e.pointerId, { sx, sy });
         }
 
-        // Two-finger mobile pinch-to-zoom anchored to the midpoint between fingers.
-        if (activePointers.size === 2) {
+        // Two-finger mobile pinch-to-zoom + 2-finger pan anchored to the midpoint between fingers.
+        if (activePointers.size >= 2) {
+          gestureHadMultiTouch = true;
+          pendingTouchTap = null;
           const pts = Array.from(activePointers.values());
           const dist = Math.hypot(pts[0].sx - pts[1].sx, pts[0].sy - pts[1].sy);
           const midX = (pts[0].sx + pts[1].sx) / 2;
           const midY = (pts[0].sy + pts[1].sy) / 2;
-          if (pinchStartDist > 0) {
+          if (pinchStartDist > 0 && dist > 0) {
             const nextZ = Math.max(0.22, Math.min(3.6, pinchStartZoom * (dist / pinchStartDist)));
             cam.tz = nextZ;
             cam.z = nextZ;
@@ -1384,8 +1419,19 @@ const clientPayload = {
         }
 
         if (panning && activePointerId === e.pointerId) {
-          if (Math.hypot(sx - panStart.sx, sy - panStart.sy) > 5) {
+          const movedDist = Math.hypot(sx - panStart.sx, sy - panStart.sy);
+          const slop = e.pointerType === 'mouse' ? 5 : TOUCH_TAP_SLOP_PX;
+          if (!panStart.moved && movedDist <= slop) {
+            return;
+          }
+          if (!panStart.moved) {
             panStart.moved = true;
+            // Re-anchor pan start at threshold crossing so initial camera drag has zero jump.
+            panStart.sx = sx;
+            panStart.sy = sy;
+            panStart.cx = cam.x;
+            panStart.cy = cam.y;
+            pendingTouchTap = null;
           }
           cam.tx = panStart.cx - (sx - panStart.sx) / cam.z;
           cam.ty = panStart.cy - (sy - panStart.sy) / cam.z;
@@ -1426,9 +1472,12 @@ const clientPayload = {
         activePointers.set(e.pointerId, { sx, sy });
         canvas.setPointerCapture(e.pointerId);
 
-        if (activePointers.size === 2) {
+        if (activePointers.size >= 2) {
+          gestureHadMultiTouch = true;
+          pendingTouchTap = null;
           draggedNode = null;
           panning = false;
+          activePointerId = null;
           const pts = Array.from(activePointers.values());
           pinchStartDist = Math.hypot(pts[0].sx - pts[1].sx, pts[0].sy - pts[1].sy) || 1;
           pinchStartZoom = cam.z;
@@ -1444,15 +1493,23 @@ const clientPayload = {
         const hit = findNodeAt(world.x, world.y);
         activePointerId = e.pointerId;
 
+        // Touch/pen: defer node selection until a clean single-finger pointerup (zero move, zero pinch),
+        // so dragging or starting a two-finger pinch on top of a node always pans/zooms instead of clicking.
+        if (e.pointerType !== 'mouse') {
+          panning = true;
+          panStart = { sx, sy, cx: cam.x, cy: cam.y, moved: false };
+          pendingTouchTap =
+            performance.now() - lastMultiTouchEndTs > POST_PINCH_GUARD_MS
+              ? { pointerId: e.pointerId, sx, sy, time: performance.now(), hit }
+              : null;
+          return;
+        }
+
         if (hit) {
           draggedNode = hit;
           locked = hit;
           updateHud(hit);
-          if (isMobileViewport()) {
-            flyToNode(hit, Math.max(cam.tz, 1.24));
-          } else {
-            requestRedraw();
-          }
+          requestRedraw();
         } else {
           panning = true;
           panStart = { sx, sy, cx: cam.x, cy: cam.y, moved: false };
@@ -1460,12 +1517,77 @@ const clientPayload = {
       });
 
       const endPointer = (e: PointerEvent) => {
+        const rect = canvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
         activePointers.delete(e.pointerId);
-        if (activePointers.size < 2) {
+
+        // Seamless handoff from 2-finger pinch back to 1-finger pan without snapping or triggering a tap.
+        if (activePointers.size === 1) {
           pinchStartDist = 0;
+          pendingTouchTap = null;
+          const [[remainingId, remainingPt]] = Array.from(activePointers.entries());
+          activePointerId = remainingId;
+          draggedNode = null;
+          panning = true;
+          panStart = { sx: remainingPt.sx, sy: remainingPt.sy, cx: cam.x, cy: cam.y, moved: true };
+          return;
         }
+
+        if (activePointers.size >= 2) {
+          const pts = Array.from(activePointers.values());
+          pinchStartDist = Math.hypot(pts[0].sx - pts[1].sx, pts[0].sy - pts[1].sy) || 1;
+          pinchStartZoom = cam.z;
+          const midX = (pts[0].sx + pts[1].sx) / 2;
+          const midY = (pts[0].sy + pts[1].sy) / 2;
+          const midWorld = screenToWorld(midX, midY);
+          pinchWorldX = midWorld.x;
+          pinchWorldY = midWorld.y;
+          return;
+        }
+
+        // All fingers lifted (activePointers.size === 0).
+        const wasMultiTouch = gestureHadMultiTouch;
+        if (wasMultiTouch) {
+          lastMultiTouchEndTs = performance.now();
+          gestureHadMultiTouch = false;
+        }
+        pinchStartDist = 0;
+
+        if (e.pointerType !== 'mouse') {
+          const tap = pendingTouchTap;
+          pendingTouchTap = null;
+          draggedNode = null;
+          panning = false;
+          activePointerId = null;
+
+          if (
+            e.type === 'pointerup' &&
+            !wasMultiTouch &&
+            tap &&
+            tap.pointerId === e.pointerId &&
+            Math.hypot(sx - tap.sx, sy - tap.sy) <= TOUCH_TAP_SLOP_PX &&
+            performance.now() - tap.time <= TOUCH_TAP_MAX_MS
+          ) {
+            if (tap.hit) {
+              locked = tap.hit;
+              updateHud(tap.hit);
+              if (isMobileViewport()) {
+                flyToNode(tap.hit, Math.max(cam.tz, 1.24));
+              } else {
+                requestRedraw();
+              }
+            } else if (locked) {
+              locked = null;
+              updateHud(null);
+              requestRedraw();
+            }
+          }
+          return;
+        }
+
         if (activePointerId !== e.pointerId) return;
-        const clickedEmptySpace = panning && !panStart.moved;
+        const clickedEmptySpace = e.type === 'pointerup' && panning && !panStart.moved;
         draggedNode = null;
         panning = false;
         activePointerId = null;
@@ -1733,7 +1855,12 @@ const clientPayload = {
 
             if (px < viewLeft || px > viewRight || py < viewTop || py > viewBottom) continue;
 
-            const r = (isFocusPulse ? 3.0 : sameCluster ? 2.0 : 2.2) / cam.z;
+            const pulseBase = isFocusPulse ? 2.6 : sameCluster ? 1.55 : 1.75;
+            const pulseScreenR = Math.max(
+              isFocusPulse ? 1.4 : 0.95,
+              Math.min(pulseBase, pulseBase * Math.pow(cam.z / 0.65, 0.72)),
+            );
+            const r = pulseScreenR / cam.z;
             if (isFocusPulse) {
               focusPulsePoints.push({ x: px, y: py, r });
             } else {
