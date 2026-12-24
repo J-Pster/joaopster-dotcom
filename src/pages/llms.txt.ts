@@ -4,6 +4,8 @@
 import type { APIRoute } from 'astro';
 import { useTranslations, type Lang } from '../i18n/ui';
 import { ABOUT_PATHS, CV_PDF_PATH } from '../lib/aboutPath';
+import { REPOS_PATHS } from '../lib/reposPath';
+import { SKILLS_PATHS } from '../lib/skillsPath';
 import { blogPostPath, getPostsForLang } from '../lib/getLatestPost';
 import { SKILL_DOWNLOADS, courseUrl, howToUrl } from '../lib/courses/catalog';
 import { publishedCatalog } from '../lib/courses/store';
@@ -48,6 +50,8 @@ export const GET: APIRoute = async () => {
     `- [About (English)](${abs(ABOUT_PATHS.en)}): story, experience, skills, open source and publications`,
     `- [Sobre (Português)](${abs(ABOUT_PATHS.pt)})`,
     `- [Sobre (Español)](${abs(ABOUT_PATHS.es)})`,
+    `- [Open-Source Repositories](${abs(REPOS_PATHS.en)}): curated catalog of tools, systems, and apps`,
+    `- [Interactive Skills Graph](${abs(SKILLS_PATHS.en)}): searchable neural graph of skills and experience provenance`,
     `- [Résumé (PDF)](${abs(CV_PDF_PATH)})`,
     '',
     ...blogs.flatMap((section) => [section, '']),

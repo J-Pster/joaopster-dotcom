@@ -466,7 +466,8 @@
               "en": "AWS EC2",
               "core": 2,
               "experiences": [
-                "confidential-startup"
+                "confidential-startup",
+                "admixt"
               ]
             }
           ]
@@ -916,7 +917,10 @@
               "core": 3,
               "experiences": [
                 "confidential-startup",
-                "own-company"
+                "own-company",
+                "verzel",
+                "howhow",
+                "admixt"
               ],
               "repos": [
                 "joaopster-dotcom"
@@ -1564,7 +1568,8 @@
                 "confidential-startup",
                 "own-company",
                 "howhow",
-                "artweb"
+                "artweb",
+                "verzel"
               ],
               "repos": [
                 "better-vscode-wakatime",
@@ -1580,7 +1585,8 @@
                 "confidential-startup",
                 "own-company",
                 "admixt",
-                "freelance"
+                "freelance",
+                "verzel"
               ],
               "repos": [
                 "better-vscode-wakatime",
@@ -1658,7 +1664,8 @@
               "en": "PHP",
               "core": 1,
               "experiences": [
-                "admixt"
+                "admixt",
+                "freelance"
               ]
             },
             {
@@ -1770,7 +1777,9 @@
                 "confidential-startup",
                 "own-company",
                 "artweb",
-                "digital-republic"
+                "digital-republic",
+                "verzel",
+                "freelance"
               ]
             },
             {
@@ -1780,7 +1789,9 @@
                 "confidential-startup",
                 "own-company",
                 "artweb",
-                "aftersale"
+                "aftersale",
+                "verzel",
+                "freelance"
               ],
               "repos": [
                 "harpia"
@@ -1823,6 +1834,15 @@
               "core": 1,
               "experiences": [
                 "admixt"
+              ]
+            },
+            {
+              "en": "No-code platforms",
+              "pt": "Plataformas no-code",
+              "es": "Plataformas no-code",
+              "core": 1,
+              "experiences": [
+                "freelance"
               ]
             }
           ]
@@ -2583,6 +2603,33 @@
               ]
             }
           ]
+        },
+        {
+          "label": {
+            "en": "Smart TV",
+            "pt": "Smart TV",
+            "es": "Smart TV"
+          },
+          "skills": [
+            {
+              "en": "Samsung Tizen (Smart TV & Store)",
+              "pt": "Samsung Tizen (Smart TV e loja)",
+              "es": "Samsung Tizen (Smart TV y tienda)",
+              "core": 2,
+              "experiences": [
+                "artweb"
+              ]
+            },
+            {
+              "en": "LG webOS (Smart TV & Store)",
+              "pt": "LG webOS (Smart TV e loja)",
+              "es": "LG webOS (Smart TV y tienda)",
+              "core": 2,
+              "experiences": [
+                "artweb"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -3318,6 +3365,15 @@
               "experiences": [
                 "confidential-startup"
               ]
+            },
+            {
+              "en": "WhatsApp automation & chatbots",
+              "pt": "Automação e chatbots de WhatsApp",
+              "es": "Automatización y chatbots de WhatsApp",
+              "core": 2,
+              "experiences": [
+                "verzel"
+              ]
             }
           ]
         },
@@ -3344,7 +3400,10 @@
               "core": 3,
               "experiences": [
                 "confidential-startup",
-                "own-company"
+                "own-company",
+                "verzel",
+                "howhow",
+                "admixt"
               ],
               "repos": [
                 "harpia",
@@ -3515,6 +3574,53 @@
               ]
             }
           ]
+        },
+        {
+          "label": {
+            "en": "Social & Creator APIs",
+            "pt": "APIs de redes sociais e creators",
+            "es": "APIs de redes sociales y creadores"
+          },
+          "skills": [
+            {
+              "en": "Meta Graph API",
+              "core": 2,
+              "experiences": [
+                "howhow",
+                "admixt"
+              ]
+            },
+            {
+              "en": "Instagram API",
+              "core": 2,
+              "experiences": [
+                "howhow",
+                "admixt"
+              ]
+            },
+            {
+              "en": "Facebook API",
+              "core": 1,
+              "experiences": [
+                "howhow",
+                "admixt"
+              ]
+            },
+            {
+              "en": "TikTok API",
+              "core": 2,
+              "experiences": [
+                "howhow"
+              ]
+            },
+            {
+              "en": "YouTube Data API",
+              "core": 2,
+              "experiences": [
+                "howhow"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -3580,7 +3686,8 @@
               "en": "OAuth 2.0 / OIDC",
               "core": 3,
               "experiences": [
-                "confidential-startup"
+                "confidential-startup",
+                "howhow"
               ]
             },
             {
@@ -5724,6 +5831,38 @@
     [
       "open-source-governance-license-compliance",
       "github-actions"
+    ],
+    [
+      "meta-graph-api",
+      "oauth-2-0-oidc"
+    ],
+    [
+      "meta-graph-api",
+      "instagram-api"
+    ],
+    [
+      "meta-graph-api",
+      "facebook-api"
+    ],
+    [
+      "instagram-api",
+      "oauth-2-0-oidc"
+    ],
+    [
+      "tiktok-api",
+      "oauth-2-0-oidc"
+    ],
+    [
+      "youtube-data-api",
+      "oauth-2-0-oidc"
+    ],
+    [
+      "whatsapp-automation-chatbots",
+      "node-js"
+    ],
+    [
+      "samsung-tizen-smart-tv-store",
+      "lg-webos-smart-tv-store"
     ]
   ],
   "experiences": [

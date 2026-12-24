@@ -147,6 +147,33 @@ export function countUniqueSkills(lang: Lang): number {
   ).size;
 }
 
+/** Lookup of deduplicated skill count per experience anchor (e.g. "exp-admixt" -> { id: "admixt", count: 6 }). */
+const experienceMetaByAnchor: ReadonlyMap<string, { readonly id: string; readonly count: number }> = (() => {
+  const countsById = new Map<string, Set<string>>();
+  for (const exp of dataset.experiences) {
+    countsById.set(exp.id, new Set());
+  }
+  for (const group of dataset.groups) {
+    for (const area of group.areas) {
+      for (const rawSkill of area.skills) {
+        const slug = skillSlug(toSkill(rawSkill));
+        for (const expId of rawSkill.experiences ?? []) {
+          countsById.get(expId)?.add(slug);
+        }
+      }
+    }
+  }
+  const byAnchor = new Map<string, { readonly id: string; readonly count: number }>();
+  for (const exp of dataset.experiences) {
+    byAnchor.set(exp.anchor, { id: exp.id, count: countsById.get(exp.id)?.size ?? 0 });
+  }
+  return byAnchor;
+})();
+
+export function getExperienceSkillsMeta(anchor: string): { readonly id: string; readonly count: number } | undefined {
+  return experienceMetaByAnchor.get(anchor);
+}
+
 /** Builds the deduplicated neural graph data (clusters, nodes, and zero-orphan edges) for a locale. */
 export function buildSkillGraph(lang: Lang): SkillGraphData {
   const clusters: SkillGraphCluster[] = dataset.groups.map((group) => ({

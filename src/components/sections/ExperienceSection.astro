@@ -2,6 +2,8 @@
 import { useTranslations, defaultLang, type Lang, type UiKey, DATE_LOCALES } from '../../i18n/ui';
 import { uptimeText } from '../../lib/lifeUptime';
 import { aboutPath } from '../../lib/aboutPath';
+import { skillsPath } from '../../lib/skillsPath';
+import { getExperienceSkillsMeta } from '../../data/skills';
 
 interface Props {
   /** "summary": the two latest roles and a link to the about page (home). "full": every role (about page). */
@@ -151,28 +153,42 @@ function parseDesc(text: string): DescBlock[] {
     <p class="exp-sub">{t('exp.sub')}</p>
 
     <div class="exp-timeline">
-      {shownRoles.map((r) => (
-        <div id={r.id} class:list={['exp-item', r.period.end === 'present' && 'is-current']}>
-          <span class="exp-beacon" aria-hidden="true"></span>
-          <div class="exp-head">
-            <h3 class="exp-role">{t(r.roleKey)}</h3>
-            <span class="exp-dates">{periodText(r.period)}</span>
-          </div>
-          <p class="exp-company">
-            <span class="exp-company-name">{companyText(r.company)}</span>
-            <span class="exp-company-meta">{r.meta.map((key) => t(key)).join(' · ')}</span>
-          </p>
-          <div class="exp-desc">
-            {parseDesc(t(r.descKey)).map((block) => block.kind === 'p'
-              ? <p>{block.text}</p>
-              : <ul>{block.items.map((item) => <li>{item}</li>)}</ul>
+      {shownRoles.map((r) => {
+        const skillsMeta = getExperienceSkillsMeta(r.id);
+        return (
+          <div id={r.id} class:list={['exp-item', r.period.end === 'present' && 'is-current']}>
+            <span class="exp-beacon" aria-hidden="true"></span>
+            <div class="exp-head">
+              <h3 class="exp-role">{t(r.roleKey)}</h3>
+              <span class="exp-dates">{periodText(r.period)}</span>
+            </div>
+            <p class="exp-company">
+              <span class="exp-company-name">{companyText(r.company)}</span>
+              <span class="exp-company-meta">{r.meta.map((key) => t(key)).join(' · ')}</span>
+            </p>
+            <div class="exp-desc">
+              {parseDesc(t(r.descKey)).map((block) => block.kind === 'p'
+                ? <p>{block.text}</p>
+                : <ul>{block.items.map((item) => <li>{item}</li>)}</ul>
+              )}
+            </div>
+            {skillsMeta && skillsMeta.count > 0 && (
+              <div class="exp-skills-row">
+                <a class="exp-skills-link" href={`${skillsPath(lang)}?exp=${skillsMeta.id}`}>
+                  <svg class="exp-skills-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <circle cx="4" cy="4" r="2" stroke="currentColor" stroke-width="1.4" />
+                    <circle cx="12" cy="5" r="2" stroke="currentColor" stroke-width="1.4" />
+                    <circle cx="7" cy="12" r="2" stroke="currentColor" stroke-width="1.4" />
+                    <path d="M5.8 4.6L10.1 4.9M5 5.8L6.3 10.1M10.7 6.5L8.2 10.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+                  </svg>
+                  <span>{t('exp.viewSkills').replace('{count}', String(skillsMeta.count))}</span>
+                  <span class="exp-skills-arrow" aria-hidden="true">→</span>
+                </a>
+              </div>
             )}
           </div>
-          <div class="exp-tags">
-            {r.tags.map(tag => <span class="exp-tag">{tag}</span>)}
-          </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
 
     {variant === 'summary' && (
@@ -404,10 +420,47 @@ function parseDesc(text: string): DescBlock[] {
   .exp-desc li { position: relative; padding-left: 16px; font-size: 14px; color: var(--color-body); line-height: 1.6; }
   .exp-desc li::before { content: ''; position: absolute; left: 2px; top: 9px; width: 5px; height: 5px; border-radius: 50%; background: var(--color-hairline-strong); }
   .exp-desc > :last-child { margin-bottom: 0; }
-  .exp-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-  .exp-tag {
-    font-size: 11px; font-weight: 500; color: var(--color-ink);
-    background: var(--color-surface-strong); border-radius: var(--radius-pill); padding: 3px 10px;
+  .exp-skills-row {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: 2px;
+  }
+  .exp-skills-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: var(--radius-md);
+    background: var(--color-control-bg);
+    border: 1px solid var(--color-control-border);
+    color: var(--color-ink);
+    font-size: 12px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+    transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+  }
+  .exp-skills-link:hover {
+    background: var(--color-control-hover);
+    border-color: var(--color-text-link);
+    color: var(--color-text-link);
+    text-decoration: none;
+  }
+  .exp-skills-link:focus-visible {
+    outline: 2px solid var(--color-text-link);
+    outline-offset: 2px;
+  }
+  .exp-skills-icon {
+    flex-shrink: 0;
+    color: var(--color-text-link);
+  }
+  .exp-skills-arrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    transition: transform 140ms ease;
+  }
+  .exp-skills-link:hover .exp-skills-arrow {
+    transform: translateX(2px);
   }
 
   .exp-more-wrap { display: flex; justify-content: center; margin-top: var(--space-xl); }

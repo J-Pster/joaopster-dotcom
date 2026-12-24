@@ -13,7 +13,12 @@ interface Props {
 }
 
 const t = useTranslations(Astro.props.lang);
-const { courses } = await publishedCatalog();
+let courses: Awaited<ReturnType<typeof publishedCatalog>>['courses'] = [];
+try {
+  ({ courses } = await publishedCatalog());
+} catch (err) {
+  console.warn('[PublishedCoursesList] R2 catalog unavailable, skipping courses list:', err);
+}
 ---
 
 {courses.map(({ course }) => (

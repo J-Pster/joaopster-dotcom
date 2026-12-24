@@ -104,7 +104,7 @@ const moreOnGithubLabel = t('reposPage.moreOnGithub').replace('{count}', String(
 
       {/* Top 3 Pinned Spotlight Shelf (1 full-width Lead + 2 wide Companions) */}
       <section class="spotlight-grid" aria-label="Pinned repositories">
-        <article class="pin-card pin-card--lead">
+        <article id={leadRepo.slug} class="pin-card pin-card--lead">
           <div class="pin-head">
             <a href={leadRepo.url} target="_blank" rel="noopener noreferrer" class="pin-path">
               <span class="repos-prompt" aria-hidden="true">❯</span>
@@ -184,7 +184,7 @@ const moreOnGithubLabel = t('reposPage.moreOnGithub').replace('{count}', String(
         </article>
 
         {companions.map((repo) => (
-          <article class="pin-card">
+          <article id={repo.slug} class="pin-card">
             <div class="pin-head">
               <a href={repo.url} target="_blank" rel="noopener noreferrer" class="pin-path">
                 <span class="repos-prompt" aria-hidden="true">❯</span>
@@ -293,6 +293,7 @@ const moreOnGithubLabel = t('reposPage.moreOnGithub').replace('{count}', String(
       <section class="compact-grid" data-repo-grid>
         {otherRepos.map((repo) => (
           <article
+            id={repo.slug}
             class="compact-card"
             data-repo-card
             data-category={repo.category}

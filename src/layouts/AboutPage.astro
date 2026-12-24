@@ -9,14 +9,16 @@ import DarkAboutSection from '../components/sections/DarkAboutSection.astro';
 import ExperienceSection from '../components/sections/ExperienceSection.astro';
 import SkillsSection from '../components/sections/SkillsSection.astro';
 import ProjectsSection from '../components/sections/ProjectsSection.astro';
-import StatsBandSection from '../components/sections/StatsBandSection.astro';
 import CTASection from '../components/sections/CTASection.astro';
 import FormattedDate from '../components/FormattedDate.astro';
+import TopicChip from '../components/TopicChip.astro';
 import profilePhoto from '../assets/profile-photo.png';
-import { useTranslations, defaultLang, type Lang } from '../i18n/ui';
+import { useTranslations, defaultLang, langPrefix, type Lang } from '../i18n/ui';
 import { ABOUT_PATHS, CV_PDF_PATH } from '../lib/aboutPath';
-import { blogPostPath, getPostsForLang } from '../lib/getLatestPost';
-import PublishedCoursesList from '../components/courses/PublishedCoursesList.astro';
+import { reposPath } from '../lib/reposPath';
+import { coursesSection, courseUrl } from '../lib/courses/catalog';
+import { COURSES } from '../../course-catalog/courses';
+import { blogPostPath, getPostsForLang, readTime } from '../lib/getLatestPost';
 import { siteOgImage } from '../lib/og/siteCards';
 
 const lang = (Astro.currentLocale ?? defaultLang) as Lang;
@@ -54,6 +56,7 @@ const profileLd = {
           <div class="about-actions">
             <a href={CV_PDF_PATH} class="about-btn-primary" download>{t('aboutPage.downloadCv')}</a>
             <a href="mailto:joao@joaopster.com" class="about-btn-secondary" data-contact-open>{t('nav.getInTouch')}</a>
+            <a href={reposPath(lang)} class="about-btn-secondary">~/repos →</a>
             <a href="https://www.linkedin.com/in/joaopster/" class="about-btn-secondary" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
             <a href="https://github.com/J-Pster" class="about-btn-secondary" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           </div>
@@ -67,31 +70,81 @@ const profileLd = {
 
       <section class="publications" id="publications" aria-labelledby="publications-heading">
         <div class="publications-inner">
-          <p class="pub-label">{t('aboutPage.publications.label')}</p>
-          <h2 class="pub-heading" id="publications-heading">{t('aboutPage.publications.heading')}</h2>
-          <div class="pub-cols">
+          <div class="pub-header">
             <div>
-              <h3 class="pub-col-title">{t('aboutPage.publications.posts')}</h3>
-              <ul class="pub-list">
-                {posts.map((post) => (
-                  <li>
-                    <a href={blogPostPath(lang, post)}>{post.data.title}</a>
-                    <span class="pub-meta"><FormattedDate date={post.data.pubDate} /></span>
+              <p class="pub-label">{t('aboutPage.publications.label')}</p>
+              <h2 class="pub-heading" id="publications-heading">{t('aboutPage.publications.heading')}</h2>
+            </div>
+            <a href={`${langPrefix(lang)}/blog`} class="pub-blog-cta">
+              <span>{t('workflow.write.cta')}</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+
+          <div class="pub-layout">
+            <div class="pub-posts">
+              <div class="pub-col-head">
+                <span class="pub-prompt" aria-hidden="true">❯</span>
+                <h3 class="pub-col-title">{t('aboutPage.publications.posts')}</h3>
+                <span class="pub-col-count">{posts.length}</span>
+              </div>
+              <ul class="pub-post-list">
+                {posts.slice(0, 3).map((post) => (
+                  <li class="pub-post-item">
+                    <a class="pub-post-card" href={blogPostPath(lang, post)}>
+                      <div class="pub-post-meta">
+                        <FormattedDate date={post.data.pubDate} />
+                        <span class="pub-dot" aria-hidden="true">·</span>
+                        <span>{readTime(post.body)} {t('blog.minRead')}</span>
+                      </div>
+                      <h4 class="pub-post-title">{post.data.title}</h4>
+                      <p class="pub-post-desc">{post.data.description}</p>
+                      {post.data.tags.length > 0 && (
+                        <div class="pub-post-tags">
+                          {post.data.tags.map((topic) => <TopicChip topic={topic} lang={lang} />)}
+                        </div>
+                      )}
+                    </a>
                   </li>
                 ))}
               </ul>
             </div>
-            <div>
-              <h3 class="pub-col-title">{t('aboutPage.publications.courses')}</h3>
-              <ul class="pub-list">
-                <PublishedCoursesList server:defer lang={lang} />
-              </ul>
-            </div>
+
+            <aside class="pub-aside" aria-label={t('aboutPage.publications.courses')}>
+              <div class="pub-col-head">
+                <span class="pub-prompt" aria-hidden="true">❯</span>
+                <h3 class="pub-col-title">{t('aboutPage.publications.courses')}</h3>
+                <span class="pub-col-count">{COURSES.length}</span>
+              </div>
+              <div class="pub-course-panel">
+                <div class="pub-course-top">
+                  <span class="pub-course-eyebrow">{t('nav.courses')}</span>
+                  <h4 class="pub-course-title">{t('blog.coursesTitle')}</h4>
+                  <p class="pub-course-text">{t('blog.coursesText')}</p>
+                </div>
+                <ul class="pub-course-list">
+                  {COURSES.map((course) => (
+                    <li>
+                      <a href={courseUrl(course)} class="pub-course-item">
+                        <span class="pub-course-dot" style={`background:${course.look.accent}`} aria-hidden="true"></span>
+                        <span class="pub-course-info">
+                          <span class="pub-course-name">{course.title}</span>
+                          <span class="pub-meta">{t('aboutPage.publications.courseLang')}</span>
+                        </span>
+                        <span class="pub-course-arrow" aria-hidden="true">→</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <div class="pub-course-foot">
+                  <a class="pub-course-cta" href={coursesSection(lang)}>{t('blog.coursesCta')} →</a>
+                </div>
+              </div>
+            </aside>
           </div>
         </div>
       </section>
 
-      <StatsBandSection />
       <CTASection />
     </main>
     <Footer />
@@ -124,21 +177,228 @@ const profileLd = {
   .about-btn-secondary { background: var(--color-surface-card); color: var(--color-ink); border: 1px solid var(--color-hairline-strong); }
   .about-btn-secondary:hover { border-color: var(--color-ink); text-decoration: none; }
 
-  .publications { background: var(--color-canvas-soft); padding: var(--space-section) var(--space-xl); border-top: 1px solid var(--color-hairline); }
+  .publications {
+    background: var(--color-canvas);
+    padding: var(--space-section) var(--space-xl);
+    border-top: 1px solid var(--color-hairline);
+  }
   .publications-inner { max-width: 1000px; margin: 0 auto; }
-  .pub-label { font-size: 11px; font-weight: 600; letter-spacing: 0.88px; text-transform: uppercase; color: var(--color-body); margin: 0 0 var(--space-lg); }
-  .pub-heading { font-size: 36px; font-weight: 600; letter-spacing: -1.08px; line-height: 1.15; color: var(--color-ink); margin: 0 0 var(--space-xxl); }
-  .pub-cols { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-xxl); }
-  .pub-col-title { font-size: 18px; font-weight: 600; color: var(--color-ink); margin: 0 0 var(--space-base); }
-  .pub-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-base); }
-  /* :global: the course items come from a server island, outside this file's scope. */
-  .pub-list :global(li) { display: flex; flex-direction: column; gap: 2px; padding-bottom: var(--space-base); border-bottom: 1px solid var(--color-hairline); }
-  .pub-list :global(a) { font-size: 16px; font-weight: 500; color: var(--color-ink); text-decoration: none; }
-  .pub-list :global(a:hover) { text-decoration: underline; }
-  .pub-list :global(.pub-meta) { font-size: 13px; color: var(--color-body); }
+  .pub-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-lg);
+    flex-wrap: wrap;
+    margin-bottom: var(--space-xl);
+  }
+  .pub-label { font-size: 11px; font-weight: 600; letter-spacing: 0.88px; text-transform: uppercase; color: var(--color-muted); margin: 0 0 var(--space-sm); }
+  .pub-heading { font-size: 36px; font-weight: 600; letter-spacing: -1.08px; line-height: 1.15; color: var(--color-ink); margin: 0; }
+  .pub-blog-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: var(--radius-md);
+    background: var(--color-surface-card);
+    border: 1px solid var(--color-hairline-strong);
+    color: var(--color-ink);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: border-color 140ms ease, color 140ms ease;
+    flex-shrink: 0;
+  }
+  .pub-blog-cta:hover {
+    border-color: var(--color-text-link);
+    color: var(--color-text-link);
+    text-decoration: none;
+  }
 
+  .pub-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: var(--space-xl);
+    align-items: stretch;
+  }
+  .pub-posts,
+  .pub-aside {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .pub-col-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: var(--space-base);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+  .pub-prompt { color: var(--color-prompt); }
+  .pub-col-title { font-size: 13px; font-weight: 600; color: var(--color-ink); margin: 0; font-family: 'JetBrains Mono', monospace; }
+  .pub-col-count {
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-strong);
+    color: var(--color-muted);
+  }
+
+  .pub-post-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    flex: 1;
+    display: grid;
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .pub-post-item { margin: 0; display: flex; }
+  .pub-post-card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    padding: 16px 18px;
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-card);
+    border: 1px solid var(--color-hairline);
+    text-decoration: none;
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+  .pub-post-card:hover {
+    border-color: var(--color-hairline-strong);
+    background: var(--color-canvas-soft);
+    text-decoration: none;
+  }
+  .pub-post-card:hover .pub-post-title { color: var(--color-text-link); }
+  .pub-post-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--color-muted);
+    margin-bottom: 6px;
+  }
+  .pub-dot { color: var(--color-muted-soft); }
+  .pub-post-title {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--color-ink);
+    margin: 0 0 6px;
+    transition: color 140ms ease;
+  }
+  .pub-post-desc {
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--color-body);
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .pub-post-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 10px; }
+
+  .pub-course-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-lg);
+    padding: 22px;
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-dark);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: var(--color-on-dark);
+  }
+  .pub-course-top {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .pub-course-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--color-accent-link-bright);
+  }
+  .pub-course-title { font-size: 20px; font-weight: 600; color: var(--color-on-dark); line-height: 1.25; margin: 0; }
+  .pub-course-text { font-size: 13px; line-height: 1.6; color: var(--color-on-dark-soft); margin: 0; }
+
+  .pub-course-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .pub-course-list li { margin: 0; }
+  .pub-course-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    text-decoration: none;
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+  .pub-course-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(71, 194, 255, 0.4);
+    text-decoration: none;
+  }
+  .pub-course-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .pub-course-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .pub-course-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-on-dark);
+    line-height: 1.3;
+  }
+  .pub-meta { font-size: 11px; color: var(--color-on-dark-soft); font-family: 'JetBrains Mono', monospace; }
+  .pub-course-arrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--color-on-dark-soft);
+    flex-shrink: 0;
+    transition: transform 140ms ease, color 140ms ease;
+  }
+  .pub-course-item:hover .pub-course-arrow {
+    color: var(--color-accent-link-bright);
+    transform: translateX(2px);
+  }
+
+  .pub-course-foot {
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .pub-course-cta {
+    display: inline-flex;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-accent-link-bright);
+    text-decoration: none;
+  }
+  .pub-course-cta:hover { text-decoration: underline; }
+
+  @media (max-width: 860px) {
+    .pub-layout { grid-template-columns: 1fr; gap: var(--space-xl); }
+  }
   @media (max-width: 768px) {
-    .pub-cols { grid-template-columns: 1fr; }
     .about-intro h1 { font-size: 36px; }
   }
   @media (max-width: 640px) {
