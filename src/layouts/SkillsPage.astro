@@ -4,6 +4,7 @@ import Header from '../components/Header.astro';
 import { useTranslations, defaultLang, type Lang } from '../i18n/ui';
 import { buildSkillGraph, countUniqueSkills, skillGroups, skillName } from '../data/skills';
 import { SKILLS_PATHS } from '../lib/skillsPath';
+import { aboutPath } from '../lib/aboutPath';
 
 const lang = (Astro.currentLocale ?? defaultLang) as Lang;
 const t = useTranslations(lang);
@@ -14,6 +15,7 @@ const metaDescription = t('skillsPage.metaDescription').replace('{count}', Strin
 
 const clientPayload = {
   graph: graphData,
+  aboutHref: aboutPath(lang),
   strings: {
     verdictFound: t('skillsPage.verdictFound'),
     verdictFoundOne: t('skillsPage.verdictFoundOne'),
@@ -23,6 +25,8 @@ const clientPayload = {
     allFilter: t('skillsPage.allFilter'),
     linksCount: t('skillsPage.linksCount'),
     drawerEmpty: t('skillsPage.drawerEmpty'),
+    kindExp: t('skillsPage.kindExp'),
+    kindRepo: t('skillsPage.kindRepo'),
   },
 };
 ---
@@ -174,9 +178,24 @@ const clientPayload = {
         </div>
         <h2 class="hud-title" data-hud-title></h2>
         <p class="hud-area" data-hud-area></p>
-        <p class="hud-desc" data-hud-desc></p>
-        <div class="hud-links-label">{t('skillsPage.connectedLabel')}</div>
-        <div class="hud-links" data-hud-links></div>
+        <div class="hud-used-section" data-hud-used-section hidden>
+          <div class="hud-links-label hud-used-label">{t('skillsPage.usedInLabel')}</div>
+          <div class="hud-provenance" data-hud-provenance></div>
+        </div>
+        <div class="hud-links-section" data-hud-links-section data-links-open="false">
+          <button
+            type="button"
+            class="hud-links-toggle"
+            data-hud-links-toggle
+            aria-expanded="false"
+            aria-controls="hud-links-list"
+          >
+            <span class="hud-links-chevron" aria-hidden="true">▸</span>
+            <span class="hud-links-label">{t('skillsPage.connectedLabel')}</span>
+            <span class="hud-links-count" data-hud-links-count></span>
+          </button>
+          <div class="hud-links" id="hud-links-list" data-hud-links></div>
+        </div>
       </aside>
 
       {/* Slide-over full index drawer (1-click accessible list + search sync) */}
@@ -252,7 +271,13 @@ const clientPayload = {
 
 <script>
   import { THEME_EVENT } from '../lib/theme';
-  import type { SkillGraphCluster, SkillGraphData, SkillGraphNode } from '../data/skills';
+  import type {
+    SkillGraphCluster,
+    SkillGraphData,
+    SkillGraphExperience,
+    SkillGraphNode,
+    SkillGraphRepo,
+  } from '../data/skills';
 
   interface PayloadStrings {
     verdictFound: string;
@@ -263,10 +288,13 @@ const clientPayload = {
     allFilter: string;
     linksCount: string;
     drawerEmpty: string;
+    kindExp: string;
+    kindRepo: string;
   }
 
   interface SkillsPayload {
     graph: SkillGraphData;
+    aboutHref: string;
     strings: PayloadStrings;
   }
 
@@ -294,12 +322,18 @@ const clientPayload = {
     homeY: number;
   }
 
+  interface ResolvedEdge {
+    a: SimNode;
+    b: SimNode;
+    sameCluster: boolean;
+    length: number;
+  }
+
   interface Pulse {
-    a: string;
-    b: string;
+    edge: ResolvedEdge;
     t: number;
     speed: number;
-    sameCluster: boolean;
+    reverse: boolean;
   }
 
   const payloadEl = document.getElementById('skills-graph-payload');
@@ -309,10 +343,13 @@ const clientPayload = {
     const ctx = canvas.getContext('2d');
     if (ctx) {
       const payload = JSON.parse(payloadEl.textContent) as SkillsPayload;
-      const { clusters, nodes: rawNodes, edges } = payload.graph;
+      const { clusters, nodes: rawNodes, edges, experiences, repos } = payload.graph;
+      const aboutHref = payload.aboutHref;
       const strings = payload.strings;
 
       const clusterMap = new Map<string, SkillGraphCluster>(clusters.map((c) => [c.id, c]));
+      const expMap = new Map<string, SkillGraphExperience>(experiences.map((e) => [e.id, e]));
+      const repoMap = new Map<string, SkillGraphRepo>(repos.map((r) => [r.id, r]));
       const neighbors = new Map<string, Set<string>>(rawNodes.map((n) => [n.id, new Set()]));
       for (const [a, b] of edges) {
         neighbors.get(a)?.add(b);
@@ -563,17 +600,110 @@ const clientPayload = {
 
       const nodeById = new Map<string, SimNode>(nodes.map((n) => [n.id, n]));
 
-      const pulses: Pulse[] = edges.slice(0, 64).map(([a, b], idx) => {
-        const na = nodeById.get(a);
-        const nb = nodeById.get(b);
-        return {
+      // Pre-resolve edge node references once (zero Map lookups inside the 60fps draw loop).
+      const resolvedEdges: ResolvedEdge[] = [];
+      for (const [aid, bid] of edges) {
+        const a = nodeById.get(aid);
+        const b = nodeById.get(bid);
+        if (!a || !b) continue;
+        resolvedEdges.push({
           a,
           b,
-          t: (idx * 0.13) % 1,
-          speed: 0.0034 + (idx % 5) * 0.0009,
-          sameCluster: Boolean(na && nb && na.cluster === nb.cluster),
-        };
-      });
+          sameCluster: a.cluster === b.cluster,
+          length: Math.hypot(b.homeX - a.homeX, b.homeY - a.homeY) || 1,
+        });
+      }
+
+      // Stratified synaptic pulse selection: guarantees living pulses across ALL 11 domains
+      // AND cross-domain bridges, with distance-normalized velocity so long bridges glide smoothly.
+      const pulses: Pulse[] = [];
+      const intraByCluster = new Map<string, ResolvedEdge[]>();
+      const crossByPair = new Map<string, ResolvedEdge[]>();
+
+      for (const re of resolvedEdges) {
+        if (re.sameCluster) {
+          const list = intraByCluster.get(re.a.cluster) ?? [];
+          list.push(re);
+          intraByCluster.set(re.a.cluster, list);
+        } else {
+          const pairKey = re.a.cluster < re.b.cluster ? `${re.a.cluster}|${re.b.cluster}` : `${re.b.cluster}|${re.a.cluster}`;
+          const list = crossByPair.get(pairKey) ?? [];
+          list.push(re);
+          crossByPair.set(pairKey, list);
+        }
+      }
+
+      let pulseIdx = 0;
+      const addPulse = (edge: ResolvedEdge, pxPerFrame: number) => {
+        pulses.push({
+          edge,
+          t: (pulseIdx * 0.173) % 1,
+          speed: Math.min(0.012, Math.max(0.0014, pxPerFrame / Math.max(70, edge.length))),
+          reverse: pulseIdx % 2 === 1,
+        });
+        pulseIdx += 1;
+      };
+
+      // Intra-domain pulses: 2 to 7 pulses per domain proportional to domain edge count (covers all 11 domains).
+      for (const [, list] of intraByCluster.entries()) {
+        const quota = Math.max(2, Math.min(7, Math.ceil(list.length / 8)));
+        const stride = Math.max(1, Math.floor(list.length / quota));
+        for (let i = 0, added = 0; i < list.length && added < quota; i += stride, added += 1) {
+          addPulse(list[i], 0.9 + (added % 3) * 0.25);
+        }
+      }
+
+      // Cross-domain pulses: round-robin across distinct domain pairs so signals travel across the whole map.
+      const pairLists = Array.from(crossByPair.values());
+      const MAX_CROSS_PULSES = 28;
+      let crossAdded = 0;
+      for (let round = 0; round < 3 && crossAdded < MAX_CROSS_PULSES; round += 1) {
+        for (const list of pairLists) {
+          if (crossAdded >= MAX_CROSS_PULSES) break;
+          if (round < list.length) {
+            addPulse(list[round], 1.45 + (crossAdded % 3) * 0.28);
+            crossAdded += 1;
+          }
+        }
+      }
+
+      // ───────────────────────────────────────────────────────────────────────────
+      // 3. Adaptive Performance Governor (protects weak/battery-constrained devices)
+      //    0 = full fidelity (all pulses + soft ambient glows)
+      //    1 = reduced (half pulses, no radial gradients)
+      //    2 = eco static (pulses disabled, render-on-demand only = 0% idle CPU)
+      // ───────────────────────────────────────────────────────────────────────────
+      const hwCores = navigator.hardwareConcurrency || 4;
+      const devMem = (navigator as { deviceMemory?: number }).deviceMemory || 4;
+      let perfTier: 0 | 1 | 2 = reducedMotion ? 2 : hwCores <= 2 || devMem <= 2 ? 1 : 0;
+      let rafId: number | null = null;
+      let lastFrameTs = 0;
+      let avgFrameMs = 16.6;
+      let slowFrames = 0;
+      let renderScheduled = false;
+
+      const requestRedraw = () => {
+        if (rafId !== null) return;
+        if (renderScheduled) return;
+        renderScheduled = true;
+        requestAnimationFrame(() => {
+          renderScheduled = false;
+          // In eco/reduced-motion mode, still glide camera/node motion smoothly until settled, then sleep!
+          if (perfTier === 2) {
+            cam.x += (cam.tx - cam.x) * 0.22;
+            cam.y += (cam.ty - cam.y) * 0.22;
+            cam.z += (cam.tz - cam.z) * 0.22;
+            drawFrame();
+            const camMoving =
+              Math.abs(cam.tx - cam.x) > 0.35 ||
+              Math.abs(cam.ty - cam.y) > 0.35 ||
+              Math.abs(cam.tz - cam.z) > 0.002;
+            if (camMoving) requestRedraw();
+          } else {
+            drawFrame();
+          }
+        });
+      };
 
       // ───────────────────────────────────────────────────────────────────────────
       // 3. Camera, Semantic Zoom, and Interaction State
@@ -588,6 +718,34 @@ const clientPayload = {
       let activeCluster: string | null = null;
       let hovered: SimNode | null = null;
       let locked: SimNode | null = null;
+      const HOVER_SELECT_MS = 800;
+      let hoverDwellTimer: number | null = null;
+      let hoverDwellStart = 0;
+      let hoverDwellNode: SimNode | null = null;
+
+      const clearHoverDwell = () => {
+        if (hoverDwellTimer !== null) {
+          window.clearTimeout(hoverDwellTimer);
+          hoverDwellTimer = null;
+        }
+        hoverDwellStart = 0;
+        hoverDwellNode = null;
+      };
+
+      const startHoverDwell = (node: SimNode) => {
+        clearHoverDwell();
+        if (node === locked) return;
+        hoverDwellNode = node;
+        hoverDwellStart = performance.now();
+        hoverDwellTimer = window.setTimeout(() => {
+          const target = hoverDwellNode;
+          clearHoverDwell();
+          if (!target || hovered !== target || draggedNode || panning) return;
+          locked = target;
+          updateHud(target);
+          requestRedraw();
+        }, HOVER_SELECT_MS);
+      };
       let rankedMatches: SimNode[] = [];
       let matchIndex = 0;
       let draggedNode: SimNode | null = null;
@@ -614,8 +772,13 @@ const clientPayload = {
       const hudDegreeEl = document.querySelector<HTMLElement>('[data-hud-degree]');
       const hudTitleEl = document.querySelector<HTMLElement>('[data-hud-title]');
       const hudAreaEl = document.querySelector<HTMLElement>('[data-hud-area]');
-      const hudDescEl = document.querySelector<HTMLElement>('[data-hud-desc]');
+      const hudUsedSectionEl = document.querySelector<HTMLElement>('[data-hud-used-section]');
+      const hudProvenanceEl = document.querySelector<HTMLElement>('[data-hud-provenance]');
+      const hudLinksSectionEl = document.querySelector<HTMLElement>('[data-hud-links-section]');
+      const hudLinksToggleEl = document.querySelector<HTMLButtonElement>('[data-hud-links-toggle]');
+      const hudLinksCountEl = document.querySelector<HTMLElement>('[data-hud-links-count]');
       const hudLinksEl = document.querySelector<HTMLElement>('[data-hud-links]');
+      const topLeftStackEl = document.querySelector<HTMLElement>('.top-left-stack');
       const drawerEl = document.querySelector<HTMLElement>('[data-skills-drawer]');
       const drawerToggle = document.querySelector<HTMLButtonElement>('[data-drawer-toggle]');
       const drawerList = document.querySelector<HTMLElement>('[data-drawer-list]');
@@ -651,17 +814,32 @@ const clientPayload = {
         y: (sy - height / 2) / cam.z + cam.y,
       });
 
+      const isMobileViewport = () => width <= 780;
+
+      // On mobile, offset the camera vertically so the focused node lands in the exact center
+      // of the open canvas window between the top search bar and the bottom inspector sheet.
+      const computeFocalOffsetY = (zoomLevel: number): number => {
+        if (!isMobileViewport() || !hudEl || hudEl.hidden) return 0;
+        const stageRect = canvas.getBoundingClientRect();
+        const topSafe = topLeftStackEl ? topLeftStackEl.getBoundingClientRect().bottom - stageRect.top + 12 : 64;
+        const hudTop = hudEl.getBoundingClientRect().top - stageRect.top - 12;
+        const openBottom = Math.max(topSafe + 72, hudTop);
+        const targetScreenY = (topSafe + openBottom) / 2;
+        return (height / 2 - targetScreenY) / zoomLevel;
+      };
+
       const flyToNode = (node: SimNode | null, zoomLevel = 1.68) => {
         if (!node) return;
+        const effectiveZoom = isMobileViewport() ? Math.min(zoomLevel, 1.32) : zoomLevel;
         cam.tx = node.homeX;
-        cam.ty = node.homeY;
-        cam.tz = zoomLevel;
+        cam.ty = node.homeY + computeFocalOffsetY(effectiveZoom);
+        cam.tz = effectiveZoom;
         if (reducedMotion) {
           cam.x = cam.tx;
           cam.y = cam.ty;
           cam.z = cam.tz;
-          drawFrame();
         }
+        requestRedraw();
       };
 
       // Refactored bottom-dock focus: smoothly flies the camera straight into the territory's
@@ -680,8 +858,8 @@ const clientPayload = {
           cam.x = cam.tx;
           cam.y = cam.ty;
           cam.z = cam.tz;
-          drawFrame();
         }
+        requestRedraw();
       };
 
       const resetCamera = () => {
@@ -692,8 +870,8 @@ const clientPayload = {
           cam.x = cam.tx;
           cam.y = cam.ty;
           cam.z = cam.tz;
-          drawFrame();
         }
+        requestRedraw();
       };
 
       const matchNodes = (): Set<string> | null => {
@@ -751,8 +929,14 @@ const clientPayload = {
         }
       };
 
+      const setHudLinksExpanded = (expanded: boolean) => {
+        if (!hudLinksSectionEl || !hudLinksToggleEl) return;
+        hudLinksSectionEl.dataset.linksOpen = expanded ? 'true' : 'false';
+        hudLinksToggleEl.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      };
+
       const updateHud = (node: SimNode | null) => {
-        if (!hudEl || !hudClusterEl || !hudDegreeEl || !hudTitleEl || !hudAreaEl || !hudDescEl || !hudLinksEl) return;
+        if (!hudEl || !hudClusterEl || !hudDegreeEl || !hudTitleEl || !hudAreaEl || !hudLinksEl) return;
         if (!node) {
           hudEl.hidden = true;
           return;
@@ -765,25 +949,113 @@ const clientPayload = {
         hudClusterEl.textContent = cluster.shortName;
         hudClusterEl.style.color = clusterColor(node.cluster);
         hudDegreeEl.textContent = strings.linksCount.replace('{count}', String(nbIds.length));
+        if (hudLinksCountEl) hudLinksCountEl.textContent = `(${nbIds.length})`;
         hudTitleEl.textContent = node.label;
         hudAreaEl.textContent = node.area;
-        hudDescEl.textContent = cluster.summary;
+        // On mobile, collapse Connected Nodes by default so USED IN dominates and the node stays visible above the sheet.
+        setHudLinksExpanded(!isMobileViewport());
+
+        if (hudUsedSectionEl && hudProvenanceEl) {
+          hudProvenanceEl.replaceChildren();
+          const expEntries = node.experiences
+            .map((id) => expMap.get(id))
+            .filter((entry): entry is SkillGraphExperience => Boolean(entry));
+          const repoEntries = node.repos
+            .map((id) => repoMap.get(id))
+            .filter((entry): entry is SkillGraphRepo => Boolean(entry));
+
+          for (const exp of expEntries) {
+            const link = document.createElement('a');
+            link.className = 'hud-prov-item';
+            link.href = `${aboutHref}#${exp.anchor}`;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+
+            const badge = document.createElement('span');
+            badge.className = 'hud-prov-tag hud-prov-tag--exp';
+            badge.textContent = strings.kindExp;
+
+            const name = document.createElement('span');
+            name.className = 'hud-prov-name';
+            name.textContent = exp.label;
+
+            const arrow = document.createElement('span');
+            arrow.className = 'hud-prov-arrow';
+            arrow.textContent = '↗';
+            arrow.setAttribute('aria-hidden', 'true');
+
+            link.append(badge, name, arrow);
+            hudProvenanceEl.appendChild(link);
+          }
+
+          for (const repo of repoEntries) {
+            const link = document.createElement('a');
+            link.className = 'hud-prov-item';
+            link.href = repo.url;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+
+            const badge = document.createElement('span');
+            badge.className = 'hud-prov-tag hud-prov-tag--repo';
+            badge.textContent = strings.kindRepo;
+
+            const name = document.createElement('span');
+            name.className = 'hud-prov-name';
+            name.textContent = repo.label;
+
+            const arrow = document.createElement('span');
+            arrow.className = 'hud-prov-arrow';
+            arrow.textContent = '↗';
+            arrow.setAttribute('aria-hidden', 'true');
+
+            link.append(badge, name, arrow);
+            hudProvenanceEl.appendChild(link);
+          }
+
+          hudUsedSectionEl.hidden = expEntries.length === 0 && repoEntries.length === 0;
+        }
+
+        const sortedNb = nbIds
+          .map((id) => nodeById.get(id))
+          .filter((n): n is SimNode => Boolean(n))
+          .sort((a, b) => b.core - a.core || a.label.localeCompare(b.label));
 
         hudLinksEl.replaceChildren();
-        for (const id of nbIds.slice(0, 10)) {
-          const target = nodeById.get(id);
-          if (!target) continue;
+        for (const target of sortedNb) {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'hud-link';
-          btn.dataset.focusNode = id;
-          btn.textContent = target.label;
+          btn.dataset.focusNode = target.id;
+          btn.title = target.label;
+
+          const dot = document.createElement('span');
+          dot.className = 'hud-link-dot';
+          dot.style.background = clusterColor(target.cluster);
+          dot.setAttribute('aria-hidden', 'true');
+
+          const name = document.createElement('span');
+          name.className = 'hud-link-name';
+          name.textContent = target.label;
+
+          const arrow = document.createElement('span');
+          arrow.className = 'hud-link-arrow';
+          arrow.textContent = '→';
+          arrow.setAttribute('aria-hidden', 'true');
+
+          btn.append(dot, name, arrow);
           hudLinksEl.appendChild(btn);
         }
       };
 
-      const setVerdict = (state: 'idle' | 'hit' | 'miss', strongPrefix: string | null, message: string, showStepper = false) => {
+      const setVerdict = (
+        state: 'idle' | 'hit' | 'miss',
+        strongPrefix: string | null,
+        message: string,
+        showStepper = false,
+        kind: 'idle' | 'single' | 'multi' | 'cluster' | 'miss' = 'idle',
+      ) => {
         if (!verdictEl || !verdictTextEl) return;
+        verdictEl.dataset.verdictKind = kind;
         if (stepperEl) stepperEl.hidden = !showStepper;
         if (state === 'idle') {
           verdictEl.hidden = true;
@@ -822,12 +1094,12 @@ const clientPayload = {
               .replace('{label}', current.label)
               .replace('{cluster}', cluster?.shortName ?? '')
               .replace('{links}', String(linkCount));
-        setVerdict('hit', strings.verdictFound, detail, multi);
+        setVerdict('hit', strings.verdictFound, detail, multi, multi ? 'multi' : 'single');
         if (autoFly) {
-          const isMobile = width < 640;
-          flyToNode(current, isMobile ? 1.32 : multi ? 1.56 : 1.8);
+          const isMobile = isMobileViewport();
+          flyToNode(current, isMobile ? 1.24 : multi ? 1.56 : 1.8);
         }
-        if (reducedMotion) drawFrame();
+        requestRedraw();
       };
 
       const stepMatch = (delta: number) => {
@@ -844,19 +1116,19 @@ const clientPayload = {
         if (!matched) {
           rankedMatches = [];
           matchIndex = 0;
-          setVerdict('idle', null, '', false);
+          setVerdict('idle', null, '', false, 'idle');
           if (autoFly) resetCamera();
-          if (reducedMotion) drawFrame();
+          requestRedraw();
           return;
         }
 
         if (matched.size === 0) {
           rankedMatches = [];
           matchIndex = 0;
-          setVerdict('miss', null, strings.verdictEmpty.replace('{query}', query.trim()), false);
+          setVerdict('miss', null, strings.verdictEmpty.replace('{query}', query.trim()), false, 'miss');
           locked = null;
           updateHud(null);
-          if (reducedMotion) drawFrame();
+          requestRedraw();
           return;
         }
 
@@ -891,10 +1163,11 @@ const clientPayload = {
               .replace('{cluster}', cluster?.name ?? activeCluster)
               .replace('{count}', String(matched.size)),
             false,
+            'cluster',
           );
           if (autoFly) focusTerritory(activeCluster);
         }
-        if (reducedMotion) drawFrame();
+        requestRedraw();
       };
 
       const setDrawerOpen = (open: boolean) => {
@@ -904,6 +1177,7 @@ const clientPayload = {
       };
 
       const resetAll = () => {
+        clearHoverDwell();
         query = '';
         activeCluster = null;
         locked = null;
@@ -918,6 +1192,10 @@ const clientPayload = {
         const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-cluster]');
         if (!btn) return;
         const cid = btn.dataset.cluster || null;
+        if (!cid) {
+          resetAll();
+          return;
+        }
         activeCluster = activeCluster === cid ? null : cid;
         syncLegend();
         updateUI(true);
@@ -928,7 +1206,16 @@ const clientPayload = {
         if (targetEl.closest('[data-hud-close]')) {
           locked = null;
           updateHud(null);
-          if (reducedMotion) drawFrame();
+          requestRedraw();
+          return;
+        }
+        if (targetEl.closest('[data-hud-links-toggle]')) {
+          if (!isMobileViewport()) return;
+          const isOpen = hudLinksSectionEl?.dataset.linksOpen === 'true';
+          setHudLinksExpanded(!isOpen);
+          if (locked) {
+            requestAnimationFrame(() => flyToNode(locked, Math.max(cam.tz, 1.15)));
+          }
           return;
         }
         const focusBtn = targetEl.closest<HTMLButtonElement>('[data-focus-node]');
@@ -937,7 +1224,7 @@ const clientPayload = {
         if (!target) return;
         locked = target;
         updateHud(target);
-        flyToNode(target, Math.max(cam.tz, 1.72));
+        flyToNode(target, isMobileViewport() ? 1.24 : Math.max(cam.tz, 1.72));
       });
 
       drawerList?.addEventListener('click', (e) => {
@@ -1079,7 +1366,7 @@ const clientPayload = {
             cam.ty = pinchWorldY - (midY - height / 2) / nextZ;
             cam.x = cam.tx;
             cam.y = cam.ty;
-            if (reducedMotion) drawFrame();
+            requestRedraw();
           }
           return;
         }
@@ -1092,7 +1379,7 @@ const clientPayload = {
           draggedNode.y = world.y;
           draggedNode.vx = 0;
           draggedNode.vy = 0;
-          if (reducedMotion) drawFrame();
+          requestRedraw();
           return;
         }
 
@@ -1104,7 +1391,7 @@ const clientPayload = {
           cam.ty = panStart.cy - (sy - panStart.sy) / cam.z;
           cam.x = cam.tx;
           cam.y = cam.ty;
-          if (reducedMotion) drawFrame();
+          requestRedraw();
           return;
         }
 
@@ -1113,19 +1400,26 @@ const clientPayload = {
           if (hit !== hovered) {
             hovered = hit;
             canvas.style.cursor = hovered ? 'pointer' : 'grab';
-            if (reducedMotion) drawFrame();
+            if (hit && hit !== locked) {
+              startHoverDwell(hit);
+            } else {
+              clearHoverDwell();
+            }
+            requestRedraw();
           }
         }
       });
 
       canvas.addEventListener('pointerleave', () => {
+        clearHoverDwell();
         mouseWorld.inside = false;
         hovered = null;
-        if (reducedMotion) drawFrame();
+        requestRedraw();
       });
 
       canvas.addEventListener('pointerdown', (e) => {
         if (e.button !== 0 && e.pointerType === 'mouse') return;
+        clearHoverDwell();
         const rect = canvas.getBoundingClientRect();
         const sx = e.clientX - rect.left;
         const sy = e.clientY - rect.top;
@@ -1154,7 +1448,11 @@ const clientPayload = {
           draggedNode = hit;
           locked = hit;
           updateHud(hit);
-          if (reducedMotion) drawFrame();
+          if (isMobileViewport()) {
+            flyToNode(hit, Math.max(cam.tz, 1.24));
+          } else {
+            requestRedraw();
+          }
         } else {
           panning = true;
           panStart = { sx, sy, cx: cam.x, cy: cam.y, moved: false };
@@ -1176,7 +1474,7 @@ const clientPayload = {
         if (clickedEmptySpace && locked) {
           locked = null;
           updateHud(null);
-          if (reducedMotion) drawFrame();
+          requestRedraw();
         }
       };
       canvas.addEventListener('pointerup', endPointer);
@@ -1188,6 +1486,7 @@ const clientPayload = {
         'wheel',
         (e) => {
           e.preventDefault();
+          clearHoverDwell();
           const rect = canvas.getBoundingClientRect();
           const sx = e.clientX - rect.left;
           const sy = e.clientY - rect.top;
@@ -1260,6 +1559,12 @@ const clientPayload = {
         ctx.scale(cam.z, cam.z);
         ctx.translate(-cam.x, -cam.y);
 
+        // Viewport frustum bounds in world space for fast culling during zoom/pan.
+        const viewLeft = cam.x - width / (2 * cam.z) - 60;
+        const viewRight = cam.x + width / (2 * cam.z) + 60;
+        const viewTop = cam.y - height / (2 * cam.z) - 60;
+        const viewBottom = cam.y + height / (2 * cam.z) + 60;
+
         // World-anchored architectural dot grid
         const step = 52;
         const left = Math.floor((cam.x - width / (2 * cam.z)) / step) * step;
@@ -1274,28 +1579,31 @@ const clientPayload = {
           }
         }
 
-        // 1. Borderless ambient nebula + minimal terminal directory headers (`~/aws  42`)
-        //    No dated oval Venn circles: pure atmospheric depth + crisp editorial labels.
+        // 1. Borderless ambient nebula + minimal terminal directory headers (`~/aws  61`)
+        //    Radial gradients skip automatically when perfTier >= 1 to save GPU fill-rate.
         for (const terr of territoryList) {
           const cluster = clusterMap.get(terr.id);
           if (!cluster) continue;
+          if (terr.x + terr.rx * 1.2 < viewLeft || terr.x - terr.rx * 1.2 > viewRight || terr.y + terr.ry * 1.2 < viewTop || terr.y - terr.ry * 1.2 > viewBottom) {
+            continue;
+          }
           const col = clusterColor(terr.id);
           const isSelectedTerr = clusterIsolated && activeCluster === terr.id;
           const isFocusTerr = Boolean(focus && focus.cluster === terr.id);
           const dimmedTerr = Boolean((clusterIsolated && activeCluster !== terr.id) || (matched && !clusterIsolated));
 
-          // Soft borderless radial glow (fades completely to 0% before any hard edge)
-          const glowR = Math.max(terr.rx, terr.ry) * 1.18;
-          const grad = ctx.createRadialGradient(terr.x, terr.y, 0, terr.x, terr.y, glowR);
-          grad.addColorStop(0, col);
-          grad.addColorStop(1, 'transparent');
-          ctx.fillStyle = grad;
-          ctx.globalAlpha = isSelectedTerr ? 0.085 : isFocusTerr ? 0.08 : dimmedTerr ? 0.014 : 0.055;
-          ctx.beginPath();
-          ctx.arc(terr.x, terr.y, glowR, 0, Math.PI * 2);
-          ctx.fill();
+          if (perfTier === 0) {
+            const glowR = Math.max(terr.rx, terr.ry) * 1.18;
+            const grad = ctx.createRadialGradient(terr.x, terr.y, 0, terr.x, terr.y, glowR);
+            grad.addColorStop(0, col);
+            grad.addColorStop(1, 'transparent');
+            ctx.fillStyle = grad;
+            ctx.globalAlpha = isSelectedTerr ? 0.085 : isFocusTerr ? 0.08 : dimmedTerr ? 0.014 : 0.055;
+            ctx.beginPath();
+            ctx.arc(terr.x, terr.y, glowR, 0, Math.PI * 2);
+            ctx.fill();
+          }
 
-          // Minimal terminal-style directory label anchored cleanly above each constellation
           const titleAlpha = isSelectedTerr
             ? 0.92
             : isFocusTerr
@@ -1313,80 +1621,148 @@ const clientPayload = {
           ctx.fillText(`~/${terr.id}  ${terr.count}`, terr.x, titleY);
         }
 
-        // 2. Edges (clean intra-domain constellations + subtle curved cross-domain arcs)
-        for (const [aid, bid] of edges) {
-          const a = nodeById.get(aid);
-          const b = nodeById.get(bid);
-          if (!a || !b) continue;
-          const sameCluster = a.cluster === b.cluster;
+        // 2. Batched Edges (reduces canvas stroke draw calls by ~10x while keeping crisp focus highlighting)
+        const focusEdges: ResolvedEdge[] = [];
+        const crossIdleEdges: ResolvedEdge[] = [];
+        const matchEdges: ResolvedEdge[] = [];
+        const dimEdges: ResolvedEdge[] = [];
+        const intraBuckets = new Map<string, ResolvedEdge[]>();
+
+        for (const re of resolvedEdges) {
+          const { a, b, sameCluster } = re;
+          // Fast frustum cull: skip edge if both endpoints are completely off one side of the screen
+          if (
+            (a.x < viewLeft && b.x < viewLeft) ||
+            (a.x > viewRight && b.x > viewRight) ||
+            (a.y < viewTop && b.y < viewTop) ||
+            (a.y > viewBottom && b.y > viewBottom)
+          ) {
+            continue;
+          }
+
           const isFocusEdge = Boolean(
-            focus && focusNb && ((aid === focus.id && focusNb.has(bid)) || (bid === focus.id && focusNb.has(aid))),
+            focus && focusNb && ((a.id === focus.id && focusNb.has(b.id)) || (b.id === focus.id && focusNb.has(a.id))),
           );
-          const bothMatched = Boolean(matched && matched.has(aid) && matched.has(bid));
-          const oneMatched = Boolean(matched && (matched.has(aid) || matched.has(bid)));
+          if (isFocusEdge) {
+            focusEdges.push(re);
+            continue;
+          }
 
-          if (!sameCluster && !isFocusEdge && !oneMatched && clusterIsolated) continue;
+          if (clusterIsolated) {
+            const bothMatched = Boolean(matched && matched.has(a.id) && matched.has(b.id));
+            if (bothMatched) {
+              const bucket = intraBuckets.get(activeCluster!) ?? [];
+              bucket.push(re);
+              intraBuckets.set(activeCluster!, bucket);
+            } else if (sameCluster) {
+              dimEdges.push(re);
+            }
+            continue;
+          }
 
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
+          if (matched) {
+            if (matched.has(a.id) || matched.has(b.id)) matchEdges.push(re);
+            else dimEdges.push(re);
+            continue;
+          }
+
           if (sameCluster) {
-            ctx.lineTo(b.x, b.y);
+            const bucket = intraBuckets.get(a.cluster) ?? [];
+            bucket.push(re);
+            intraBuckets.set(a.cluster, bucket);
           } else {
-            const ctrl = quadControl(a, b);
-            ctx.quadraticCurveTo(ctrl.cx, ctrl.cy, b.x, b.y);
+            crossIdleEdges.push(re);
           }
-
-          if (isFocusEdge && focus) {
-            ctx.strokeStyle = clusterColor(focus.cluster);
-            ctx.globalAlpha = 0.82;
-            ctx.lineWidth = 1.75 / cam.z;
-          } else if (clusterIsolated) {
-            ctx.strokeStyle = bothMatched ? clusterColor(activeCluster!) : palette.edge;
-            ctx.globalAlpha = bothMatched ? 0.24 : 0.02;
-            ctx.lineWidth = (bothMatched ? 1.0 : 0.7) / cam.z;
-          } else if (matched) {
-            ctx.strokeStyle = palette.edge;
-            ctx.globalAlpha = oneMatched ? 0.22 : 0.025;
-            ctx.lineWidth = 0.9 / cam.z;
-          } else if (sameCluster) {
-            ctx.strokeStyle = clusterColor(a.cluster);
-            ctx.globalAlpha = 0.19;
-            ctx.lineWidth = 0.9 / cam.z;
-          } else {
-            ctx.strokeStyle = palette.edge;
-            ctx.globalAlpha = 0.06;
-            ctx.lineWidth = 0.75 / cam.z;
-          }
-          ctx.stroke();
         }
 
-        // 3. Synaptic light pulses
-        if (!reducedMotion) {
-          for (const p of pulses) {
-            p.t = (p.t + p.speed) % 1;
-            const a = nodeById.get(p.a);
-            const b = nodeById.get(p.b);
-            if (!a || !b) continue;
-            if (matched && !matched.has(p.a) && !matched.has(p.b)) continue;
-            if (clusterIsolated && (!matched?.has(p.a) || !matched?.has(p.b))) continue;
-            const isFocusPulse = Boolean(focus && (p.a === focus.id || p.b === focus.id));
-            if (!p.sameCluster && !isFocusPulse && !matched) continue;
+        const strokeBucket = (list: ResolvedEdge[], color: string, alpha: number, lineWidth: number) => {
+          if (list.length === 0) return;
+          ctx.beginPath();
+          for (const re of list) {
+            ctx.moveTo(re.a.x, re.a.y);
+            if (re.sameCluster) {
+              ctx.lineTo(re.b.x, re.b.y);
+            } else {
+              const ctrl = quadControl(re.a, re.b);
+              ctx.quadraticCurveTo(ctrl.cx, ctrl.cy, re.b.x, re.b.y);
+            }
+          }
+          ctx.strokeStyle = color;
+          ctx.globalAlpha = alpha;
+          ctx.lineWidth = lineWidth;
+          ctx.stroke();
+        };
 
+        strokeBucket(dimEdges, palette.edge, clusterIsolated ? 0.02 : 0.025, 0.7 / cam.z);
+        strokeBucket(crossIdleEdges, palette.edge, 0.065, 0.75 / cam.z);
+        strokeBucket(matchEdges, palette.edge, 0.22, 0.9 / cam.z);
+        for (const [cid, list] of intraBuckets.entries()) {
+          strokeBucket(list, clusterColor(cid), clusterIsolated ? 0.24 : 0.19, (clusterIsolated ? 1.0 : 0.9) / cam.z);
+        }
+        if (focus) {
+          strokeBucket(focusEdges, clusterColor(focus.cluster), 0.82, 1.75 / cam.z);
+        }
+
+        // 3. Batched Synaptic Pulses across ALL 11 domains + cross-domain bridges
+        //    Automatically halves on perfTier === 1 and disables cleanly on perfTier === 2.
+        if (perfTier < 2) {
+          const pulseStep = perfTier === 1 ? 2 : 1;
+          const pulseBuckets = new Map<string, { x: number; y: number; r: number }[]>();
+          const focusPulsePoints: { x: number; y: number; r: number }[] = [];
+
+          for (let i = 0; i < pulses.length; i += pulseStep) {
+            const p = pulses[i];
+            p.t = (p.t + p.speed) % 1;
+            const { a, b, sameCluster } = p.edge;
+            if (matched && !matched.has(a.id) && !matched.has(b.id)) continue;
+            if (clusterIsolated && (!matched?.has(a.id) || !matched?.has(b.id))) continue;
+
+            const isFocusPulse = Boolean(focus && (a.id === focus.id || b.id === focus.id));
+            const u = p.reverse ? 1 - p.t : p.t;
             let px: number;
             let py: number;
-            if (p.sameCluster) {
-              px = a.x + (b.x - a.x) * p.t;
-              py = a.y + (b.y - a.y) * p.t;
+            if (sameCluster) {
+              px = a.x + (b.x - a.x) * u;
+              py = a.y + (b.y - a.y) * u;
             } else {
               const ctrl = quadControl(a, b);
-              const inv = 1 - p.t;
-              px = inv * inv * a.x + 2 * inv * p.t * ctrl.cx + p.t * p.t * b.x;
-              py = inv * inv * a.y + 2 * inv * p.t * ctrl.cy + p.t * p.t * b.y;
+              const inv = 1 - u;
+              px = inv * inv * a.x + 2 * inv * u * ctrl.cx + u * u * b.x;
+              py = inv * inv * a.y + 2 * inv * u * ctrl.cy + u * u * b.y;
             }
+
+            if (px < viewLeft || px > viewRight || py < viewTop || py > viewBottom) continue;
+
+            const r = (isFocusPulse ? 3.0 : sameCluster ? 2.0 : 2.2) / cam.z;
+            if (isFocusPulse) {
+              focusPulsePoints.push({ x: px, y: py, r });
+            } else {
+              const cid = p.reverse ? b.cluster : a.cluster;
+              const list = pulseBuckets.get(cid) ?? [];
+              list.push({ x: px, y: py, r });
+              pulseBuckets.set(cid, list);
+            }
+          }
+
+          ctx.globalAlpha = 0.68;
+          for (const [cid, pts] of pulseBuckets.entries()) {
             ctx.beginPath();
-            ctx.arc(px, py, (isFocusPulse ? 3.0 : 1.9) / cam.z, 0, Math.PI * 2);
-            ctx.fillStyle = clusterColor(isFocusPulse && focus ? focus.cluster : a.cluster);
-            ctx.globalAlpha = isFocusPulse ? 0.95 : 0.58;
+            for (const pt of pts) {
+              ctx.moveTo(pt.x + pt.r, pt.y);
+              ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+            }
+            ctx.fillStyle = clusterColor(cid);
+            ctx.fill();
+          }
+
+          if (focus && focusPulsePoints.length > 0) {
+            ctx.beginPath();
+            for (const pt of focusPulsePoints) {
+              ctx.moveTo(pt.x + pt.r, pt.y);
+              ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+            }
+            ctx.fillStyle = clusterColor(focus.cluster);
+            ctx.globalAlpha = 0.95;
             ctx.fill();
           }
         }
@@ -1394,6 +1770,7 @@ const clientPayload = {
         // 4. Nodes + Semantic LoD label selection
         const labelCandidates: { node: SimNode; priority: number; alpha: number; emphasis: boolean; drawR: number }[] = [];
         const drawNodeCircle = (n: SimNode) => {
+          if (n.x < viewLeft || n.x > viewRight || n.y < viewTop || n.y > viewBottom) return;
           const isMatch = matched ? matched.has(n.id) : true;
           const isFocus = Boolean(focus && n.id === focus.id);
           const isNeighbor = Boolean(focusNb && focusNb.has(n.id));
@@ -1427,6 +1804,23 @@ const clientPayload = {
           ctx.arc(n.x, n.y, drawR, 0, Math.PI * 2);
           ctx.fillStyle = col;
           ctx.fill();
+
+          if (perfTier < 2 && hoverDwellNode === n && hoverDwellStart > 0 && n !== locked) {
+            const progress = Math.min(1, (performance.now() - hoverDwellStart) / HOVER_SELECT_MS);
+            ctx.beginPath();
+            ctx.arc(
+              n.x,
+              n.y,
+              drawR + 4.8 * radiusScale,
+              -Math.PI / 2,
+              -Math.PI / 2 + Math.PI * 2 * progress,
+            );
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 1.8 / cam.z;
+            ctx.globalAlpha = 0.85;
+            ctx.stroke();
+            ctx.globalAlpha = alpha;
+          }
 
           // Semantic LoD:
           //   Overview (< 1.3x): flagship hubs only
@@ -1535,25 +1929,79 @@ const clientPayload = {
 
       window.addEventListener('resize', () => {
         resize();
-        if (activeCluster && !query.trim()) focusTerritory(activeCluster);
-        if (reducedMotion) drawFrame();
+        if (locked) {
+          setHudLinksExpanded(!isMobileViewport());
+          flyToNode(locked, isMobileViewport() ? 1.24 : cam.tz);
+        } else if (activeCluster && !query.trim()) {
+          focusTerritory(activeCluster);
+        }
+        requestRedraw();
       });
 
       window.addEventListener(THEME_EVENT, () => {
         refreshPalette();
         if (locked) updateHud(locked);
-        drawFrame();
+        requestRedraw();
       });
 
-      if (reducedMotion) {
+      const stopLoop = () => {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      };
+
+      const startLoop = () => {
+        if (perfTier === 2 || document.hidden || rafId !== null) return;
+        lastFrameTs = performance.now();
+        const tick = (now: number) => {
+          rafId = null;
+          if (document.hidden || perfTier === 2) return;
+
+          const dt = now - lastFrameTs;
+          lastFrameTs = now;
+          if (dt > 0 && dt < 250) {
+            avgFrameMs = avgFrameMs * 0.9 + dt * 0.1;
+            const threshold = perfTier === 0 ? 28 : 34;
+            if (avgFrameMs > threshold) {
+              slowFrames += 1;
+              if (slowFrames >= 45) {
+                perfTier = (perfTier + 1) as 1 | 2;
+                slowFrames = 0;
+                avgFrameMs = 16.6;
+                if (perfTier === 2) {
+                  // Auto-downgraded to eco static mode for smooth responsiveness on strained devices.
+                  drawFrame();
+                  return;
+                }
+              }
+            } else {
+              slowFrames = Math.max(0, slowFrames - 2);
+            }
+          }
+
+          stepMotion(perfTier === 0);
+          drawFrame();
+          rafId = requestAnimationFrame(tick);
+        };
+        rafId = requestAnimationFrame(tick);
+      };
+
+      // Pause animation completely when tab is backgrounded to avoid wasting battery/CPU.
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          stopLoop();
+        } else if (perfTier < 2) {
+          startLoop();
+        } else {
+          requestRedraw();
+        }
+      });
+
+      if (perfTier === 2) {
         drawFrame();
       } else {
-        const tick = () => {
-          stepMotion(true);
-          drawFrame();
-          requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
+        startLoop();
       }
     }
   }
@@ -1877,9 +2325,43 @@ const clientPayload = {
     z-index: 12;
   }
   .inspector-hud {
-    width: 304px;
+    width: 316px;
+    max-height: min(460px, calc(100dvh - 180px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 14px 16px;
     border-radius: var(--radius-lg);
+  }
+  .inspector-hud::-webkit-scrollbar,
+  .drawer-body::-webkit-scrollbar {
+    width: 5px;
+  }
+  .inspector-hud::-webkit-scrollbar-track,
+  .drawer-body::-webkit-scrollbar-track {
+    background: transparent;
+    margin: 10px 0;
+  }
+  .inspector-hud::-webkit-scrollbar-thumb,
+  .drawer-body::-webkit-scrollbar-thumb {
+    background: var(--color-hairline-strong);
+    border-radius: var(--radius-pill);
+  }
+  .inspector-hud::-webkit-scrollbar-thumb:hover,
+  .drawer-body::-webkit-scrollbar-thumb:hover {
+    background: var(--color-muted);
+  }
+  .inspector-hud::-webkit-scrollbar-button,
+  .drawer-body::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    .inspector-hud,
+    .drawer-body {
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-hairline-strong) transparent;
+    }
   }
   .inspector-hud[hidden] {
     display: none;
@@ -1933,44 +2415,181 @@ const clientPayload = {
     color: var(--color-ink);
   }
   .hud-area {
-    margin: 0 0 8px;
+    margin: 0 0 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--color-graph-glass-border);
     font-family: 'JetBrains Mono', monospace;
     font-size: 11px;
     color: var(--color-muted);
   }
-  .hud-desc {
-    margin: 0 0 10px;
-    font-size: 12.5px;
+  .hud-used-section {
+    margin-bottom: 11px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--color-graph-glass-border);
+  }
+  .hud-used-section[hidden] {
+    display: none;
+  }
+  .hud-used-label {
     color: var(--color-body);
-    line-height: 1.45;
+    font-weight: 600;
+  }
+  .hud-provenance {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .hud-provenance :global(.hud-prov-item) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 31px;
+    padding: 4px 8px;
+    border: 1px solid var(--color-control-border);
+    background: var(--color-control-bg);
+    color: var(--color-ink);
+    border-radius: var(--radius-sm);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    text-decoration: none;
+    flex-shrink: 0;
+    touch-action: manipulation;
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  }
+  .hud-provenance :global(.hud-prov-item:hover) {
+    background: var(--color-control-hover);
+    border-color: var(--color-prompt);
+    color: var(--color-prompt);
+    text-decoration: none;
+  }
+  .hud-provenance :global(.hud-prov-tag) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    padding: 1px 5px;
+    border-radius: var(--radius-xs);
+    font-size: 9.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+  .hud-provenance :global(.hud-prov-tag--exp) {
+    background: var(--color-gradient-sky-pale);
+    color: var(--color-text-link-on-tint);
+  }
+  .hud-provenance :global(.hud-prov-tag--repo) {
+    background: var(--color-surface-card);
+    border: 1px solid var(--color-control-border);
+    color: var(--color-text-success);
+  }
+  .hud-provenance :global(.hud-prov-name) {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+  .hud-provenance :global(.hud-prov-arrow) {
+    color: var(--color-muted);
+    font-size: 11px;
+    opacity: 0.65;
+    flex-shrink: 0;
+    transition: opacity 0.12s ease, transform 0.12s ease, color 0.12s ease;
+  }
+  .hud-provenance :global(.hud-prov-item:hover .hud-prov-arrow) {
+    opacity: 1;
+    color: var(--color-prompt);
+    transform: translateX(2px);
+  }
+
+  .hud-links-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    padding: 0;
+    margin-bottom: 6px;
+    border: none;
+    background: transparent;
+    color: var(--color-muted);
+    font-family: 'JetBrains Mono', monospace;
+    text-align: left;
+    pointer-events: none;
+    cursor: default;
+  }
+  .hud-links-toggle .hud-links-label {
+    margin-bottom: 0;
+  }
+  .hud-links-chevron,
+  .hud-links-count {
+    display: none;
   }
   .hud-links-label {
     font-family: 'JetBrains Mono', monospace;
     font-size: 10px;
     color: var(--color-muted);
     margin-bottom: 6px;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
   }
   .hud-links {
     display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0 -6px;
+    padding: 0 2px;
   }
   .hud-links :global(.hud-link) {
-    border: 1px solid var(--color-control-border);
-    background: var(--color-control-bg);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    height: 29px;
+    padding: 0 8px;
+    border: 1px solid transparent;
+    background: transparent;
     color: var(--color-ink);
     border-radius: var(--radius-sm);
-    padding: 3px 8px;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
+    font-size: 11.5px;
+    text-align: left;
     cursor: pointer;
+    flex-shrink: 0;
     touch-action: manipulation;
-    transition: border-color 0.12s ease, color 0.12s ease;
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
   }
   .hud-links :global(.hud-link:hover) {
-    border-color: var(--color-prompt);
+    background: var(--color-control-hover);
+    border-color: var(--color-control-border);
     color: var(--color-prompt);
+  }
+  .hud-links :global(.hud-link-dot) {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-pill);
+    flex-shrink: 0;
+  }
+  .hud-links :global(.hud-link-name) {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .hud-links :global(.hud-link-arrow) {
+    color: var(--color-muted);
+    font-size: 11px;
+    opacity: 0.55;
+    flex-shrink: 0;
+    transition: opacity 0.12s ease, transform 0.12s ease, color 0.12s ease;
+  }
+  .hud-links :global(.hud-link:hover .hud-link-arrow) {
+    opacity: 1;
+    color: var(--color-prompt);
+    transform: translateX(2px);
   }
 
   /* ── Slide-over ls --list drawer ─────────────────────── */
@@ -2062,6 +2681,8 @@ const clientPayload = {
   .clear-btn:focus-visible,
   .hud-close:focus-visible,
   .dr-item:focus-visible,
+  .hud-links-toggle:focus-visible,
+  .hud-provenance :global(.hud-prov-item:focus-visible),
   .hud-links :global(.hud-link:focus-visible) {
     outline: 2px solid var(--color-prompt);
     outline-offset: 2px;
@@ -2079,13 +2700,26 @@ const clientPayload = {
 
   @media (max-width: 780px) {
     .top-left-stack {
-      top: 12px;
-      left: 12px;
-      right: 12px;
+      top: 10px;
+      left: 10px;
+      right: 10px;
       width: auto;
       max-width: none;
+      gap: 6px;
+    }
+    .search-box {
+      height: 40px;
+      padding: 0 12px;
+    }
+    .search-input {
+      font-size: 16px;
     }
     .kbd {
+      display: none;
+    }
+    /* On mobile, hide redundant single-match and cluster verdict pills so the open canvas breathes. */
+    .verdict-pill[data-verdict-kind="single"],
+    .verdict-pill[data-verdict-kind="cluster"] {
       display: none;
     }
     .step-btn {
@@ -2093,22 +2727,83 @@ const clientPayload = {
       height: 28px;
       font-size: 16px;
     }
+    /* Pinch-to-zoom, search clear, and tapping "All" replace desktop utility buttons on mobile. */
     .top-right-tools {
-      top: auto;
-      right: 12px;
-      bottom: 66px;
+      display: none;
     }
     .bottom-center-dock {
-      bottom: 12px;
-      max-width: calc(100% - 24px);
+      bottom: 10px;
+      max-width: calc(100% - 20px);
     }
     .pos-hud {
-      left: 12px;
-      right: 12px;
-      bottom: 108px;
+      left: 10px;
+      right: 10px;
+      bottom: 58px;
       width: auto;
-      max-height: 36dvh;
+      max-height: 46dvh;
       overflow-y: auto;
+    }
+    .inspector-hud {
+      padding: 11px 13px;
+    }
+    .hud-top {
+      margin-bottom: 3px;
+    }
+    .hud-degree {
+      display: none;
+    }
+    .hud-title {
+      font-size: 16px;
+    }
+    .hud-area {
+      margin: 0 0 8px;
+      padding-bottom: 8px;
+      font-size: 10.5px;
+    }
+    .hud-used-section {
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+    }
+    .hud-provenance :global(.hud-prov-item) {
+      min-height: 29px;
+      font-size: 11px;
+    }
+    .hud-links-toggle {
+      pointer-events: auto;
+      cursor: pointer;
+      min-height: 28px;
+      margin-bottom: 0;
+      padding: 2px 4px;
+      margin-left: -4px;
+      border-radius: var(--radius-xs);
+      touch-action: manipulation;
+    }
+    .hud-links-toggle:hover {
+      background: var(--color-control-hover);
+      color: var(--color-ink);
+    }
+    .hud-links-chevron {
+      display: inline-block;
+      font-size: 10px;
+      line-height: 1;
+      color: var(--color-muted);
+      transition: transform 0.16s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .hud-links-count {
+      display: inline;
+      font-size: 10px;
+      color: var(--color-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .hud-links-section[data-links-open="true"] .hud-links-chevron {
+      transform: rotate(90deg);
+      color: var(--color-prompt);
+    }
+    .hud-links-section[data-links-open="false"] .hud-links {
+      display: none;
+    }
+    .hud-links-section[data-links-open="true"] .hud-links {
+      margin-top: 6px;
     }
     .drawer {
       inset: 12px;
@@ -2120,6 +2815,20 @@ const clientPayload = {
   @media (max-height: 580px) {
     :global(body.skills-body) {
       overflow: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hud-links-chevron,
+    .hud-provenance :global(.hud-prov-item),
+    .hud-provenance :global(.hud-prov-arrow),
+    .hud-links :global(.hud-link),
+    .hud-links :global(.hud-link-arrow) {
+      transition: none;
+    }
+    .hud-provenance :global(.hud-prov-item:hover .hud-prov-arrow),
+    .hud-links :global(.hud-link:hover .hud-link-arrow) {
+      transform: none;
     }
   }
 </style>

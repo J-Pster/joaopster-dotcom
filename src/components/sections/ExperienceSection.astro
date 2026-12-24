@@ -21,6 +21,7 @@ const yearsWord = uptimeText(new Date(), lang).devYearsWord;
 /** A month as YYYY-MM. */
 type Month = `${number}-${number}`;
 type Role = {
+  id: string;
   roleKey: UiKey;
   /** Real company names stay as written; generic labels are translated. */
   company: { kind: 'name'; name: string } | { kind: 'key'; key: UiKey };
@@ -32,6 +33,7 @@ type Role = {
 
 const roles: readonly Role[] = [
   {
+    id: 'exp-confidential-startup',
     roleKey: 'exp.role1.role',
     company: { kind: 'key', key: 'exp.company.confidential' },
     meta: ['exp.terms.fullTime', 'exp.mode.remote'],
@@ -40,6 +42,7 @@ const roles: readonly Role[] = [
     tags: ['AWS', 'OpenTofu', 'TypeScript', 'NestJS', 'Angular', 'AI in production'],
   },
   {
+    id: 'exp-admixt',
     roleKey: 'exp.role2.role',
     company: { kind: 'name', name: 'adMixt' },
     meta: ['exp.place.us', 'exp.mode.remote', 'exp.terms.contract'],
@@ -48,6 +51,7 @@ const roles: readonly Role[] = [
     tags: ['Vanilla JS', 'PHP', 'Legacy modernization', 'Front-end architecture'],
   },
   {
+    id: 'exp-howhow',
     roleKey: 'exp.role3.role',
     company: { kind: 'name', name: 'Howhow' },
     meta: ['exp.place.saoPaulo', 'exp.mode.remote', 'exp.terms.contract'],
@@ -56,6 +60,7 @@ const roles: readonly Role[] = [
     tags: ['Architecture', 'AI / NLP', 'Node.js', 'Tech lead'],
   },
   {
+    id: 'exp-own-company',
     roleKey: 'exp.role4.role',
     company: { kind: 'name', name: 'João Pster' },
     meta: ['exp.place.brazil', 'exp.mode.remote', 'exp.terms.ownCompany'],
@@ -64,6 +69,7 @@ const roles: readonly Role[] = [
     tags: ['Consulting', 'Team leadership', 'Teaching', 'Full-stack'],
   },
   {
+    id: 'exp-artweb',
     roleKey: 'exp.role5.role',
     company: { kind: 'name', name: 'Artweb · João Pster' },
     meta: ['exp.place.brazil', 'exp.mode.remote', 'exp.terms.outsourced'],
@@ -72,6 +78,7 @@ const roles: readonly Role[] = [
     tags: ['React', 'React Native', 'Angular', 'Flutter', 'Google Cloud', 'Firebase'],
   },
   {
+    id: 'exp-aftersale',
     roleKey: 'exp.role6.role',
     company: { kind: 'name', name: 'AfterSale' },
     meta: ['exp.place.brazil', 'exp.mode.remote', 'exp.terms.fixedTerm'],
@@ -80,6 +87,7 @@ const roles: readonly Role[] = [
     tags: ['React', 'Legacy integration'],
   },
   {
+    id: 'exp-digital-republic',
     roleKey: 'exp.role7.role',
     company: { kind: 'name', name: 'Digital Republic' },
     meta: ['exp.place.saoPaulo', 'exp.mode.onSite'],
@@ -88,6 +96,7 @@ const roles: readonly Role[] = [
     tags: ['Next.js', 'Angular', 'Atomic Design'],
   },
   {
+    id: 'exp-verzel',
     roleKey: 'exp.role8.role',
     company: { kind: 'name', name: 'Verzel Soluções em Sistemas' },
     meta: ['exp.place.brazil', 'exp.mode.remote', 'exp.terms.contract'],
@@ -96,6 +105,7 @@ const roles: readonly Role[] = [
     tags: ['Angular', 'React', 'Node.js', 'AI chatbot'],
   },
   {
+    id: 'exp-freelance',
     roleKey: 'exp.role9.role',
     company: { kind: 'key', key: 'exp.company.selfEmployed' },
     meta: ['exp.place.brazil', 'exp.mode.remote'],
@@ -142,7 +152,8 @@ function parseDesc(text: string): DescBlock[] {
 
     <div class="exp-timeline">
       {shownRoles.map((r) => (
-        <div class:list={['exp-item', r.period.end === 'present' && 'is-current']}>
+        <div id={r.id} class:list={['exp-item', r.period.end === 'present' && 'is-current']}>
+          <span class="exp-beacon" aria-hidden="true"></span>
           <div class="exp-head">
             <h3 class="exp-role">{t(r.roleKey)}</h3>
             <span class="exp-dates">{periodText(r.period)}</span>
@@ -172,6 +183,80 @@ function parseDesc(text: string): DescBlock[] {
   </div>
 </section>
 
+<script>
+  const HIGHLIGHT_CLASS = 'is-highlighted';
+  const RESTING_CLASS = 'is-anchored';
+  const BEACON_CLASS = 'is-pinging';
+  const HOLD_MS = 2400;
+
+  let settleTimer: number | null = null;
+  let activeItem: HTMLElement | null = null;
+
+  const clearHighlight = () => {
+    if (settleTimer !== null) {
+      window.clearTimeout(settleTimer);
+      settleTimer = null;
+    }
+    if (activeItem) {
+      activeItem.classList.remove(HIGHLIGHT_CLASS, RESTING_CLASS, BEACON_CLASS);
+      activeItem = null;
+    }
+  };
+
+  const highlightTarget = (shouldScroll: boolean) => {
+    const hash = window.location.hash.slice(1);
+    if (!hash || !hash.startsWith('exp-')) {
+      clearHighlight();
+      return;
+    }
+
+    const el = document.getElementById(hash);
+    if (!el || !el.classList.contains('exp-item')) return;
+
+    const runCue = () => {
+      clearHighlight();
+      activeItem = el;
+
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (shouldScroll) {
+        el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+      }
+
+      // Trigger one-shot entrance detent after a single frame so new-tab paint is never skipped,
+      // and start the hold timer only after the entrance frame has actually painted.
+      requestAnimationFrame(() => {
+        if (activeItem !== el) return;
+        el.classList.add(HIGHLIGHT_CLASS);
+        if (!reduced) el.classList.add(BEACON_CLASS);
+
+        settleTimer = window.setTimeout(() => {
+          if (activeItem !== el) return;
+          el.classList.remove(HIGHLIGHT_CLASS, BEACON_CLASS);
+          el.classList.add(RESTING_CLASS);
+          settleTimer = null;
+        }, HOLD_MS);
+      });
+    };
+
+    // If opened in a background tab (e.g. Ctrl/middle-click), wait until the user switches to this tab.
+    if (document.visibilityState === 'visible') {
+      runCue();
+    } else {
+      const onVisible = () => {
+        if (document.visibilityState !== 'visible') return;
+        document.removeEventListener('visibilitychange', onVisible);
+        runCue();
+      };
+      document.addEventListener('visibilitychange', onVisible);
+    }
+  };
+
+  if (window.location.hash.startsWith('#exp-')) {
+    highlightTarget(true);
+  }
+  window.addEventListener('hashchange', () => highlightTarget(true));
+</script>
+
 <style>
   .experience {
     background: var(--color-canvas);
@@ -190,13 +275,19 @@ function parseDesc(text: string): DescBlock[] {
   .exp-sub { font-size: 16px; color: var(--color-body); line-height: 1.65; margin: 0 0 var(--space-xxl); }
 
   .exp-timeline {
+    position: relative;
+    isolation: isolate;
     border-left: 1px solid var(--color-hairline-strong);
     padding-left: var(--space-xl);
     display: flex;
     flex-direction: column;
     gap: var(--space-xl);
   }
-  .exp-item { position: relative; }
+  .exp-item {
+    position: relative;
+    z-index: 0;
+    scroll-margin-top: 96px;
+  }
   .exp-item::before {
     content: '';
     position: absolute;
@@ -207,10 +298,89 @@ function parseDesc(text: string): DescBlock[] {
     background: var(--color-hairline-strong);
     border: 2px solid var(--color-canvas);
     box-shadow: 0 0 0 1px var(--color-hairline-strong);
+    transition: background-color 0.22s ease, box-shadow 0.22s ease;
   }
   .exp-item.is-current::before {
     background: var(--color-terminal-green);
     box-shadow: 0 0 0 1px var(--color-terminal-green), 0 0 0 5px rgba(40, 200, 64, 0.12);
+  }
+
+  /* Zero-CLS spotlight backdrop behind targeted experience item */
+  .exp-item::after {
+    content: '';
+    position: absolute;
+    inset: -14px -16px;
+    z-index: -1;
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--color-prompt) 11%, var(--color-canvas));
+    border: 1px solid color-mix(in srgb, var(--color-prompt) 52%, transparent);
+    pointer-events: none;
+    opacity: 0;
+    transform: scale(0.985);
+    transition:
+      opacity 0.55s cubic-bezier(0.23, 1, 0.32, 1),
+      transform 0.32s cubic-bezier(0.23, 1, 0.32, 1),
+      background-color 0.55s ease,
+      border-color 0.55s ease;
+  }
+
+  /* Fallback when JS is disabled: :target still highlights the experience */
+  @media (scripting: none) {
+    .exp-item:target::after {
+      opacity: 0.65;
+      transform: scale(1);
+    }
+    .exp-item:target::before {
+      background: var(--color-prompt);
+      box-shadow:
+        0 0 0 1px var(--color-prompt),
+        0 0 0 5px color-mix(in srgb, var(--color-prompt) 18%, transparent);
+    }
+  }
+
+  .exp-item.is-highlighted::before,
+  .exp-item.is-anchored::before {
+    background: var(--color-prompt);
+    box-shadow:
+      0 0 0 1px var(--color-prompt),
+      0 0 0 5px color-mix(in srgb, var(--color-prompt) 18%, transparent);
+  }
+  .exp-item.is-highlighted::after {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .exp-item.is-anchored::after {
+    opacity: 0.55;
+    transform: scale(1);
+    background: color-mix(in srgb, var(--color-prompt) 4.5%, var(--color-canvas));
+    border-color: color-mix(in srgb, var(--color-prompt) 22%, transparent);
+  }
+
+  .exp-beacon {
+    position: absolute;
+    left: calc(-1 * var(--space-xl) - 5px);
+    top: 5px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 2px solid var(--color-prompt);
+    pointer-events: none;
+    opacity: 0;
+    transform: scale(1);
+  }
+  .exp-item.is-pinging .exp-beacon {
+    animation: exp-beacon-ring 0.85s cubic-bezier(0.23, 1, 0.32, 1) 1 forwards;
+  }
+
+  @keyframes exp-beacon-ring {
+    0% {
+      opacity: 0.85;
+      transform: scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(3.2);
+    }
   }
 
   .exp-head {
@@ -263,6 +433,21 @@ function parseDesc(text: string): DescBlock[] {
     .exp-heading { font-size: 28px; }
     .exp-head { flex-direction: column; gap: 2px; }
     .exp-timeline { padding-left: var(--space-lg); }
-    .exp-item::before { left: calc(-1 * var(--space-lg) - 5px); }
+    .exp-item::before,
+    .exp-beacon { left: calc(-1 * var(--space-lg) - 5px); }
+    .exp-item::after { inset: -10px -12px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .exp-item::before,
+    .exp-item::after {
+      transition: none;
+    }
+    .exp-item::after {
+      transform: none;
+    }
+    .exp-item.is-pinging .exp-beacon {
+      animation: none;
+    }
   }
 </style>

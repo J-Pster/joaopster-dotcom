@@ -1,0 +1,5884 @@
+{
+  "groups": [
+    {
+      "id": "aws",
+      "shortTitle": {
+        "pt": "AWS & Nuvem",
+        "en": "Cloud & AWS",
+        "es": "AWS y Nube"
+      },
+      "title": {
+        "pt": "Infraestrutura em nuvem (AWS)",
+        "en": "Cloud infrastructure (AWS)",
+        "es": "Infraestructura en la nube (AWS)"
+      },
+      "summary": {
+        "pt": "Arquitetura na AWS que eu projetei e opero em produção, toda definida como código.",
+        "en": "AWS architecture I designed and run in production, all defined as code.",
+        "es": "Arquitectura en AWS que diseñé y opero en producción, toda definida como código."
+      },
+      "areas": [
+        {
+          "label": {
+            "pt": "Computação e containers",
+            "en": "Compute and containers",
+            "es": "Cómputo y contenedores"
+          },
+          "skills": [
+            {
+              "en": "ECS Fargate",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "AWS Lambda",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "Auto Scaling",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "ECR",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "Docker",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company"
+              ],
+              "repos": [
+                "harpia"
+              ]
+            },
+            {
+              "en": "Serverless",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Rede e entrega",
+            "en": "Networking and delivery",
+            "es": "Red y entrega"
+          },
+          "skills": [
+            {
+              "en": "VPC",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "Subnets",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "Security Groups",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "NAT",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "VPC Endpoints",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "API Gateway",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "CloudFront",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "Route 53",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Mensageria e eventos",
+            "en": "Messaging and events",
+            "es": "Mensajería y eventos"
+          },
+          "skills": [
+            {
+              "en": "SQS",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "SNS",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "EventBridge",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "EventBridge Scheduler",
+              "core": 1,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "Step Functions",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Dados e armazenamento",
+            "en": "Data and storage",
+            "es": "Datos y almacenamiento"
+          },
+          "skills": [
+            {
+              "en": "RDS PostgreSQL",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "S3",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "ElastiCache (Redis)",
+              "core": 1,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Identidade, criptografia e segredos",
+            "en": "Identity, encryption and secrets",
+            "es": "Identidad, cifrado y secretos"
+          },
+          "skills": [
+            {
+              "pt": "IAM com menor privilégio",
+              "en": "IAM least privilege",
+              "es": "IAM con mínimo privilegio",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "Cognito",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "KMS",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "Secrets Manager",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "AWS WAF",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Infraestrutura como código e CI/CD",
+            "en": "Infrastructure as code and CI/CD",
+            "es": "Infraestructura como código y CI/CD"
+          },
+          "skills": [
+            {
+              "en": "OpenTofu",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "AWS CDK (TypeScript)",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "CodePipeline",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "CodeBuild",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "GitHub Actions",
+              "core": 2,
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Observabilidade e operação",
+            "en": "Observability and operations",
+            "es": "Observabilidad y operación"
+          },
+          "skills": [
+            {
+              "en": "CloudWatch",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "X-Ray",
+              "core": 1,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "Sentry",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ],
+              "repos": [
+                "usb-dashboard"
+              ]
+            },
+            {
+              "pt": "Controle de custo de nuvem",
+              "en": "Cloud cost control",
+              "es": "Control de costos de nube",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Outras nuvens e plataformas",
+            "en": "Other clouds and platforms",
+            "es": "Otras nubes y plataformas"
+          },
+          "skills": [
+            {
+              "en": "Cloudflare Workers & R2",
+              "core": 3,
+              "repos": [
+                "harpia",
+                "joaopster-dotcom"
+              ]
+            },
+            {
+              "en": "Google Cloud",
+              "core": 2,
+              "experiences": [
+                "confidential-startup",
+                "artweb",
+                "freelance"
+              ]
+            },
+            {
+              "en": "Firebase",
+              "core": 1,
+              "experiences": [
+                "artweb"
+              ]
+            },
+            {
+              "en": "Azure",
+              "core": 1,
+              "experiences": [
+                "freelance"
+              ]
+            },
+            {
+              "en": "DigitalOcean",
+              "core": 1,
+              "experiences": [
+                "freelance"
+              ]
+            },
+            {
+              "en": "Cloudflare",
+              "core": 3,
+              "experiences": [
+                "own-company"
+              ],
+              "repos": [
+                "joaopster-dotcom"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "CI/CD e gestão de releases",
+            "en": "CI/CD & Release Management",
+            "es": "CI/CD y gestión de releases"
+          },
+          "skills": [
+            {
+              "pt": "Changesets e Engenharia de Release em Monorepo",
+              "en": "Changesets & Monorepo Release Engineering",
+              "es": "Changesets e Ingeniería de Releases en Monorepo",
+              "core": 2,
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Dados em nuvem e telemetria",
+            "en": "Cloud Data & Telemetry",
+            "es": "Datos en la nube y telemetría"
+          },
+          "skills": [
+            {
+              "pt": "PlanetScale e Observabilidade com Axiom",
+              "en": "PlanetScale & Axiom Observability",
+              "es": "PlanetScale y Observabilidad con Axiom",
+              "core": 1,
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Governança em nuvem",
+            "en": "Cloud Governance",
+            "es": "Gobernanza en la nube"
+          },
+          "skills": [
+            {
+              "pt": "Arquitetura Multi-Conta AWS & SSO",
+              "en": "AWS Multi-Account Architecture & SSO",
+              "es": "Arquitectura Multi-Cuenta AWS y SSO",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Computação",
+            "en": "Compute",
+            "es": "Cómputo"
+          },
+          "skills": [
+            {
+              "en": "AWS EC2",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Configuração e segredos",
+            "en": "Configuration & Secrets",
+            "es": "Configuración y secretos"
+          },
+          "skills": [
+            {
+              "pt": "AWS Systems Manager (SSM Parameter Store)",
+              "en": "AWS SSM Parameter Store",
+              "es": "AWS SSM Parameter Store",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Auth multi-cloud e IA",
+            "en": "Cross-Cloud Auth & AI",
+            "es": "Auth multi-cloud e IA"
+          },
+          "skills": [
+            {
+              "pt": "Vertex AI e Workload Identity Federation",
+              "en": "Vertex AI & Workload Identity Federation",
+              "es": "Vertex AI y Workload Identity Federation",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Bancos e armazenamento",
+            "en": "Databases & Storage",
+            "es": "Bases de datos y almacenamiento"
+          },
+          "skills": [
+            {
+              "en": "DynamoDB",
+              "core": 1,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Edge e serverless",
+            "en": "Edge & Serverless",
+            "es": "Edge y serverless"
+          },
+          "skills": [
+            {
+              "en": "Cloudflare Durable Objects",
+              "core": 2,
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Governança e auditoria",
+            "en": "Governance & Auditing",
+            "es": "Gobernanza y auditoría"
+          },
+          "skills": [
+            {
+              "en": "AWS CloudTrail",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Infraestrutura como código",
+            "en": "Infrastructure as Code",
+            "es": "Infraestructura como código"
+          },
+          "skills": [
+            {
+              "pt": "Alchemy (IaC em TypeScript)",
+              "en": "Alchemy (TypeScript IaC)",
+              "es": "Alchemy (IaC en TypeScript)",
+              "core": 2,
+              "repos": [
+                "harpia"
+              ]
+            },
+            {
+              "en": "AWS CloudFormation",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Rede e borda",
+            "en": "Networking & Edge",
+            "es": "Red y borde"
+          },
+          "skills": [
+            {
+              "en": "Elastic Load Balancing (ALB / NLB)",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Rede e mesh",
+            "en": "Networking & Mesh",
+            "es": "Red y mesh"
+          },
+          "skills": [
+            {
+              "pt": "Redes Remotas com Tailscale e SSH",
+              "en": "Tailscale & SSH Remote Networking",
+              "es": "Redes Remotas con Tailscale y SSH",
+              "core": 2,
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Rede e segurança",
+            "en": "Networking & Security",
+            "es": "Red y seguridad"
+          },
+          "skills": [
+            {
+              "en": "AWS Certificate Manager (ACM)",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Observabilidade",
+            "en": "Observability",
+            "es": "Observabilidad"
+          },
+          "skills": [
+            {
+              "en": "OpenTelemetry",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Confiabilidade e resiliência",
+            "en": "Reliability & Resilience",
+            "es": "Confiabilidad y resiliencia"
+          },
+          "skills": [
+            {
+              "pt": "Disaster Recovery e Backups Automatizados",
+              "en": "Disaster Recovery & Automated Backups",
+              "es": "Disaster Recovery y Backups Automatizados",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Segurança e detecção de ameaças",
+            "en": "Security & Threat Detection",
+            "es": "Seguridad y detección de amenazas"
+          },
+          "skills": [
+            {
+              "en": "AWS GuardDuty",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Serverless e tempo real",
+            "en": "Serverless & Real-Time",
+            "es": "Serverless y tiempo real"
+          },
+          "skills": [
+            {
+              "en": "AWS AppSync",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Hospedagem web e edge",
+            "en": "Web Hosting & Edge",
+            "es": "Alojamiento web y edge"
+          },
+          "skills": [
+            {
+              "en": "AWS Amplify Hosting",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "shortTitle": {
+        "pt": "Backend & Arq",
+        "en": "Backend & Arch",
+        "es": "Backend y Arq"
+      },
+      "title": {
+        "pt": "Engenharia e arquitetura de software",
+        "en": "Software engineering and architecture",
+        "es": "Ingeniería y arquitectura de software"
+      },
+      "summary": {
+        "pt": "Arquitetura escolhida pelos trade-offs de cada produto, com backend tipado e testes automatizados.",
+        "en": "Architecture chosen by the trade-offs of each product, with typed backends and automated tests.",
+        "es": "Arquitectura elegida por los trade-offs de cada producto, con backends tipados y pruebas automatizadas."
+      },
+      "areas": [
+        {
+          "label": {
+            "pt": "Estilos de arquitetura",
+            "en": "Architecture styles",
+            "es": "Estilos de arquitectura"
+          },
+          "skills": [
+            {
+              "pt": "Monólito modular",
+              "en": "Modular monolith",
+              "es": "Monolito modular",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ],
+              "repos": [
+                "harpia"
+              ]
+            },
+            {
+              "pt": "Microsserviços",
+              "en": "Microservices",
+              "es": "Microservicios",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "pt": "Arquitetura orientada a eventos",
+              "en": "Event-driven architecture",
+              "es": "Arquitectura orientada a eventos",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "Serverless",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Design e padrões",
+            "en": "Design and patterns",
+            "es": "Diseño y patrones"
+          },
+          "skills": [
+            {
+              "en": "Domain-Driven Design",
+              "core": 2,
+              "experiences": [
+                "confidential-startup",
+                "howhow"
+              ]
+            },
+            {
+              "en": "Clean Architecture",
+              "core": 2,
+              "experiences": [
+                "confidential-startup",
+                "howhow"
+              ]
+            },
+            {
+              "pt": "Arquitetura hexagonal (ports and adapters)",
+              "en": "Hexagonal architecture (ports and adapters)",
+              "es": "Arquitectura hexagonal (ports and adapters)",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company"
+              ],
+              "repos": [
+                "harpia"
+              ]
+            },
+            {
+              "en": "SOLID",
+              "core": 1,
+              "experiences": [
+                "confidential-startup",
+                "howhow"
+              ]
+            },
+            {
+              "en": "GRASP",
+              "core": 1,
+              "experiences": [
+                "confidential-startup",
+                "howhow"
+              ]
+            },
+            {
+              "en": "GoF Design Patterns",
+              "core": 1,
+              "experiences": [
+                "confidential-startup",
+                "howhow"
+              ]
+            },
+            {
+              "en": "Enterprise Integration Patterns",
+              "core": 1,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Backend",
+            "en": "Backend",
+            "es": "Backend"
+          },
+          "skills": [
+            {
+              "en": "Node.js",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company",
+                "howhow",
+                "verzel"
+              ],
+              "repos": [
+                "better-vscode-wakatime",
+                "harpia",
+                "joaopster-dotcom",
+                "pster-plugins"
+              ]
+            },
+            {
+              "en": "NestJS",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company"
+              ]
+            },
+            {
+              "en": "Express",
+              "core": 2,
+              "experiences": [
+                "confidential-startup",
+                "own-company",
+                "freelance"
+              ]
+            },
+            {
+              "en": "TypeORM",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company"
+              ]
+            },
+            {
+              "en": "Django",
+              "core": 1,
+              "experiences": [
+                "freelance"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "APIs e comunicação",
+            "en": "APIs and communication",
+            "es": "APIs y comunicación"
+          },
+          "skills": [
+            {
+              "en": "REST",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company"
+              ],
+              "repos": [
+                "joaopster-dotcom"
+              ]
+            },
+            {
+              "en": "WebSocket",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ],
+              "repos": [
+                "harpia"
+              ]
+            },
+            {
+              "pt": "Mensageria assíncrona",
+              "en": "Async messaging",
+              "es": "Mensajería asíncrona",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "pt": "Idempotência",
+              "en": "Idempotency",
+              "es": "Idempotencia",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company"
+              ]
+            },
+            {
+              "en": "Webhooks",
+              "core": 2,
+              "experiences": [
+                "own-company"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Dados",
+            "en": "Data",
+            "es": "Datos"
+          },
+          "skills": [
+            {
+              "en": "PostgreSQL",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company",
+                "admixt"
+              ],
+              "repos": [
+                "harpia"
+              ]
+            },
+            {
+              "en": "Redis",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "SQL",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company"
+              ],
+              "repos": [
+                "harpia",
+                "joaopster-dotcom"
+              ]
+            },
+            {
+              "pt": "Modelagem de dados relacional",
+              "en": "Relational data modeling",
+              "es": "Modelado de datos relacional",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company"
+              ]
+            },
+            {
+              "pt": "Migrations seguras",
+              "en": "Safe migrations",
+              "es": "Migraciones seguras",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Testes e qualidade",
+            "en": "Testing and quality",
+            "es": "Pruebas y calidad"
+          },
+          "skills": [
+            {
+              "en": "Jest",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company"
+              ]
+            },
+            {
+              "en": "Playwright",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "pt": "Testes unitários, de integração e end-to-end",
+              "en": "Unit, integration and end-to-end tests",
+              "es": "Pruebas unitarias, de integración y end-to-end",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company"
+              ],
+              "repos": [
+                "better-vscode-wakatime",
+                "harpia",
+                "pster-plugins"
+              ]
+            },
+            {
+              "en": "Code review",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "pt": "Segurança de tipos",
+              "en": "Type safety",
+              "es": "Seguridad de tipos",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company"
+              ],
+              "repos": [
+                "joaopster-dotcom"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Design de APIs",
+            "en": "API Design",
+            "es": "Diseño de APIs"
+          },
+          "skills": [
+            {
+              "en": "OpenAPI / Swagger",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ],
+              "repos": [
+                "harpia"
+              ]
+            },
+            {
+              "pt": "GraphQL e Subscriptions",
+              "en": "GraphQL & Subscriptions",
+              "es": "GraphQL y Subscriptions",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ],
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Enforcement de arquitetura",
+            "en": "Architecture Enforcement",
+            "es": "Enforcement de arquitectura"
+          },
+          "skills": [
+            {
+              "pt": "Enforcement de fronteiras arquiteturais (dependency-cruiser)",
+              "en": "Architectural boundary enforcement (dependency-cruiser)",
+              "es": "Enforcement de fronteras arquitectónicas (dependency-cruiser)",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Padrões de arquitetura",
+            "en": "Architecture Patterns",
+            "es": "Patrones de arquitectura"
+          },
+          "skills": [
+            {
+              "pt": "Arquitetura Local-First",
+              "en": "Local-First Architecture",
+              "es": "Arquitectura Local-First",
+              "core": 2,
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Frameworks de backend",
+            "en": "Backend Frameworks",
+            "es": "Frameworks de backend"
+          },
+          "skills": [
+            {
+              "en": "Effect-TS",
+              "core": 3,
+              "repos": [
+                "harpia"
+              ]
+            },
+            {
+              "en": "Axum",
+              "core": 2,
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Runtimes de backend",
+            "en": "Backend Runtimes",
+            "es": "Runtimes de backend"
+          },
+          "skills": [
+            {
+              "pt": "Tokio (Rust Assíncrono)",
+              "en": "Tokio (Async Rust)",
+              "es": "Tokio (Rust Asíncrono)",
+              "core": 3,
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Ferramentas de build",
+            "en": "Build Tooling",
+            "es": "Herramientas de build"
+          },
+          "skills": [
+            {
+              "en": "esbuild",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "pt": "Compilação com SWC",
+              "en": "SWC compiler tooling",
+              "es": "Compilación con SWC",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Ferramentas de CLI",
+            "en": "CLI Tooling",
+            "es": "Herramientas de CLI"
+          },
+          "skills": [
+            {
+              "pt": "Engenharia de CLI em Rust (clap)",
+              "en": "Rust CLI Engineering (clap)",
+              "es": "Ingeniería de CLI en Rust (clap)",
+              "core": 1,
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Validação de dados",
+            "en": "Data Validation",
+            "es": "Validación de datos"
+          },
+          "skills": [
+            {
+              "pt": "Zod (Validação de Schemas em Runtime)",
+              "en": "Zod",
+              "es": "Zod",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company"
+              ]
+            },
+            {
+              "pt": "Validação com JSON Schema (Ajv)",
+              "en": "JSON Schema validation (Ajv)",
+              "es": "Validación con JSON Schema (Ajv)",
+              "core": 1,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Bancos de dados",
+            "en": "Databases",
+            "es": "Bases de datos"
+          },
+          "skills": [
+            {
+              "en": "SQLite",
+              "core": 2,
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Bancos de dados e ORMs",
+            "en": "Databases & ORMs",
+            "es": "Bases de datos y ORMs"
+          },
+          "skills": [
+            {
+              "en": "Drizzle ORM",
+              "core": 2,
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Ferramentas de dev",
+            "en": "Developer Tooling",
+            "es": "Herramientas de desarrollo"
+          },
+          "skills": [
+            {
+              "pt": "Git Hooks e Automação com Husky",
+              "en": "Git Hooks & Husky Automation",
+              "es": "Git Hooks y Automatización con Husky",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Interop e runtimes",
+            "en": "Interop & Runtimes",
+            "es": "Interop y runtimes"
+          },
+          "skills": [
+            {
+              "pt": "Addons Nativos e WebAssembly (N-API / C++ / WASM)",
+              "en": "Native Addons & WebAssembly (N-API / C++ / WASM)",
+              "es": "Addons Nativos y WebAssembly (N-API / C++ / WASM)",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ],
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Protocolos e integração legada",
+            "en": "Protocols & Legacy Integration",
+            "es": "Protocolos e integración legacy"
+          },
+          "skills": [
+            {
+              "en": "SOAP / XML",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Mídia em tempo real e NAT",
+            "en": "Real-time Media & NAT Traversal",
+            "es": "Medios en tiempo real y NAT"
+          },
+          "skills": [
+            {
+              "en": "coturn (STUN / TURN)",
+              "core": 1,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Telefonia em tempo real e VoIP",
+            "en": "Real-time Telephony & VoIP",
+            "es": "Telefonía en tiempo real y VoIP"
+          },
+          "skills": [
+            {
+              "pt": "SIP e Asterisk (ARI)",
+              "en": "SIP & Asterisk (ARI)",
+              "es": "SIP y Asterisk (ARI)",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Proxy reverso e borda",
+            "en": "Reverse Proxy & Edge",
+            "es": "Proxy inverso y borde"
+          },
+          "skills": [
+            {
+              "en": "Nginx",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Busca e indexação",
+            "en": "Search & Indexing",
+            "es": "Búsqueda e indexación"
+          },
+          "skills": [
+            {
+              "pt": "Busca de Código de Alta Performance (crates ripgrep)",
+              "en": "High-Performance Code Search (ripgrep crates)",
+              "es": "Búsqueda de Código de Alto Rendimiento (crates ripgrep)",
+              "core": 1,
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Análise estática e qualidade",
+            "en": "Static Analysis & Quality",
+            "es": "Análisis estático y calidad"
+          },
+          "skills": [
+            {
+              "en": "ESLint",
+              "core": 3,
+              "experiences": [
+                "own-company"
+              ]
+            },
+            {
+              "pt": "Oxlint e linting com análise de tipos",
+              "en": "Oxlint",
+              "es": "Oxlint",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ],
+              "repos": [
+                "harpia"
+              ]
+            },
+            {
+              "pt": "Baselines de Lint com Catraca (Ratchet)",
+              "en": "Ratchet Lint Baselines",
+              "es": "Baselines de Lint con Trinquete (Ratchet)",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Sistemas e controle de processos",
+            "en": "Systems & Process Control",
+            "es": "Sistemas y control de procesos"
+          },
+          "skills": [
+            {
+              "pt": "Gerenciamento de Processos PTY e Terminal (portable-pty)",
+              "en": "PTY & Terminal Process Management (portable-pty)",
+              "es": "Gestión de Procesos PTY y Terminal (portable-pty)",
+              "core": 2,
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Testes e QA",
+            "en": "Testing & QA",
+            "es": "Pruebas y QA"
+          },
+          "skills": [
+            {
+              "pt": "Testes de contrato comportamental",
+              "en": "Contract testing",
+              "es": "Pruebas de contrato conductual",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "pt": "Testes baseados em propriedades (fast-check)",
+              "en": "Property-based testing (fast-check)",
+              "es": "Pruebas basadas en propiedades (fast-check)",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "Vitest",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ],
+              "repos": [
+                "harpia"
+              ]
+            },
+            {
+              "pt": "Testes de Conformidade e Oráculo Comportamental",
+              "en": "Conformance & Behavioral Oracle Testing",
+              "es": "Pruebas de Conformidad y Oráculo Conductual",
+              "core": 2,
+              "repos": [
+                "harpia"
+              ]
+            },
+            {
+              "pt": "Supertest (Testes de Integração HTTP)",
+              "en": "Supertest (HTTP Integration Testing)",
+              "es": "Supertest (Pruebas de Integración HTTP)",
+              "core": 2,
+              "experiences": [
+                "own-company"
+              ]
+            },
+            {
+              "en": "Cypress",
+              "core": 1,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "languages",
+      "shortTitle": {
+        "pt": "Linguagens",
+        "en": "Languages",
+        "es": "Lenguajes"
+      },
+      "title": {
+        "pt": "Linguagens de programação",
+        "en": "Programming languages",
+        "es": "Lenguajes de programación"
+      },
+      "summary": {
+        "pt": "TypeScript é a principal, de ponta a ponta. Rust, Python e as outras entram quando o projeto pede.",
+        "en": "TypeScript is the main one, end to end. Rust, Python and the others come in when a project needs them.",
+        "es": "TypeScript es el principal, de punta a punta. Rust, Python y los otros entran cuando el proyecto lo pide."
+      },
+      "areas": [
+        {
+          "label": {
+            "pt": "Principais",
+            "en": "Main",
+            "es": "Principales"
+          },
+          "skills": [
+            {
+              "en": "TypeScript",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company",
+                "howhow",
+                "artweb"
+              ],
+              "repos": [
+                "better-vscode-wakatime",
+                "harpia",
+                "joaopster-dotcom",
+                "pster-plugins"
+              ]
+            },
+            {
+              "en": "JavaScript",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company",
+                "admixt",
+                "freelance"
+              ],
+              "repos": [
+                "better-vscode-wakatime",
+                "harpia",
+                "joaopster-dotcom",
+                "pster-plugins"
+              ]
+            },
+            {
+              "en": "Rust",
+              "core": 3,
+              "repos": [
+                "harpia",
+                "pex",
+                "spt-linux-kit"
+              ]
+            },
+            {
+              "en": "SQL",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company"
+              ],
+              "repos": [
+                "harpia",
+                "joaopster-dotcom"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Também uso",
+            "en": "Also used",
+            "es": "También uso"
+          },
+          "skills": [
+            {
+              "en": "Python",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "freelance"
+              ],
+              "repos": [
+                "pster-plugins",
+                "pster-setup",
+                "usb-dashboard",
+                "whonix-shield"
+              ]
+            },
+            {
+              "en": "Bash / Shell",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company"
+              ],
+              "repos": [
+                "better-vscode-wakatime",
+                "harpia",
+                "joaopster-dotcom",
+                "linux-effect-webcam"
+              ]
+            },
+            {
+              "en": "C# (.NET)",
+              "core": 1,
+              "experiences": [
+                "freelance"
+              ]
+            },
+            {
+              "en": "PHP",
+              "core": 1,
+              "experiences": [
+                "admixt"
+              ]
+            },
+            {
+              "en": "Kotlin",
+              "core": 1,
+              "experiences": [
+                "artweb"
+              ]
+            },
+            {
+              "en": "HTML",
+              "core": 1,
+              "experiences": [
+                "freelance",
+                "digital-republic"
+              ]
+            },
+            {
+              "en": "CSS",
+              "core": 2,
+              "experiences": [
+                "confidential-startup",
+                "own-company",
+                "freelance",
+                "digital-republic"
+              ],
+              "repos": [
+                "harpia",
+                "joaopster-dotcom",
+                "usb-dashboard"
+              ]
+            },
+            {
+              "en": "SCSS",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Linguagens mobile",
+            "en": "Mobile Languages",
+            "es": "Lenguajes mobile"
+          },
+          "skills": [
+            {
+              "en": "Swift",
+              "core": 1,
+              "experiences": [
+                "confidential-startup"
+              ],
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Scripting e provisionamento",
+            "en": "Scripting & Provisioning",
+            "es": "Scripting y aprovisionamiento"
+          },
+          "skills": [
+            {
+              "en": "PowerShell",
+              "core": 1,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frontend",
+      "shortTitle": {
+        "pt": "Frontend & UI",
+        "en": "Frontend & UI",
+        "es": "Frontend y UI"
+      },
+      "title": {
+        "pt": "Frontend, mobile e desktop",
+        "en": "Frontend, mobile and desktop",
+        "es": "Frontend, mobile y desktop"
+      },
+      "summary": {
+        "pt": "Apps web, iOS, Android, TV e desktop, incluindo design systems e modernização de frontends legados.",
+        "en": "Web, iOS, Android, TV and desktop apps, including design systems and modernization of legacy frontends.",
+        "es": "Apps web, iOS, Android, TV y desktop, incluidos design systems y modernización de frontends legacy."
+      },
+      "areas": [
+        {
+          "label": {
+            "pt": "Web",
+            "en": "Web",
+            "es": "Web"
+          },
+          "skills": [
+            {
+              "en": "Angular",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company",
+                "artweb",
+                "digital-republic"
+              ]
+            },
+            {
+              "en": "React",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company",
+                "artweb",
+                "aftersale"
+              ],
+              "repos": [
+                "harpia"
+              ]
+            },
+            {
+              "en": "Next.js",
+              "core": 2,
+              "experiences": [
+                "own-company",
+                "digital-republic",
+                "freelance"
+              ]
+            },
+            {
+              "en": "Vue",
+              "core": 1,
+              "experiences": [
+                "freelance"
+              ]
+            },
+            {
+              "en": "Astro",
+              "core": 3,
+              "repos": [
+                "harpia",
+                "joaopster-dotcom"
+              ]
+            },
+            {
+              "en": "Three.js / WebGL",
+              "core": 1,
+              "repos": [
+                "harpia",
+                "pster-live-avatar"
+              ]
+            },
+            {
+              "en": "Vanilla JavaScript",
+              "core": 1,
+              "experiences": [
+                "admixt"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Mobile",
+            "en": "Mobile",
+            "es": "Mobile"
+          },
+          "skills": [
+            {
+              "en": "React Native",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company",
+                "artweb",
+                "freelance"
+              ],
+              "repos": [
+                "harpia"
+              ]
+            },
+            {
+              "en": "Expo",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company",
+                "artweb"
+              ],
+              "repos": [
+                "harpia"
+              ]
+            },
+            {
+              "pt": "Atualizações over-the-air",
+              "en": "Over-the-air updates",
+              "es": "Actualizaciones over-the-air",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "iOS",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company"
+              ]
+            },
+            {
+              "en": "Android",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company"
+              ],
+              "repos": [
+                "harpia",
+                "pex"
+              ]
+            },
+            {
+              "en": "Flutter",
+              "core": 1,
+              "experiences": [
+                "artweb"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Desktop",
+            "en": "Desktop",
+            "es": "Desktop"
+          },
+          "skills": [
+            {
+              "en": "Tauri 2",
+              "core": 3,
+              "repos": [
+                "harpia",
+                "spt-linux-kit"
+              ]
+            },
+            {
+              "en": "Electron",
+              "core": 3,
+              "repos": [
+                "harpia",
+                "pster-cliping"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Interface e design",
+            "en": "Interface and design",
+            "es": "Interfaz y diseño"
+          },
+          "skills": [
+            {
+              "en": "Design systems",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company",
+                "digital-republic"
+              ],
+              "repos": [
+                "joaopster-dotcom",
+                "pster-plugins",
+                "usb-dashboard"
+              ]
+            },
+            {
+              "en": "Atomic Design",
+              "core": 1,
+              "experiences": [
+                "digital-republic"
+              ]
+            },
+            {
+              "en": "Figma",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "digital-republic",
+                "freelance"
+              ]
+            },
+            {
+              "pt": "Modernização de frontends legados",
+              "en": "Legacy frontend modernization",
+              "es": "Modernización de frontends legacy",
+              "core": 2,
+              "experiences": [
+                "admixt",
+                "aftersale"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Performance e SEO",
+            "en": "Performance and SEO",
+            "es": "Rendimiento y SEO"
+          },
+          "skills": [
+            {
+              "pt": "SEO técnico",
+              "en": "Technical SEO",
+              "es": "SEO técnico",
+              "core": 2,
+              "experiences": [
+                "digital-republic"
+              ],
+              "repos": [
+                "joaopster-dotcom"
+              ]
+            },
+            {
+              "en": "Core Web Vitals",
+              "core": 2,
+              "experiences": [
+                "confidential-startup",
+                "digital-republic"
+              ],
+              "repos": [
+                "pster-plugins"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Build e empacotamento",
+            "en": "Build & Bundling",
+            "es": "Build y empaquetado"
+          },
+          "skills": [
+            {
+              "en": "Webpack",
+              "core": 2,
+              "repos": [
+                "better-vscode-wakatime"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Ferramentas de build",
+            "en": "Build Tooling",
+            "es": "Herramientas de build"
+          },
+          "skills": [
+            {
+              "en": "Vite",
+              "core": 3,
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Sistemas de componentes",
+            "en": "Component Systems",
+            "es": "Sistemas de componentes"
+          },
+          "skills": [
+            {
+              "pt": "shadcn/ui e Radix / Base UI",
+              "en": "shadcn/ui & Radix / Base UI",
+              "es": "shadcn/ui y Radix / Base UI",
+              "core": 2,
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Conteúdo e publicação",
+            "en": "Content & Publishing",
+            "es": "Contenido y publicación"
+          },
+          "skills": [
+            {
+              "en": "MDX",
+              "core": 2,
+              "repos": [
+                "joaopster-dotcom"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Visualização de dados",
+            "en": "Data Visualization",
+            "es": "Visualización de datos"
+          },
+          "skills": [
+            {
+              "pt": "Visualização de grafos (Cytoscape.js)",
+              "en": "Graph visualization (Cytoscape.js)",
+              "es": "Visualización de grafos (Cytoscape.js)",
+              "core": 1,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Distribuição desktop",
+            "en": "Desktop Distribution",
+            "es": "Distribución desktop"
+          },
+          "skills": [
+            {
+              "pt": "Empacotamento Desktop e Code Signing",
+              "en": "Desktop Packaging & Code Signing",
+              "es": "Empaquetado Desktop y Code Signing",
+              "core": 2,
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "UI para ferramentas dev",
+            "en": "Developer Tooling UI",
+            "es": "UI para herramientas dev"
+          },
+          "skills": [
+            {
+              "pt": "Diff de Código e Syntax Highlighting (Shiki / Pierre)",
+              "en": "Code Diffing & Syntax Highlighting (Shiki / Pierre)",
+              "es": "Diff de Código y Syntax Highlighting (Shiki / Pierre)",
+              "core": 2,
+              "repos": [
+                "harpia"
+              ]
+            },
+            {
+              "en": "Monaco Editor",
+              "core": 2,
+              "repos": [
+                "harpia"
+              ]
+            },
+            {
+              "pt": "Emulação de Terminal com xterm.js",
+              "en": "xterm.js Terminal Emulation",
+              "es": "Emulación de Terminal con xterm.js",
+              "core": 2,
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Renderização de documentos",
+            "en": "Document Rendering",
+            "es": "Renderizado de documentos"
+          },
+          "skills": [
+            {
+              "pt": "Renderização de Markdown, LaTeX (KaTeX) e PDF",
+              "en": "Markdown, LaTeX (KaTeX) & PDF Rendering",
+              "es": "Renderizado de Markdown, LaTeX (KaTeX) y PDF",
+              "core": 1,
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "IDE e ferramentas dev",
+            "en": "IDE & Developer Tooling",
+            "es": "IDE y herramientas dev"
+          },
+          "skills": [
+            {
+              "pt": "Desenvolvimento de Extensões VS Code",
+              "en": "VS Code Extension Development",
+              "es": "Desarrollo de Extensiones VS Code",
+              "core": 2,
+              "repos": [
+                "better-vscode-wakatime"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Interfaces interativas",
+            "en": "Interactive UI",
+            "es": "Interfaces interactivas"
+          },
+          "skills": [
+            {
+              "pt": "Interfaces Drag-and-Drop (dnd-kit)",
+              "en": "Drag-and-Drop UI (dnd-kit)",
+              "es": "Interfaces Drag-and-Drop (dnd-kit)",
+              "core": 1,
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Localização e i18n",
+            "en": "Localization",
+            "es": "Localización e i18n"
+          },
+          "skills": [
+            {
+              "pt": "Internacionalização (i18n)",
+              "en": "Internationalization (i18n)",
+              "es": "Internacionalización (i18n)",
+              "core": 2,
+              "repos": [
+                "harpia",
+                "joaopster-dotcom"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Mídia e renderização",
+            "en": "Media & Rendering",
+            "es": "Medios y renderizado"
+          },
+          "skills": [
+            {
+              "pt": "Satori e Sharp (Geração Programática de Imagens)",
+              "en": "Satori & Sharp",
+              "es": "Satori y Sharp",
+              "core": 2,
+              "experiences": [
+                "confidential-startup",
+                "own-company"
+              ],
+              "repos": [
+                "joaopster-dotcom"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Roteamento mobile e web",
+            "en": "Mobile & Web Routing",
+            "es": "Enrutamiento mobile y web"
+          },
+          "skills": [
+            {
+              "pt": "Deep Linking (Universal Links e App Links)",
+              "en": "Deep Linking (Universal Links & App Links)",
+              "es": "Deep Linking (Universal Links y App Links)",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Arquitetura mobile",
+            "en": "Mobile Architecture",
+            "es": "Arquitectura mobile"
+          },
+          "skills": [
+            {
+              "pt": "Tarefas em segundo plano e detecção de rede mobile",
+              "en": "Mobile background tasks & network awareness",
+              "es": "Tareas en segundo plano y detección de red mobile",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Entrega mobile",
+            "en": "Mobile Delivery",
+            "es": "Entrega mobile"
+          },
+          "skills": [
+            {
+              "pt": "Expo EAS (Build e Submit)",
+              "en": "Expo EAS (Build & Submit)",
+              "es": "Expo EAS (Build y Submit)",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Navegação mobile",
+            "en": "Mobile Navigation",
+            "es": "Navegación mobile"
+          },
+          "skills": [
+            {
+              "en": "React Navigation",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Plataformas mobile",
+            "en": "Mobile Platforms",
+            "es": "Plataformas mobile"
+          },
+          "skills": [
+            {
+              "pt": "Extensões iOS WidgetKit",
+              "en": "iOS WidgetKit Extensions",
+              "es": "Extensiones iOS WidgetKit",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "UI mobile e animações",
+            "en": "Mobile UI & Motion",
+            "es": "UI mobile y animaciones"
+          },
+          "skills": [
+            {
+              "pt": "React Native Reanimated e Gestos",
+              "en": "React Native Reanimated & Gestures",
+              "es": "React Native Reanimated y Gestos",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Analytics de produto",
+            "en": "Product Analytics",
+            "es": "Analytics de producto"
+          },
+          "skills": [
+            {
+              "pt": "Analytics com PostHog",
+              "en": "PostHog analytics",
+              "es": "Analytics con PostHog",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Qualidade e acessibilidade",
+            "en": "Quality & Accessibility",
+            "es": "Calidad y accesibilidad"
+          },
+          "skills": [
+            {
+              "pt": "Auditoria de Acessibilidade (a11y)",
+              "en": "Accessibility (a11y) Auditing",
+              "es": "Auditoría de Accesibilidad (a11y)",
+              "core": 1,
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Programação reativa",
+            "en": "Reactive Programming",
+            "es": "Programación reactiva"
+          },
+          "skills": [
+            {
+              "en": "RxJS",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Mídia em tempo real",
+            "en": "Real-Time Media",
+            "es": "Medios en tiempo real"
+          },
+          "skills": [
+            {
+              "en": "WebRTC",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Editores rich text",
+            "en": "Rich Text & Editors",
+            "es": "Editores rich text"
+          },
+          "skills": [
+            {
+              "pt": "Editores rich-text (TipTap / ProseMirror / Milkdown)",
+              "en": "Rich-text editors (TipTap / ProseMirror / Milkdown)",
+              "es": "Editores rich-text (TipTap / ProseMirror / Milkdown)",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ],
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Roteamento e performance",
+            "en": "Routing & Performance",
+            "es": "Enrutamiento y rendimiento"
+          },
+          "skills": [
+            {
+              "pt": "TanStack Router e Virtual",
+              "en": "TanStack Router & Virtual",
+              "es": "TanStack Router y Virtual",
+              "core": 2,
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Busca",
+            "en": "Search",
+            "es": "Búsqueda"
+          },
+          "skills": [
+            {
+              "pt": "Pagefind (Busca Full-Text Estática)",
+              "en": "Pagefind (Static Full-Text Search)",
+              "es": "Pagefind (Búsqueda Full-Text Estática)",
+              "core": 2,
+              "repos": [
+                "joaopster-dotcom"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Estado e formulários",
+            "en": "State & Forms",
+            "es": "Estado y formularios"
+          },
+          "skills": [
+            {
+              "en": "React Hook Form",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Gerenciamento de estado",
+            "en": "State Management",
+            "es": "Gestión de estado"
+          },
+          "skills": [
+            {
+              "en": "Zustand",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "UI e animações",
+            "en": "UI & Motion",
+            "es": "UI y animaciones"
+          },
+          "skills": [
+            {
+              "pt": "Motion (Animações Web)",
+              "en": "Motion (Web Animations)",
+              "es": "Motion (Animaciones Web)",
+              "core": 2,
+              "repos": [
+                "joaopster-dotcom"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Performance web e mobile",
+            "en": "Web & Mobile Performance",
+            "es": "Rendimiento web y mobile"
+          },
+          "skills": [
+            {
+              "pt": "Orçamentos de performance e bundle no frontend",
+              "en": "Frontend performance budgets & bundle gating",
+              "es": "Presupuestos de rendimiento y bundle en frontend",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Plataforma web",
+            "en": "Web Platform",
+            "es": "Plataforma web"
+          },
+          "skills": [
+            {
+              "en": "Progressive Web Apps (PWA)",
+              "core": 2,
+              "experiences": [
+                "own-company"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Estilização web",
+            "en": "Web Styling",
+            "es": "Estilos web"
+          },
+          "skills": [
+            {
+              "en": "Tailwind CSS",
+              "core": 3,
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Estilização e lint",
+            "en": "Web Styling & Linting",
+            "es": "Estilos y lint"
+          },
+          "skills": [
+            {
+              "pt": "Stylelint e PostCSS",
+              "en": "Stylelint & PostCSS",
+              "es": "Stylelint y PostCSS",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ai",
+      "shortTitle": {
+        "pt": "IA Produção",
+        "en": "AI in Prod",
+        "es": "IA en Prod"
+      },
+      "title": {
+        "pt": "IA em produção",
+        "en": "AI in production",
+        "es": "IA en producción"
+      },
+      "summary": {
+        "pt": "Funcionalidades de IA rodando com usuários reais: voz, documentos, busca e classificação.",
+        "en": "AI features running with real users: voice, documents, search and classification.",
+        "es": "Funcionalidades de IA funcionando con usuarios reales: voz, documentos, búsqueda y clasificación."
+      },
+      "areas": [
+        {
+          "label": {
+            "pt": "Voz e áudio",
+            "en": "Voice and audio",
+            "es": "Voz y audio"
+          },
+          "skills": [
+            {
+              "pt": "Agentes de voz em tempo real",
+              "en": "Real-time voice agents",
+              "es": "Agentes de voz en tiempo real",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "Gemini Live API",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "Twilio Voice",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "ElevenLabs",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "Whisper & Parakeet",
+              "core": 2,
+              "repos": [
+                "pex"
+              ]
+            },
+            {
+              "pt": "Transcrição de áudio",
+              "en": "Audio transcription",
+              "es": "Transcripción de audio",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "pt": "Atas de reunião automáticas",
+              "en": "Automatic meeting minutes",
+              "es": "Actas de reunión automáticas",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Documentos, imagem e vídeo",
+            "en": "Documents, image and video",
+            "es": "Documentos, imagen y video"
+          },
+          "skills": [
+            {
+              "en": "Gemini multimodal",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "Google Cloud Vision OCR",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "pt": "Processamento de documentos",
+              "en": "Document processing",
+              "es": "Procesamiento de documentos",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ],
+              "repos": [
+                "harpia"
+              ]
+            },
+            {
+              "en": "FFmpeg",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ],
+              "repos": [
+                "screencast-to-mp4",
+                "pster-cliping"
+              ]
+            },
+            {
+              "pt": "Detecção de rosto e de quem fala",
+              "en": "Face and active speaker detection",
+              "es": "Detección de rostro y de quien habla",
+              "core": 1,
+              "repos": [
+                "pster-cliping",
+                "pster-live-avatar"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Modelos e APIs",
+            "en": "Models and APIs",
+            "es": "Modelos y APIs"
+          },
+          "skills": [
+            {
+              "en": "Anthropic Claude API",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company"
+              ],
+              "repos": [
+                "harpia",
+                "joaopster-dotcom"
+              ]
+            },
+            {
+              "en": "Google Gemini",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company"
+              ]
+            },
+            {
+              "en": "LangChain",
+              "core": 1,
+              "experiences": [
+                "howhow"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Busca e recuperação",
+            "en": "Search and retrieval",
+            "es": "Búsqueda y recuperación"
+          },
+          "skills": [
+            {
+              "en": "RAG",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "howhow"
+              ]
+            },
+            {
+              "en": "Embeddings",
+              "core": 2,
+              "experiences": [
+                "confidential-startup",
+                "howhow"
+              ]
+            },
+            {
+              "pt": "Busca semântica",
+              "en": "Semantic search",
+              "es": "Búsqueda semántica",
+              "core": 1,
+              "experiences": [
+                "confidential-startup",
+                "howhow"
+              ]
+            },
+            {
+              "en": "Grounding",
+              "core": 1,
+              "experiences": [
+                "confidential-startup",
+                "howhow"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "LLMs no fluxo do produto",
+            "en": "LLMs in the product flow",
+            "es": "LLMs en el flujo del producto"
+          },
+          "skills": [
+            {
+              "pt": "Classificação e roteamento com LLM",
+              "en": "LLM classification and routing",
+              "es": "Clasificación y enrutamiento con LLM",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "pt": "Matching de entidades",
+              "en": "Entity matching",
+              "es": "Matching de entidades",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "Prompt engineering",
+              "core": 1,
+              "experiences": [
+                "confidential-startup",
+                "howhow",
+                "verzel"
+              ]
+            },
+            {
+              "pt": "Pipelines de várias etapas",
+              "en": "Multi-step pipelines",
+              "es": "Pipelines de varias etapas",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "Tool use",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "pt": "Saída estruturada em JSON tipado",
+              "en": "Structured output as typed JSON",
+              "es": "Salida estructurada en JSON tipado",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company"
+              ]
+            },
+            {
+              "pt": "Confiança por campo",
+              "en": "Per-field confidence",
+              "es": "Confianza por campo",
+              "core": 1,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Confiabilidade e custo",
+            "en": "Reliability and cost",
+            "es": "Confiabilidad y costo"
+          },
+          "skills": [
+            {
+              "en": "Guardrails",
+              "core": 3,
+              "repos": [
+                "harpia"
+              ]
+            },
+            {
+              "pt": "Determinismo",
+              "en": "Determinism",
+              "es": "Determinismo",
+              "core": 1,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "pt": "Controle de custo de modelos",
+              "en": "Model cost control",
+              "es": "Control de costo de modelos",
+              "core": 1,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "IA de áudio e voz",
+            "en": "Audio & Voice AI",
+            "es": "IA de audio y voz"
+          },
+          "skills": [
+            {
+              "pt": "Processamento de Áudio Local e Modelos de Voz",
+              "en": "Local Audio Processing & Speech Models",
+              "es": "Procesamiento de Audio Local y Modelos de Voz",
+              "core": 1,
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Serving de modelos e GPU",
+            "en": "Model Serving & Infrastructure",
+            "es": "Serving de modelos y GPU"
+          },
+          "skills": [
+            {
+              "pt": "vLLM e Inferência em GPU Própria",
+              "en": "vLLM & Self-hosted GPU inference",
+              "es": "vLLM e Inferencia en GPU Propia",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ai-engineering",
+      "shortTitle": {
+        "pt": "Agentes IA",
+        "en": "AI Agents",
+        "es": "Agentes IA"
+      },
+      "title": {
+        "pt": "Engenharia com IA",
+        "en": "AI engineering workflow",
+        "es": "Ingeniería con IA"
+      },
+      "summary": {
+        "pt": "Como eu trabalho com agentes no dia a dia: especificação primeiro, orquestração multi-agente e gates determinísticos.",
+        "en": "How I work with agents day to day: spec first, multi-agent orchestration and deterministic verification gates.",
+        "es": "Cómo trabajo con agentes en el día a día: especificación primero, orquestación multi-agente y gates determinísticos."
+      },
+      "areas": [
+        {
+          "label": {
+            "pt": "Método",
+            "en": "Method",
+            "es": "Método"
+          },
+          "skills": [
+            {
+              "en": "Spec-driven development",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ],
+              "repos": [
+                "pster-plugins",
+                "harpia"
+              ]
+            },
+            {
+              "pt": "Orquestração multi-agente",
+              "en": "Multi-agent orchestration",
+              "es": "Orquestación multi-agente",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ],
+              "repos": [
+                "harpia"
+              ]
+            },
+            {
+              "pt": "Workflows agênticos",
+              "en": "Agentic workflows",
+              "es": "Workflows agénticos",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ],
+              "repos": [
+                "harpia",
+                "pster-plugins"
+              ]
+            },
+            {
+              "pt": "Skills, rules e hooks",
+              "en": "Skills, rules and hooks",
+              "es": "Skills, rules y hooks",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ],
+              "repos": [
+                "harpia",
+                "pster-plugins"
+              ]
+            },
+            {
+              "pt": "Servidores MCP",
+              "en": "MCP servers",
+              "es": "Servidores MCP",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "pt": "Gates determinísticos de UI e lint",
+              "en": "Deterministic UI and lint gates",
+              "es": "Gates determinísticos de UI y lint",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company"
+              ],
+              "repos": [
+                "joaopster-dotcom",
+                "pster-plugins"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Ferramentas",
+            "en": "Tools",
+            "es": "Herramientas"
+          },
+          "skills": [
+            {
+              "en": "Claude Code",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company"
+              ],
+              "repos": [
+                "harpia",
+                "joaopster-dotcom",
+                "pster-plugins"
+              ]
+            },
+            {
+              "en": "Codex",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ],
+              "repos": [
+                "harpia",
+                "pster-plugins"
+              ]
+            },
+            {
+              "en": "Gemini CLI / Antigravity",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ],
+              "repos": [
+                "harpia",
+                "pster-plugins"
+              ]
+            },
+            {
+              "en": "Serena",
+              "core": 1,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "Context7",
+              "core": 2,
+              "repos": [
+                "joaopster-dotcom"
+              ]
+            },
+            {
+              "en": "Exa",
+              "core": 2,
+              "repos": [
+                "joaopster-dotcom"
+              ]
+            },
+            {
+              "en": "ai-memory",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ],
+              "repos": [
+                "joaopster-dotcom"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Isolamento de agentes",
+            "en": "Agent Isolation",
+            "es": "Aislamiento de agentes"
+          },
+          "skills": [
+            {
+              "pt": "Orquestração de Git Worktrees",
+              "en": "Git Worktree Orchestration",
+              "es": "Orquestación de Git Worktrees",
+              "core": 3,
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Protocolos de agentes",
+            "en": "Agent Protocols",
+            "es": "Protocolos de agentes"
+          },
+          "skills": [
+            {
+              "pt": "Agent Client Protocol (ACP) e SDKs Multi-Provedor",
+              "en": "Agent Client Protocol (ACP) & Multi-Provider SDKs",
+              "es": "Agent Client Protocol (ACP) y SDKs Multi-Proveedor",
+              "core": 3,
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Ferramentas de agentes",
+            "en": "Agent Tooling",
+            "es": "Herramientas de agentes"
+          },
+          "skills": [
+            {
+              "pt": "Automação de Navegador (CDP) e Verificação de Agentes",
+              "en": "Browser Automation (CDP) & Agent Verification",
+              "es": "Automatización de Navegador (CDP) y Verificación de Agentes",
+              "core": 2,
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Agentes autônomos em nuvem",
+            "en": "Autonomous Cloud Agents",
+            "es": "Agentes autónomos en la nube"
+          },
+          "skills": [
+            {
+              "en": "Claude Managed Agents",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "integrations",
+      "shortTitle": {
+        "pt": "Integrações",
+        "en": "FinTech & APIs",
+        "es": "Integraciones"
+      },
+      "title": {
+        "pt": "Integração de sistemas e automação",
+        "en": "Systems integration and automation",
+        "es": "Integración de sistemas y automatización"
+      },
+      "summary": {
+        "pt": "Integrações com plataformas de terceiros e jobs que precisam rodar certo mesmo quando algo falha.",
+        "en": "Integrations with third-party platforms and jobs that have to run correctly even when something fails.",
+        "es": "Integraciones con plataformas de terceros y jobs que tienen que funcionar bien incluso cuando algo falla."
+      },
+      "areas": [
+        {
+          "label": {
+            "pt": "Pagamentos e finanças",
+            "en": "Payments and finance",
+            "es": "Pagos y finanzas"
+          },
+          "skills": [
+            {
+              "en": "Stripe",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "Stripe Connect",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "ACH",
+              "core": 1,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "QuickBooks Online",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "QuickBooks Desktop",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "Xero",
+              "core": 1,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "Open Finance (Pluggy)",
+              "core": 1,
+              "experiences": [
+                "own-company"
+              ]
+            },
+            {
+              "en": "Wise",
+              "core": 3,
+              "experiences": [
+                "own-company"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Comunicação",
+            "en": "Communication",
+            "es": "Comunicación"
+          },
+          "skills": [
+            {
+              "en": "Twilio (voice, SMS)",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "pt": "E-mail",
+              "en": "Email",
+              "es": "Email",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ],
+              "repos": [
+                "harpia"
+              ]
+            },
+            {
+              "pt": "Notificações push",
+              "en": "Push notifications",
+              "es": "Notificaciones push",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "pt": "Processamento de e-mails recebidos",
+              "en": "Inbound email processing",
+              "es": "Procesamiento de emails entrantes",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Hardware e outras APIs",
+            "en": "Hardware and other APIs",
+            "es": "Hardware y otras APIs"
+          },
+          "skills": [
+            {
+              "pt": "Integrações de hardware",
+              "en": "Hardware integrations",
+              "es": "Integraciones de hardware",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "pt": "APIs de terceiros",
+              "en": "Third-party APIs",
+              "es": "APIs de terceros",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company"
+              ],
+              "repos": [
+                "harpia",
+                "joaopster-dotcom",
+                "usb-dashboard"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Confiabilidade",
+            "en": "Reliability",
+            "es": "Confiabilidad"
+          },
+          "skills": [
+            {
+              "pt": "Webhooks com validação de assinatura",
+              "en": "Webhooks with signature validation",
+              "es": "Webhooks con validación de firma",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "pt": "Jobs agendados",
+              "en": "Scheduled jobs",
+              "es": "Jobs programados",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company"
+              ]
+            },
+            {
+              "pt": "Orquestração serverless",
+              "en": "Serverless orchestration",
+              "es": "Orquestación serverless",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "pt": "Retries e dead-letter queues",
+              "en": "Retries and dead-letter queues",
+              "es": "Retries y dead-letter queues",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "pt": "Sincronização idempotente",
+              "en": "Idempotent sync",
+              "es": "Sincronización idempotente",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "pt": "Replay seguro",
+              "en": "Replay safety",
+              "es": "Replay seguro",
+              "core": 1,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "pt": "Reconciliação de dados",
+              "en": "Data reconciliation",
+              "es": "Conciliación de datos",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Comunicação e VoIP",
+            "en": "Communications",
+            "es": "Comunicación y VoIP"
+          },
+          "skills": [
+            {
+              "pt": "Telefonia SIP / VoIP (JsSIP e CallKeep)",
+              "en": "SIP / VoIP Telephony (JsSIP & CallKeep)",
+              "es": "Telefonía SIP / VoIP (JsSIP y CallKeep)",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Troca de dados",
+            "en": "Data Exchange",
+            "es": "Intercambio de datos"
+          },
+          "skills": [
+            {
+              "pt": "Integrações SFTP",
+              "en": "SFTP integrations",
+              "es": "Integraciones SFTP",
+              "core": 1,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "APIs de plataformas dev",
+            "en": "Developer Platform APIs",
+            "es": "APIs de plataformas dev"
+          },
+          "skills": [
+            {
+              "pt": "Integrações Multi-Forge VCS (GitLab / Azure DevOps / Forgejo)",
+              "en": "Multi-Forge VCS Integrations (GitLab / Azure DevOps / Forgejo)",
+              "es": "Integraciones Multi-Forge VCS (GitLab / Azure DevOps / Forgejo)",
+              "core": 2,
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Passes digitais",
+            "en": "Digital Passes",
+            "es": "Pases digitales"
+          },
+          "skills": [
+            {
+              "en": "Apple Wallet / PassKit",
+              "core": 1,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Serviços de localização",
+            "en": "Location Services",
+            "es": "Servicios de ubicación"
+          },
+          "skills": [
+            {
+              "pt": "Google Maps e Geolocalização",
+              "en": "Google Maps & Geolocation",
+              "es": "Google Maps y Geolocalización",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "security",
+      "shortTitle": {
+        "pt": "Segurança",
+        "en": "Security",
+        "es": "Seguridad"
+      },
+      "title": {
+        "pt": "Segurança",
+        "en": "Security",
+        "es": "Seguridad"
+      },
+      "summary": {
+        "pt": "Autenticação, autorização, criptografia pós-quântica e proteção de dados pensadas desde o desenho do sistema.",
+        "en": "Authentication, authorization, post-quantum encryption and data protection planned from the system design onward.",
+        "es": "Autenticación, autorización, cifrado poscuántico y protección de datos pensadas desde el diseño del sistema."
+      },
+      "areas": [
+        {
+          "label": {
+            "pt": "Autenticação",
+            "en": "Authentication",
+            "es": "Autenticación"
+          },
+          "skills": [
+            {
+              "en": "Cognito",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "JWT",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company"
+              ]
+            },
+            {
+              "pt": "Revogação de tokens",
+              "en": "Token revocation",
+              "es": "Revocación de tokens",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "pt": "Autenticação assinada entre serviços (IAM)",
+              "en": "Signed service-to-service auth (IAM)",
+              "es": "Autenticación firmada entre servicios (IAM)",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "OAuth 2.0 / OIDC",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "pt": "Autenticação Clerk",
+              "en": "Clerk Auth",
+              "es": "Autenticación Clerk",
+              "core": 2,
+              "repos": [
+                "harpia"
+              ]
+            },
+            {
+              "pt": "Passkeys (WebAuthn) e Autenticação Biométrica",
+              "en": "Passkeys (WebAuthn) & Biometric Auth",
+              "es": "Passkeys (WebAuthn) y Autenticación Biométrica",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ],
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Autorização",
+            "en": "Authorization",
+            "es": "Autorización"
+          },
+          "skills": [
+            {
+              "pt": "Controle de acesso por perfil (RBAC)",
+              "en": "Role-based access control (RBAC)",
+              "es": "Control de acceso por rol (RBAC)",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "pt": "Prevenção de escalada de privilégio",
+              "en": "Privilege escalation prevention",
+              "es": "Prevención de escalada de privilegios",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "pt": "Prevenção de IDOR",
+              "en": "IDOR prevention",
+              "es": "Prevención de IDOR",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Revisão e proteção de APIs",
+            "en": "Reviews and API protection",
+            "es": "Revisión y protección de APIs"
+          },
+          "skills": [
+            {
+              "en": "Threat modeling",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "OWASP",
+              "core": 2,
+              "experiences": [
+                "confidential-startup",
+                "own-company"
+              ]
+            },
+            {
+              "en": "AWS WAF",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "Rate limiting",
+              "core": 2,
+              "experiences": [
+                "own-company"
+              ]
+            },
+            {
+              "pt": "Defesa contra força bruta",
+              "en": "Brute-force defense",
+              "es": "Defensa contra fuerza bruta",
+              "core": 2,
+              "experiences": [
+                "own-company"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Dados e criptografia",
+            "en": "Data and encryption",
+            "es": "Datos y cifrado"
+          },
+          "skills": [
+            {
+              "pt": "Criptografia por campo com KMS",
+              "en": "Field-level encryption with KMS",
+              "es": "Cifrado por campo con KMS",
+              "core": 1,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "Post-Quantum Vault (ML-KEM)",
+              "core": 3,
+              "repos": [
+                "harpia"
+              ]
+            },
+            {
+              "pt": "Gestão de segredos",
+              "en": "Secrets management",
+              "es": "Gestión de secretos",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ],
+              "repos": [
+                "harpia"
+              ]
+            },
+            {
+              "pt": "Mascaramento de dados",
+              "en": "Data masking",
+              "es": "Enmascaramiento de datos",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "pt": "Trilhas de auditoria",
+              "en": "Audit trails",
+              "es": "Registros de auditoría",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "pt": "Integridade sob concorrência",
+              "en": "Data integrity under concurrency",
+              "es": "Integridad bajo concurrencia",
+              "core": 1,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Segurança de aplicação",
+            "en": "Application Security",
+            "es": "Seguridad de aplicación"
+          },
+          "skills": [
+            {
+              "pt": "Headers de Segurança HTTP e Sanitização XSS",
+              "en": "HTTP Security Headers & XSS Sanitization",
+              "es": "Headers de Seguridad HTTP y Sanitización XSS",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ],
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "AppSec e compliance",
+            "en": "AppSec & Compliance",
+            "es": "AppSec y cumplimiento"
+          },
+          "skills": [
+            {
+              "pt": "Segurança da Cadeia de Suprimentos (CodeQL / OpenSSF Scorecard)",
+              "en": "Supply Chain Security (CodeQL / OpenSSF Scorecard)",
+              "es": "Seguridad de Cadena de Suministro (CodeQL / OpenSSF Scorecard)",
+              "core": 2,
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Postura de segurança em nuvem",
+            "en": "Cloud Security Posture",
+            "es": "Postura de seguridad en la nube"
+          },
+          "skills": [
+            {
+              "en": "AWS Security Hub",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Compliance e governança",
+            "en": "Compliance & Governance",
+            "es": "Cumplimiento y gobernanza"
+          },
+          "skills": [
+            {
+              "pt": "Conformidade de Segurança CASA Tier 2",
+              "en": "CASA Tier 2 Security Compliance",
+              "es": "Cumplimiento de Seguridad CASA Tier 2",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Criptografia e cofres",
+            "en": "Cryptography & Vaults",
+            "es": "Criptografía y bóvedas"
+          },
+          "skills": [
+            {
+              "pt": "Criptografia Aplicada (AEAD / Argon2 / Ed25519 / ML-DSA)",
+              "en": "Applied Cryptography (AEAD / Argon2 / Ed25519 / ML-DSA)",
+              "es": "Criptografía Aplicada (AEAD / Argon2 / Ed25519 / ML-DSA)",
+              "core": 3,
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "DevSecOps",
+            "en": "DevSecOps",
+            "es": "DevSecOps"
+          },
+          "skills": [
+            {
+              "pt": "Gitleaks (Varredura de Segredos)",
+              "en": "Gitleaks",
+              "es": "Gitleaks",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "pt": "Análise Estática de IaC (TFLint e Trivy)",
+              "en": "IaC Static Analysis (TFLint & Trivy)",
+              "es": "Análisis Estático de IaC (TFLint y Trivy)",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "en": "OPA / Rego (Policy as Code)",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Auditoria de identidade e acesso",
+            "en": "Identity & Access Auditing",
+            "es": "Auditoría de identidad y acceso"
+          },
+          "skills": [
+            {
+              "en": "AWS IAM Access Analyzer",
+              "core": 1,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Segurança ofensiva e pentest",
+            "en": "Offensive & Application Security",
+            "es": "Seguridad ofensiva y pentest"
+          },
+          "skills": [
+            {
+              "pt": "Pentest, Red-Teaming e Caça a Variantes",
+              "en": "Penetration Testing & Red-Teaming",
+              "es": "Pentest, Red-Teaming y Caza de Variantes",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "PKI e segurança de transporte",
+            "en": "PKI & Transport Security",
+            "es": "PKI y seguridad de transporte"
+          },
+          "skills": [
+            {
+              "pt": "ACME / Certificados TLS Automatizados",
+              "en": "ACME / Automated TLS Certificates",
+              "es": "ACME / Certificados TLS Automatizados",
+              "core": 1,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Privacidade e criptografia",
+            "en": "Privacy & Encryption",
+            "es": "Privacidad y cifrado"
+          },
+          "skills": [
+            {
+              "pt": "Colaboração Zero-Knowledge / E2EE",
+              "en": "Zero-Knowledge / E2EE Collaboration",
+              "es": "Colaboración Zero-Knowledge / E2EE",
+              "core": 2,
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "systems",
+      "shortTitle": {
+        "pt": "Linux & Sistemas",
+        "en": "Linux & Systems",
+        "es": "Linux y Sistemas"
+      },
+      "title": {
+        "pt": "Linux, sistemas e apps local-first",
+        "en": "Linux, systems and local-first apps",
+        "es": "Linux, sistemas y apps local-first"
+      },
+      "summary": {
+        "pt": "Utilitários nativos no Linux, Wayland, virtualização com isolamento de rede e ferramentas que rodo todo dia.",
+        "en": "Native Linux utilities, Wayland, network-isolated virtualization and local-first tools I run daily.",
+        "es": "Utilidades nativas en Linux, Wayland, virtualización con aislamiento de red y herramientas local-first que uso a diario."
+      },
+      "areas": [
+        {
+          "label": {
+            "pt": "Desktop Linux e sistema",
+            "en": "Linux desktop and system",
+            "es": "Desktop Linux y sistema"
+          },
+          "skills": [
+            {
+              "en": "Wayland",
+              "core": 3,
+              "repos": [
+                "harpia",
+                "pster-setup",
+                "usb-dashboard"
+              ]
+            },
+            {
+              "en": "GTK4 & Libadwaita",
+              "core": 2,
+              "repos": [
+                "usb-dashboard",
+                "whonix-shield"
+              ]
+            },
+            {
+              "en": "systemd",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ],
+              "repos": [
+                "pster-setup",
+                "screencast-to-mp4"
+              ]
+            },
+            {
+              "en": "LUKS2 + FIDO2",
+              "core": 2,
+              "repos": [
+                "pster-setup"
+              ]
+            },
+            {
+              "pt": "Extensões GNOME Shell (GJS)",
+              "en": "GNOME Shell Extensions (GJS)",
+              "es": "Extensiones GNOME Shell (GJS)",
+              "core": 1,
+              "repos": [
+                "gnome-tray-drawer"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Virtualização e vídeo",
+            "en": "Virtualization and video",
+            "es": "Virtualización y video"
+          },
+          "skills": [
+            {
+              "en": "QEMU / KVM & Whonix",
+              "core": 2,
+              "repos": [
+                "whonix-shield"
+              ]
+            },
+            {
+              "en": "MediaPipe & OBS",
+              "core": 1,
+              "repos": [
+                "linux-effect-webcam",
+                "pster-live-avatar"
+              ]
+            },
+            {
+              "en": "Tauri 2",
+              "core": 3,
+              "repos": [
+                "harpia",
+                "spt-linux-kit"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Plataforma de desenvolvimento",
+            "en": "Developer Platform",
+            "es": "Plataforma de desarrollo"
+          },
+          "skills": [
+            {
+              "pt": "Automação de Ambiente Dev Multiplataforma",
+              "en": "Cross-Platform Dev Environment Automation",
+              "es": "Automatización de Entorno Dev Multiplataforma",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Ferramentas de dev",
+            "en": "Developer Tooling",
+            "es": "Herramientas de desarrollo"
+          },
+          "skills": [
+            {
+              "pt": "CLIs e TUIs em Python (Textual, uv)",
+              "en": "Python CLI & TUI tooling (Textual, uv)",
+              "es": "CLIs y TUIs en Python (Textual, uv)",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Redes e túneis",
+            "en": "Networking & Tunnels",
+            "es": "Redes y túneles"
+          },
+          "skills": [
+            {
+              "en": "WireGuard VPN",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Sistemas e IPC",
+            "en": "Systems & IPC",
+            "es": "Sistemas e IPC"
+          },
+          "skills": [
+            {
+              "pt": "Programação de Sistemas Linux (POSIX / D-Bus / sysinfo)",
+              "en": "Linux Systems Programming (POSIX / D-Bus / sysinfo)",
+              "es": "Programación de Sistemas Linux (POSIX / D-Bus / sysinfo)",
+              "core": 2,
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "leadership",
+      "shortTitle": {
+        "pt": "Liderança",
+        "en": "Leadership",
+        "es": "Liderazgo"
+      },
+      "title": {
+        "pt": "Liderança técnica e entrega",
+        "en": "Technical leadership and delivery",
+        "es": "Liderazgo técnico y entrega"
+      },
+      "summary": {
+        "pt": "Do MVP à produção, com responsabilidade pela arquitetura, pela infraestrutura e pelo código.",
+        "en": "From MVP to production, owning the architecture, the infrastructure and the code.",
+        "es": "Del MVP a producción, con responsabilidad por la arquitectura, la infraestructura y el código."
+      },
+      "areas": [
+        {
+          "label": {
+            "pt": "Produto e decisões",
+            "en": "Product and decisions",
+            "es": "Producto y decisiones"
+          },
+          "skills": [
+            {
+              "pt": "Responsabilidade ponta a ponta",
+              "en": "End-to-end ownership",
+              "es": "Responsabilidad de punta a punta",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company"
+              ],
+              "repos": [
+                "harpia"
+              ]
+            },
+            {
+              "pt": "Do MVP à produção",
+              "en": "MVP to production",
+              "es": "Del MVP a producción",
+              "core": 3,
+              "experiences": [
+                "own-company"
+              ],
+              "repos": [
+                "joaopster-dotcom"
+              ]
+            },
+            {
+              "pt": "Necessidade de negócio em decisão técnica",
+              "en": "Business needs into technical decisions",
+              "es": "Necesidades de negocio en decisiones técnicas",
+              "core": 2,
+              "experiences": [
+                "own-company"
+              ]
+            },
+            {
+              "pt": "Gestão de dívida técnica",
+              "en": "Technical debt management",
+              "es": "Gestión de deuda técnica",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Operação",
+            "en": "Operations",
+            "es": "Operación"
+          },
+          "skills": [
+            {
+              "pt": "Monitoramento",
+              "en": "Monitoring",
+              "es": "Monitoreo",
+              "core": 3,
+              "experiences": [
+                "confidential-startup"
+              ],
+              "repos": [
+                "usb-dashboard",
+                "whonix-shield"
+              ]
+            },
+            {
+              "pt": "Resposta a incidentes",
+              "en": "Incident response",
+              "es": "Respuesta a incidentes",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ]
+            },
+            {
+              "pt": "Confiabilidade",
+              "en": "Reliability",
+              "es": "Confiabilidad",
+              "core": 2,
+              "repos": [
+                "screencast-to-mp4",
+                "whonix-shield"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Pessoas",
+            "en": "People",
+            "es": "Personas"
+          },
+          "skills": [
+            {
+              "pt": "Contratação de desenvolvedores",
+              "en": "Hiring developers",
+              "es": "Contratación de desarrolladores",
+              "core": 2,
+              "experiences": [
+                "confidential-startup",
+                "own-company",
+                "freelance"
+              ]
+            },
+            {
+              "pt": "Liderança de times de até 8 pessoas",
+              "en": "Leading teams of up to 8 people",
+              "es": "Liderazgo de equipos de hasta 8 personas",
+              "core": 3,
+              "experiences": [
+                "artweb",
+                "own-company",
+                "howhow"
+              ]
+            },
+            {
+              "pt": "Ensino e mentoria (mais de 100 alunos)",
+              "en": "Teaching and mentoring (100+ students)",
+              "es": "Enseñanza y mentoría (más de 100 alumnos)",
+              "core": 2,
+              "experiences": [
+                "own-company"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Processo e ferramentas",
+            "en": "Process and tools",
+            "es": "Proceso y herramientas"
+          },
+          "skills": [
+            {
+              "en": "Scrum",
+              "core": 1,
+              "experiences": [
+                "freelance",
+                "own-company"
+              ]
+            },
+            {
+              "en": "Kanban",
+              "core": 1,
+              "experiences": [
+                "freelance",
+                "own-company"
+              ]
+            },
+            {
+              "en": "Git",
+              "core": 3,
+              "experiences": [
+                "confidential-startup",
+                "own-company"
+              ],
+              "repos": [
+                "harpia",
+                "pster-plugins"
+              ]
+            },
+            {
+              "en": "Git Flow",
+              "core": 1,
+              "experiences": [
+                "artweb"
+              ]
+            },
+            {
+              "en": "GitHub",
+              "core": 3,
+              "repos": [
+                "harpia",
+                "pster-plugins"
+              ]
+            },
+            {
+              "en": "Bitbucket",
+              "core": 2,
+              "experiences": [
+                "artweb"
+              ],
+              "repos": [
+                "harpia"
+              ]
+            },
+            {
+              "en": "Jira",
+              "core": 2,
+              "experiences": [
+                "artweb"
+              ],
+              "repos": [
+                "harpia"
+              ]
+            },
+            {
+              "en": "Linear",
+              "core": 2,
+              "experiences": [
+                "confidential-startup"
+              ],
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        },
+        {
+          "label": {
+            "pt": "Open source e compliance",
+            "en": "OSS & Compliance",
+            "es": "Open source y cumplimiento"
+          },
+          "skills": [
+            {
+              "pt": "Governança Open Source e Conformidade de Licenças",
+              "en": "Open Source Governance & License Compliance",
+              "es": "Gobernanza Open Source y Cumplimiento de Licencias",
+              "core": 2,
+              "repos": [
+                "harpia"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spoken-languages",
+      "shortTitle": {
+        "pt": "Idiomas",
+        "en": "Spoken",
+        "es": "Idiomas"
+      },
+      "title": {
+        "pt": "Idiomas",
+        "en": "Languages",
+        "es": "Idiomas"
+      },
+      "summary": {
+        "pt": "Trabalho em inglês com empresas dos Estados Unidos.",
+        "en": "I work in English with US companies.",
+        "es": "Trabajo en inglés con empresas de Estados Unidos."
+      },
+      "areas": [
+        {
+          "label": {
+            "pt": "Fluência",
+            "en": "Proficiency",
+            "es": "Nivel"
+          },
+          "skills": [
+            {
+              "pt": "Português (nativo)",
+              "en": "Portuguese (native)",
+              "es": "Portugués (nativo)",
+              "core": 3,
+              "experiences": [
+                "own-company",
+                "howhow"
+              ],
+              "repos": [
+                "better-vscode-wakatime",
+                "joaopster-dotcom",
+                "pster-plugins"
+              ]
+            },
+            {
+              "pt": "Inglês (fluente)",
+              "en": "English (fluent)",
+              "es": "Inglés (fluido)",
+              "core": 3,
+              "experiences": [
+                "own-company",
+                "confidential-startup",
+                "admixt"
+              ],
+              "repos": [
+                "better-vscode-wakatime",
+                "joaopster-dotcom",
+                "pster-plugins"
+              ]
+            },
+            {
+              "pt": "Espanhol (básico)",
+              "en": "Spanish (basic)",
+              "es": "Español (básico)",
+              "core": 1,
+              "experiences": [
+                "own-company"
+              ],
+              "repos": [
+                "joaopster-dotcom",
+                "pster-plugins"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "edges": [
+    [
+      "typescript",
+      "nestjs"
+    ],
+    [
+      "typescript",
+      "angular"
+    ],
+    [
+      "typescript",
+      "react"
+    ],
+    [
+      "typescript",
+      "aws-cdk-typescript"
+    ],
+    [
+      "typescript",
+      "playwright"
+    ],
+    [
+      "typescript",
+      "claude-code"
+    ],
+    [
+      "typescript",
+      "type-safety"
+    ],
+    [
+      "javascript",
+      "node-js"
+    ],
+    [
+      "javascript",
+      "vanilla-javascript"
+    ],
+    [
+      "javascript",
+      "astro"
+    ],
+    [
+      "rust",
+      "tauri-2"
+    ],
+    [
+      "rust",
+      "wayland"
+    ],
+    [
+      "rust",
+      "whisper-parakeet"
+    ],
+    [
+      "rust",
+      "post-quantum-vault-ml-kem"
+    ],
+    [
+      "python",
+      "django"
+    ],
+    [
+      "python",
+      "gtk4-libadwaita"
+    ],
+    [
+      "python",
+      "ffmpeg"
+    ],
+    [
+      "python",
+      "whisper-parakeet"
+    ],
+    [
+      "python",
+      "rag"
+    ],
+    [
+      "sql",
+      "postgresql"
+    ],
+    [
+      "sql",
+      "typeorm"
+    ],
+    [
+      "sql",
+      "safe-migrations"
+    ],
+    [
+      "bash-shell",
+      "systemd"
+    ],
+    [
+      "bash-shell",
+      "luks2-fido2"
+    ],
+    [
+      "bash-shell",
+      "docker"
+    ],
+    [
+      "kotlin",
+      "android"
+    ],
+    [
+      "php",
+      "legacy-frontend-modernization"
+    ],
+    [
+      "css",
+      "design-systems"
+    ],
+    [
+      "scss",
+      "design-systems"
+    ],
+    [
+      "figma",
+      "design-systems"
+    ],
+    [
+      "figma",
+      "atomic-design"
+    ],
+    [
+      "figma",
+      "react"
+    ],
+    [
+      "figma",
+      "angular"
+    ],
+    [
+      "figma",
+      "css"
+    ],
+    [
+      "design-systems",
+      "atomic-design"
+    ],
+    [
+      "design-systems",
+      "angular"
+    ],
+    [
+      "design-systems",
+      "react"
+    ],
+    [
+      "design-systems",
+      "deterministic-ui-and-lint-gates"
+    ],
+    [
+      "angular",
+      "nestjs"
+    ],
+    [
+      "angular",
+      "playwright"
+    ],
+    [
+      "angular",
+      "core-web-vitals"
+    ],
+    [
+      "angular",
+      "sentry"
+    ],
+    [
+      "react",
+      "next-js"
+    ],
+    [
+      "react",
+      "react-native"
+    ],
+    [
+      "react",
+      "playwright"
+    ],
+    [
+      "astro",
+      "cloudflare-workers-r2"
+    ],
+    [
+      "astro",
+      "technical-seo"
+    ],
+    [
+      "astro",
+      "core-web-vitals"
+    ],
+    [
+      "react-native",
+      "expo"
+    ],
+    [
+      "react-native",
+      "ios"
+    ],
+    [
+      "react-native",
+      "android"
+    ],
+    [
+      "react-native",
+      "push-notifications"
+    ],
+    [
+      "three-js-webgl",
+      "mediapipe-obs"
+    ],
+    [
+      "electron",
+      "node-js"
+    ],
+    [
+      "electron",
+      "ffmpeg"
+    ],
+    [
+      "tauri-2",
+      "wayland"
+    ],
+    [
+      "tauri-2",
+      "typescript"
+    ],
+    [
+      "core-web-vitals",
+      "cloudfront"
+    ],
+    [
+      "node-js",
+      "nestjs"
+    ],
+    [
+      "node-js",
+      "ecs-fargate"
+    ],
+    [
+      "node-js",
+      "aws-lambda"
+    ],
+    [
+      "nestjs",
+      "typeorm"
+    ],
+    [
+      "nestjs",
+      "postgresql"
+    ],
+    [
+      "nestjs",
+      "sqs"
+    ],
+    [
+      "nestjs",
+      "cognito"
+    ],
+    [
+      "nestjs",
+      "jest"
+    ],
+    [
+      "nestjs",
+      "sentry"
+    ],
+    [
+      "postgresql",
+      "rds-postgresql"
+    ],
+    [
+      "postgresql",
+      "typeorm"
+    ],
+    [
+      "postgresql",
+      "safe-migrations"
+    ],
+    [
+      "postgresql",
+      "audit-trails"
+    ],
+    [
+      "redis",
+      "elasticache-redis"
+    ],
+    [
+      "redis",
+      "aws-waf"
+    ],
+    [
+      "redis",
+      "websocket"
+    ],
+    [
+      "event-driven-architecture",
+      "sqs"
+    ],
+    [
+      "event-driven-architecture",
+      "sns"
+    ],
+    [
+      "event-driven-architecture",
+      "eventbridge"
+    ],
+    [
+      "event-driven-architecture",
+      "idempotency"
+    ],
+    [
+      "event-driven-architecture",
+      "retries-and-dead-letter-queues"
+    ],
+    [
+      "microservices",
+      "ecs-fargate"
+    ],
+    [
+      "microservices",
+      "event-driven-architecture"
+    ],
+    [
+      "modular-monolith",
+      "domain-driven-design"
+    ],
+    [
+      "modular-monolith",
+      "nestjs"
+    ],
+    [
+      "rest",
+      "api-gateway"
+    ],
+    [
+      "rest",
+      "webhooks"
+    ],
+    [
+      "websocket",
+      "real-time-voice-agents"
+    ],
+    [
+      "idempotency",
+      "stripe"
+    ],
+    [
+      "idempotency",
+      "webhooks-with-signature-validation"
+    ],
+    [
+      "idempotency",
+      "idempotent-sync"
+    ],
+    [
+      "safe-migrations",
+      "codepipeline"
+    ],
+    [
+      "ecs-fargate",
+      "docker"
+    ],
+    [
+      "ecs-fargate",
+      "vpc"
+    ],
+    [
+      "ecs-fargate",
+      "opentofu"
+    ],
+    [
+      "ecs-fargate",
+      "secrets-manager"
+    ],
+    [
+      "aws-lambda",
+      "api-gateway"
+    ],
+    [
+      "aws-lambda",
+      "sqs"
+    ],
+    [
+      "aws-lambda",
+      "eventbridge"
+    ],
+    [
+      "aws-lambda",
+      "step-functions"
+    ],
+    [
+      "opentofu",
+      "vpc"
+    ],
+    [
+      "opentofu",
+      "rds-postgresql"
+    ],
+    [
+      "opentofu",
+      "aws-cdk-typescript"
+    ],
+    [
+      "opentofu",
+      "iam-least-privilege"
+    ],
+    [
+      "api-gateway",
+      "cognito"
+    ],
+    [
+      "api-gateway",
+      "aws-waf"
+    ],
+    [
+      "cloudfront",
+      "s3"
+    ],
+    [
+      "cloudfront",
+      "aws-waf"
+    ],
+    [
+      "rds-postgresql",
+      "vpc"
+    ],
+    [
+      "rds-postgresql",
+      "kms"
+    ],
+    [
+      "s3",
+      "kms"
+    ],
+    [
+      "s3",
+      "document-processing"
+    ],
+    [
+      "step-functions",
+      "multi-step-pipelines"
+    ],
+    [
+      "cloudwatch",
+      "sentry"
+    ],
+    [
+      "cloudwatch",
+      "incident-response"
+    ],
+    [
+      "cloud-cost-control",
+      "model-cost-control"
+    ],
+    [
+      "github-actions",
+      "codepipeline"
+    ],
+    [
+      "github-actions",
+      "agentic-workflows"
+    ],
+    [
+      "google-cloud",
+      "google-gemini"
+    ],
+    [
+      "google-cloud",
+      "google-cloud-vision-ocr"
+    ],
+    [
+      "anthropic-claude-api",
+      "claude-code"
+    ],
+    [
+      "anthropic-claude-api",
+      "tool-use"
+    ],
+    [
+      "anthropic-claude-api",
+      "structured-output-as-typed-json"
+    ],
+    [
+      "anthropic-claude-api",
+      "guardrails"
+    ],
+    [
+      "google-gemini",
+      "gemini-multimodal"
+    ],
+    [
+      "google-gemini",
+      "gemini-live-api"
+    ],
+    [
+      "google-gemini",
+      "rag"
+    ],
+    [
+      "real-time-voice-agents",
+      "gemini-live-api"
+    ],
+    [
+      "real-time-voice-agents",
+      "twilio-voice"
+    ],
+    [
+      "real-time-voice-agents",
+      "twilio-voice-sms"
+    ],
+    [
+      "real-time-voice-agents",
+      "elevenlabs"
+    ],
+    [
+      "whisper-parakeet",
+      "audio-transcription"
+    ],
+    [
+      "document-processing",
+      "google-cloud-vision-ocr"
+    ],
+    [
+      "document-processing",
+      "gemini-multimodal"
+    ],
+    [
+      "document-processing",
+      "structured-output-as-typed-json"
+    ],
+    [
+      "rag",
+      "embeddings"
+    ],
+    [
+      "rag",
+      "semantic-search"
+    ],
+    [
+      "rag",
+      "postgresql"
+    ],
+    [
+      "structured-output-as-typed-json",
+      "type-safety"
+    ],
+    [
+      "llm-classification-and-routing",
+      "inbound-email-processing"
+    ],
+    [
+      "claude-code",
+      "codex"
+    ],
+    [
+      "claude-code",
+      "gemini-cli-antigravity"
+    ],
+    [
+      "claude-code",
+      "multi-agent-orchestration"
+    ],
+    [
+      "claude-code",
+      "agentic-workflows"
+    ],
+    [
+      "claude-code",
+      "skills-rules-and-hooks"
+    ],
+    [
+      "claude-code",
+      "mcp-servers"
+    ],
+    [
+      "multi-agent-orchestration",
+      "agentic-workflows"
+    ],
+    [
+      "multi-agent-orchestration",
+      "post-quantum-vault-ml-kem"
+    ],
+    [
+      "multi-agent-orchestration",
+      "mcp-servers"
+    ],
+    [
+      "mcp-servers",
+      "tool-use"
+    ],
+    [
+      "skills-rules-and-hooks",
+      "deterministic-ui-and-lint-gates"
+    ],
+    [
+      "deterministic-ui-and-lint-gates",
+      "guardrails"
+    ],
+    [
+      "stripe",
+      "stripe-connect"
+    ],
+    [
+      "stripe",
+      "ach"
+    ],
+    [
+      "stripe",
+      "webhooks-with-signature-validation"
+    ],
+    [
+      "stripe",
+      "data-reconciliation"
+    ],
+    [
+      "stripe",
+      "nestjs"
+    ],
+    [
+      "quickbooks-online",
+      "quickbooks-desktop"
+    ],
+    [
+      "quickbooks-online",
+      "xero"
+    ],
+    [
+      "quickbooks-online",
+      "data-reconciliation"
+    ],
+    [
+      "open-finance-pluggy",
+      "wise"
+    ],
+    [
+      "retries-and-dead-letter-queues",
+      "sqs"
+    ],
+    [
+      "cognito",
+      "jwt"
+    ],
+    [
+      "cognito",
+      "role-based-access-control-rbac"
+    ],
+    [
+      "role-based-access-control-rbac",
+      "idor-prevention"
+    ],
+    [
+      "role-based-access-control-rbac",
+      "owasp"
+    ],
+    [
+      "kms",
+      "field-level-encryption-with-kms"
+    ],
+    [
+      "kms",
+      "post-quantum-vault-ml-kem"
+    ],
+    [
+      "owasp",
+      "threat-modeling"
+    ],
+    [
+      "wayland",
+      "gtk4-libadwaita"
+    ],
+    [
+      "wayland",
+      "systemd"
+    ],
+    [
+      "wayland",
+      "luks2-fido2"
+    ],
+    [
+      "gtk4-libadwaita",
+      "qemu-kvm-whonix"
+    ],
+    [
+      "systemd",
+      "ffmpeg"
+    ],
+    [
+      "mediapipe-obs",
+      "python"
+    ],
+    [
+      "end-to-end-ownership",
+      "mvp-to-production"
+    ],
+    [
+      "end-to-end-ownership",
+      "opentofu"
+    ],
+    [
+      "end-to-end-ownership",
+      "leading-teams-of-up-to-8-people"
+    ],
+    [
+      "end-to-end-ownership",
+      "english-fluent"
+    ],
+    [
+      "technical-debt-management",
+      "legacy-frontend-modernization"
+    ],
+    [
+      "leading-teams-of-up-to-8-people",
+      "teaching-and-mentoring-100-students"
+    ],
+    [
+      "english-fluent",
+      "leading-teams-of-up-to-8-people"
+    ],
+    [
+      "opentelemetry",
+      "sentry"
+    ],
+    [
+      "opentelemetry",
+      "cloudwatch"
+    ],
+    [
+      "opentelemetry",
+      "nestjs"
+    ],
+    [
+      "opentelemetry",
+      "postgresql"
+    ],
+    [
+      "aws-multi-account-architecture-sso",
+      "opentofu"
+    ],
+    [
+      "aws-multi-account-architecture-sso",
+      "iam-least-privilege"
+    ],
+    [
+      "aws-multi-account-architecture-sso",
+      "disaster-recovery-automated-backups"
+    ],
+    [
+      "aws-guardduty",
+      "s3"
+    ],
+    [
+      "aws-guardduty",
+      "eventbridge"
+    ],
+    [
+      "aws-guardduty",
+      "aws-lambda"
+    ],
+    [
+      "aws-guardduty",
+      "aws-security-hub"
+    ],
+    [
+      "aws-appsync",
+      "graphql-subscriptions"
+    ],
+    [
+      "aws-appsync",
+      "eventbridge"
+    ],
+    [
+      "aws-appsync",
+      "angular"
+    ],
+    [
+      "aws-appsync",
+      "react-native"
+    ],
+    [
+      "aws-ssm-parameter-store",
+      "secrets-manager"
+    ],
+    [
+      "aws-ssm-parameter-store",
+      "rds-postgresql"
+    ],
+    [
+      "aws-ssm-parameter-store",
+      "vpc-endpoints"
+    ],
+    [
+      "aws-cloudtrail",
+      "audit-trails"
+    ],
+    [
+      "aws-cloudtrail",
+      "aws-security-hub"
+    ],
+    [
+      "aws-certificate-manager-acm",
+      "elastic-load-balancing-alb-nlb"
+    ],
+    [
+      "aws-certificate-manager-acm",
+      "route-53"
+    ],
+    [
+      "aws-ec2",
+      "wireguard-vpn"
+    ],
+    [
+      "aws-ec2",
+      "nginx"
+    ],
+    [
+      "aws-ec2",
+      "docker"
+    ],
+    [
+      "vertex-ai-workload-identity-federation",
+      "gemini-live-api"
+    ],
+    [
+      "vertex-ai-workload-identity-federation",
+      "ecs-fargate"
+    ],
+    [
+      "vertex-ai-workload-identity-federation",
+      "google-cloud"
+    ],
+    [
+      "cloudflare-durable-objects",
+      "cloudflare-workers-r2"
+    ],
+    [
+      "cloudflare-durable-objects",
+      "sqlite"
+    ],
+    [
+      "alchemy-typescript-iac",
+      "cloudflare-workers-r2"
+    ],
+    [
+      "alchemy-typescript-iac",
+      "drizzle-orm"
+    ],
+    [
+      "alchemy-typescript-iac",
+      "typescript"
+    ],
+    [
+      "tailscale-ssh-remote-networking",
+      "wireguard-vpn"
+    ],
+    [
+      "oxlint",
+      "ratchet-lint-baselines"
+    ],
+    [
+      "oxlint",
+      "deterministic-ui-and-lint-gates"
+    ],
+    [
+      "oxlint",
+      "typescript"
+    ],
+    [
+      "ratchet-lint-baselines",
+      "technical-debt-management"
+    ],
+    [
+      "ratchet-lint-baselines",
+      "git-hooks-husky-automation"
+    ],
+    [
+      "architectural-boundary-enforcement-dependency-cruiser",
+      "modular-monolith"
+    ],
+    [
+      "architectural-boundary-enforcement-dependency-cruiser",
+      "nestjs"
+    ],
+    [
+      "contract-testing",
+      "jest"
+    ],
+    [
+      "contract-testing",
+      "aws-lambda"
+    ],
+    [
+      "property-based-testing-fast-check",
+      "jest"
+    ],
+    [
+      "property-based-testing-fast-check",
+      "nestjs"
+    ],
+    [
+      "vitest",
+      "vite"
+    ],
+    [
+      "vitest",
+      "typescript"
+    ],
+    [
+      "vitest",
+      "effect-ts"
+    ],
+    [
+      "zod",
+      "typescript"
+    ],
+    [
+      "zod",
+      "nestjs"
+    ],
+    [
+      "zod",
+      "react-hook-form"
+    ],
+    [
+      "zod",
+      "structured-output-as-typed-json"
+    ],
+    [
+      "effect-ts",
+      "typescript"
+    ],
+    [
+      "effect-ts",
+      "drizzle-orm"
+    ],
+    [
+      "effect-ts",
+      "sqlite"
+    ],
+    [
+      "effect-ts",
+      "openapi-swagger"
+    ],
+    [
+      "tokio-async-rust",
+      "rust"
+    ],
+    [
+      "tokio-async-rust",
+      "axum"
+    ],
+    [
+      "tokio-async-rust",
+      "tauri-2"
+    ],
+    [
+      "tokio-async-rust",
+      "pty-terminal-process-management-portable-pty"
+    ],
+    [
+      "drizzle-orm",
+      "postgresql"
+    ],
+    [
+      "drizzle-orm",
+      "sqlite"
+    ],
+    [
+      "openapi-swagger",
+      "nestjs"
+    ],
+    [
+      "openapi-swagger",
+      "rest"
+    ],
+    [
+      "soap-xml",
+      "quickbooks-desktop"
+    ],
+    [
+      "soap-xml",
+      "nestjs"
+    ],
+    [
+      "sip-asterisk-ari",
+      "sip-voip-telephony-jssip-callkeep"
+    ],
+    [
+      "sip-asterisk-ari",
+      "webrtc"
+    ],
+    [
+      "sip-asterisk-ari",
+      "coturn-stun-turn"
+    ],
+    [
+      "sip-asterisk-ari",
+      "hardware-integrations"
+    ],
+    [
+      "tailwind-css",
+      "react"
+    ],
+    [
+      "tailwind-css",
+      "astro"
+    ],
+    [
+      "tailwind-css",
+      "vite"
+    ],
+    [
+      "tailwind-css",
+      "shadcn-ui-radix-base-ui"
+    ],
+    [
+      "rxjs",
+      "angular"
+    ],
+    [
+      "rxjs",
+      "nestjs"
+    ],
+    [
+      "zustand",
+      "react-native"
+    ],
+    [
+      "zustand",
+      "react"
+    ],
+    [
+      "expo-eas-build-submit",
+      "expo"
+    ],
+    [
+      "expo-eas-build-submit",
+      "over-the-air-updates"
+    ],
+    [
+      "expo-eas-build-submit",
+      "ios-widgetkit-extensions"
+    ],
+    [
+      "deep-linking-universal-links-app-links",
+      "expo"
+    ],
+    [
+      "deep-linking-universal-links-app-links",
+      "ios"
+    ],
+    [
+      "deep-linking-universal-links-app-links",
+      "android"
+    ],
+    [
+      "ios-widgetkit-extensions",
+      "swift"
+    ],
+    [
+      "ios-widgetkit-extensions",
+      "ios"
+    ],
+    [
+      "react-native-reanimated-gestures",
+      "react-native"
+    ],
+    [
+      "satori-sharp",
+      "astro"
+    ],
+    [
+      "satori-sharp",
+      "design-systems"
+    ],
+    [
+      "monaco-editor",
+      "react"
+    ],
+    [
+      "xterm-js-terminal-emulation",
+      "pty-terminal-process-management-portable-pty"
+    ],
+    [
+      "xterm-js-terminal-emulation",
+      "three-js-webgl"
+    ],
+    [
+      "frontend-performance-budgets-bundle-gating",
+      "angular"
+    ],
+    [
+      "frontend-performance-budgets-bundle-gating",
+      "core-web-vitals"
+    ],
+    [
+      "stylelint-postcss",
+      "scss"
+    ],
+    [
+      "stylelint-postcss",
+      "design-systems"
+    ],
+    [
+      "vllm-self-hosted-gpu-inference",
+      "google-cloud"
+    ],
+    [
+      "vllm-self-hosted-gpu-inference",
+      "cloud-cost-control"
+    ],
+    [
+      "vllm-self-hosted-gpu-inference",
+      "penetration-testing-red-teaming"
+    ],
+    [
+      "git-worktree-orchestration",
+      "multi-agent-orchestration"
+    ],
+    [
+      "git-worktree-orchestration",
+      "git"
+    ],
+    [
+      "agent-client-protocol-acp-multi-provider-sdks",
+      "multi-agent-orchestration"
+    ],
+    [
+      "agent-client-protocol-acp-multi-provider-sdks",
+      "claude-code"
+    ],
+    [
+      "agent-client-protocol-acp-multi-provider-sdks",
+      "codex"
+    ],
+    [
+      "browser-automation-cdp-agent-verification",
+      "playwright"
+    ],
+    [
+      "browser-automation-cdp-agent-verification",
+      "agentic-workflows"
+    ],
+    [
+      "claude-managed-agents",
+      "anthropic-claude-api"
+    ],
+    [
+      "claude-managed-agents",
+      "mcp-servers"
+    ],
+    [
+      "oauth-2-0-oidc",
+      "cognito"
+    ],
+    [
+      "oauth-2-0-oidc",
+      "jwt"
+    ],
+    [
+      "passkeys-webauthn-biometric-auth",
+      "clerk-auth"
+    ],
+    [
+      "passkeys-webauthn-biometric-auth",
+      "react-native"
+    ],
+    [
+      "passkeys-webauthn-biometric-auth",
+      "electron"
+    ],
+    [
+      "applied-cryptography-aead-argon2-ed25519-ml-dsa",
+      "post-quantum-vault-ml-kem"
+    ],
+    [
+      "applied-cryptography-aead-argon2-ed25519-ml-dsa",
+      "zero-knowledge-e2ee-collaboration"
+    ],
+    [
+      "applied-cryptography-aead-argon2-ed25519-ml-dsa",
+      "rust"
+    ],
+    [
+      "casa-tier-2-security-compliance",
+      "owasp"
+    ],
+    [
+      "casa-tier-2-security-compliance",
+      "opentofu"
+    ],
+    [
+      "casa-tier-2-security-compliance",
+      "aws-security-hub"
+    ],
+    [
+      "gitleaks",
+      "secrets-manager"
+    ],
+    [
+      "gitleaks",
+      "git-hooks-husky-automation"
+    ],
+    [
+      "iac-static-analysis-tflint-trivy",
+      "opentofu"
+    ],
+    [
+      "iac-static-analysis-tflint-trivy",
+      "opa-rego-policy-as-code"
+    ],
+    [
+      "penetration-testing-red-teaming",
+      "owasp"
+    ],
+    [
+      "penetration-testing-red-teaming",
+      "threat-modeling"
+    ],
+    [
+      "penetration-testing-red-teaming",
+      "idor-prevention"
+    ],
+    [
+      "cross-platform-dev-environment-automation",
+      "bash-shell"
+    ],
+    [
+      "cross-platform-dev-environment-automation",
+      "powershell"
+    ],
+    [
+      "cross-platform-dev-environment-automation",
+      "node-js"
+    ],
+    [
+      "python-cli-tui-tooling-textual-uv",
+      "python"
+    ],
+    [
+      "python-cli-tui-tooling-textual-uv",
+      "aws-ssm-parameter-store"
+    ],
+    [
+      "wireguard-vpn",
+      "hardware-integrations"
+    ],
+    [
+      "linux-systems-programming-posix-d-bus-sysinfo",
+      "rust"
+    ],
+    [
+      "linux-systems-programming-posix-d-bus-sysinfo",
+      "wayland"
+    ],
+    [
+      "gnome-shell-extensions-gjs",
+      "wayland"
+    ],
+    [
+      "gnome-shell-extensions-gjs",
+      "javascript"
+    ],
+    [
+      "open-source-governance-license-compliance",
+      "supply-chain-security-codeql-openssf-scorecard"
+    ],
+    [
+      "open-source-governance-license-compliance",
+      "github-actions"
+    ]
+  ],
+  "experiences": [
+    {
+      "id": "confidential-startup",
+      "anchor": "exp-confidential-startup",
+      "label": {
+        "pt": "Startup confidencial",
+        "en": "Confidential startup",
+        "es": "Startup confidencial"
+      }
+    },
+    {
+      "id": "admixt",
+      "anchor": "exp-admixt",
+      "label": {
+        "pt": "adMixt (EUA)",
+        "en": "adMixt (US)",
+        "es": "adMixt (EE. UU.)"
+      }
+    },
+    {
+      "id": "howhow",
+      "anchor": "exp-howhow",
+      "label": {
+        "pt": "Howhow",
+        "en": "Howhow",
+        "es": "Howhow"
+      }
+    },
+    {
+      "id": "own-company",
+      "anchor": "exp-own-company",
+      "label": {
+        "pt": "Empresa própria",
+        "en": "Own software company",
+        "es": "Empresa propia"
+      }
+    },
+    {
+      "id": "artweb",
+      "anchor": "exp-artweb",
+      "label": {
+        "pt": "Artweb · Tech Lead",
+        "en": "Artweb · Tech Lead",
+        "es": "Artweb · Tech Lead"
+      }
+    },
+    {
+      "id": "aftersale",
+      "anchor": "exp-aftersale",
+      "label": {
+        "pt": "AfterSale",
+        "en": "AfterSale",
+        "es": "AfterSale"
+      }
+    },
+    {
+      "id": "digital-republic",
+      "anchor": "exp-digital-republic",
+      "label": {
+        "pt": "Digital Republic",
+        "en": "Digital Republic",
+        "es": "Digital Republic"
+      }
+    },
+    {
+      "id": "verzel",
+      "anchor": "exp-verzel",
+      "label": {
+        "pt": "Verzel",
+        "en": "Verzel",
+        "es": "Verzel"
+      }
+    },
+    {
+      "id": "freelance",
+      "anchor": "exp-freelance",
+      "label": {
+        "pt": "Freelance (50+ projetos)",
+        "en": "Freelance (50+ projects)",
+        "es": "Freelance (50+ proyectos)"
+      }
+    }
+  ],
+  "repos": [
+    {
+      "id": "harpia",
+      "label": "~/repos/harpia",
+      "url": "https://github.com/Harpia-Studio/harpia"
+    },
+    {
+      "id": "pster-plugins",
+      "label": "~/repos/pster-plugins",
+      "url": "https://github.com/J-Pster/pster-plugins"
+    },
+    {
+      "id": "pex",
+      "label": "~/repos/pex",
+      "url": "https://github.com/J-Pster/pex"
+    },
+    {
+      "id": "usb-dashboard",
+      "label": "~/repos/usb-dashboard",
+      "url": "https://github.com/J-Pster/usb-dashboard"
+    },
+    {
+      "id": "spt-linux-kit",
+      "label": "~/repos/spt-linux-kit",
+      "url": "https://github.com/J-Pster/spt-linux-kit"
+    },
+    {
+      "id": "screencast-to-mp4",
+      "label": "~/repos/screencast-to-mp4",
+      "url": "https://github.com/J-Pster/screencast-to-mp4"
+    },
+    {
+      "id": "whonix-shield",
+      "label": "~/repos/whonix-shield",
+      "url": "https://github.com/J-Pster/whonix-shield"
+    },
+    {
+      "id": "pster-setup",
+      "label": "~/repos/pster-setup",
+      "url": "https://github.com/J-Pster/pster-setup"
+    },
+    {
+      "id": "pster-cliping",
+      "label": "~/repos/pster-cliping",
+      "url": "https://github.com/J-Pster/pster-cliping"
+    },
+    {
+      "id": "pster-live-avatar",
+      "label": "~/repos/pster-live-avatar",
+      "url": "https://github.com/J-Pster/pster-live-avatar"
+    },
+    {
+      "id": "joaopster-dotcom",
+      "label": "~/repos/joaopster-dotcom",
+      "url": "https://github.com/J-Pster/joaopster-dotcom"
+    },
+    {
+      "id": "better-vscode-wakatime",
+      "label": "~/repos/better-vscode-wakatime",
+      "url": "https://github.com/J-Pster/better-vscode-wakatime"
+    },
+    {
+      "id": "gnome-tray-drawer",
+      "label": "~/repos/gnome-tray-drawer",
+      "url": "https://github.com/J-Pster/gnome-tray-drawer"
+    },
+    {
+      "id": "linux-effect-webcam",
+      "label": "~/repos/linux-effect-webcam",
+      "url": "https://github.com/J-Pster/linux-effect-webcam"
+    }
+  ]
+}
