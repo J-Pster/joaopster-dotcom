@@ -762,9 +762,7 @@ const clientPayload = {
           const target = hoverDwellNode;
           clearHoverDwell();
           if (!target || hovered !== target || draggedNode || panning) return;
-          locked = target;
-          updateHud(target);
-          requestRedraw();
+          selectNode(target);
         }, HOVER_SELECT_MS);
       };
       let rankedMatches: SimNode[] = [];
@@ -1209,6 +1207,69 @@ const clientPayload = {
         drawerToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
       };
 
+      const selectNode = (target: SimNode, options: { fly?: boolean } = {}) => {
+        const hasQuery = Boolean(query.trim());
+        const matchIdx = hasQuery ? rankedMatches.findIndex((n) => n.id === target.id) : -1;
+
+        // Selecting a node outside the active search exits search filter smoothly (without resetting camera).
+        if (hasQuery && matchIdx === -1) {
+          query = '';
+          if (qInput) qInput.value = '';
+          rankedMatches = [];
+          matchIndex = 0;
+          if (activeCluster && target.cluster !== activeCluster) {
+            activeCluster = null;
+            syncLegend();
+          }
+          const remainingMatched = matchNodes();
+          if (clearBtn) clearBtn.hidden = !Boolean(activeCluster);
+          syncDrawer(remainingMatched);
+          if (activeCluster) {
+            const cluster = clusterMap.get(activeCluster);
+            setVerdict(
+              'hit',
+              null,
+              strings.verdictCluster
+                .replace('{cluster}', cluster?.name ?? activeCluster)
+                .replace('{count}', String(remainingMatched?.size ?? 0)),
+              false,
+              'cluster',
+            );
+          } else {
+            setVerdict('idle', null, '', false, 'idle');
+          }
+        } else if (hasQuery && matchIdx !== -1) {
+          matchIndex = matchIdx;
+          const cluster = clusterMap.get(target.cluster);
+          const linkCount = neighbors.get(target.id)?.size ?? 0;
+          const multi = rankedMatches.length > 1;
+          const detail = multi
+            ? strings.verdictFoundMany
+                .replace('{current}', String(matchIndex + 1))
+                .replace('{total}', String(rankedMatches.length))
+                .replace('{label}', target.label)
+            : strings.verdictFoundOne
+                .replace('{label}', target.label)
+                .replace('{cluster}', cluster?.shortName ?? '')
+                .replace('{links}', String(linkCount));
+          setVerdict('hit', strings.verdictFound, detail, multi, multi ? 'multi' : 'single');
+        } else if (activeCluster && target.cluster !== activeCluster) {
+          activeCluster = null;
+          syncLegend();
+          if (clearBtn) clearBtn.hidden = true;
+          syncDrawer(null);
+          setVerdict('idle', null, '', false, 'idle');
+        }
+
+        locked = target;
+        updateHud(target);
+        if (options.fly) {
+          flyToNode(target, isMobileViewport() ? Math.max(cam.tz, 1.24) : Math.max(cam.tz, 1.72));
+        } else {
+          requestRedraw();
+        }
+      };
+
       const resetAll = () => {
         clearHoverDwell();
         query = '';
@@ -1255,9 +1316,7 @@ const clientPayload = {
         if (!focusBtn) return;
         const target = nodeById.get(focusBtn.dataset.focusNode || '');
         if (!target) return;
-        locked = target;
-        updateHud(target);
-        flyToNode(target, isMobileViewport() ? 1.24 : Math.max(cam.tz, 1.72));
+        selectNode(target, { fly: true });
       });
 
       drawerList?.addEventListener('click', (e) => {
@@ -1507,9 +1566,7 @@ const clientPayload = {
 
         if (hit) {
           draggedNode = hit;
-          locked = hit;
-          updateHud(hit);
-          requestRedraw();
+          selectNode(hit);
         } else {
           panning = true;
           panStart = { sx, sy, cx: cam.x, cy: cam.y, moved: false };
@@ -1570,13 +1627,7 @@ const clientPayload = {
             performance.now() - tap.time <= TOUCH_TAP_MAX_MS
           ) {
             if (tap.hit) {
-              locked = tap.hit;
-              updateHud(tap.hit);
-              if (isMobileViewport()) {
-                flyToNode(tap.hit, Math.max(cam.tz, 1.24));
-              } else {
-                requestRedraw();
-              }
+              selectNode(tap.hit, { fly: isMobileViewport() });
             } else if (locked) {
               locked = null;
               updateHud(null);
@@ -1901,19 +1952,21 @@ const clientPayload = {
           const isMatch = matched ? matched.has(n.id) : true;
           const isFocus = Boolean(focus && n.id === focus.id);
           const isNeighbor = Boolean(focusNb && focusNb.has(n.id));
-          const alpha = matched
-            ? isMatch
-              ? focus && !isFocus && !isNeighbor && clusterIsolated
-                ? 0.48
-                : 1
-              : isNeighbor && (query.trim() || Boolean(locked))
-                ? 0.58
-                : clusterIsolated
-                  ? 0.05
-                  : 0.08
-            : focus && !isFocus && !isNeighbor
-              ? 0.34
-              : 1;
+          const alpha = isFocus
+            ? 1
+            : matched
+              ? isMatch
+                ? focus && !isNeighbor && clusterIsolated
+                  ? 0.48
+                  : 1
+                : isNeighbor && (query.trim() || Boolean(locked))
+                  ? 0.58
+                  : clusterIsolated
+                    ? 0.05
+                    : 0.08
+              : focus && !isNeighbor
+                ? 0.34
+                : 1;
           const col = clusterColor(n.cluster);
           const drawR = (isFocus ? n.radius + 2.2 : n.radius) * radiusScale;
 
